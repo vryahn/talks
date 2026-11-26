@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>99% right. Would you trust it? · Bryan Rodríguez</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A 4-minute talk on accuracy vs. precision: why a 99% accurate AI detector can be wrong about half the people it flags.">
+<style>
+  :root { --ink:#0C2A36; --accent:#B8370A; --muted:#5B6E77; --paper:#FBF7F2; --line:#CFC6B8; --t:.45s; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:var(--ink); overflow:hidden; font-family:"Helvetica Neue",Arial,sans-serif; color:var(--ink); }
+  #view { position:fixed; inset:0; }
+  #stage { width:1600px; height:900px; position:absolute; left:50%; top:50%; transform-origin:center; }
+  .slide { position:absolute; inset:0; background:var(--paper); display:none; }
+  .slide.on { display:block; }
+  .serif { font-family:Georgia,"Times New Roman",serif; }
+  .tag { font-size:22px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  .abs { position:absolute; }
+  .fade { opacity:0; transition:opacity var(--t); }
+  .show { opacity:1; }
+  h1 { font-family:Georgia,serif; font-size:132px; line-height:1; }
+  h2 { font-family:Georgia,serif; font-size:64px; line-height:1.1; }
+  p { font-size:34px; line-height:1.35; }
+  .big { font-family:Georgia,serif; font-weight:700; font-size:110px; line-height:1; }
+  .accent { color:var(--accent); }
+  .muted { color:var(--muted); }
+  /* shapes */
+  .pp { position:absolute; background:#fff; border:2px solid var(--line); border-radius:4px; transition:all var(--t) ease; }
+  .pp.ai { background:var(--accent); border-color:var(--accent); }
+  .pp.own { background:#fff; border:5px solid var(--accent); }
+  .pp.dim { opacity:.08; }
+  .pp.top { z-index:5; }
+  .frame, .lbl { z-index:6; }
+  .frame { position:absolute; border:3px solid var(--ink); border-radius:14px; transition:all var(--t) ease; }
+  .frame span { position:absolute; left:18px; top:-19px; background:var(--paper); padding:0 10px; font-size:24px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+  .lbl { position:absolute; font-size:24px; font-weight:700; text-align:center; width:200px; transition:all var(--t) ease; }
+  .dt { position:absolute; border-radius:50%; background:#A9B8BF; transition:all var(--t) ease; }
+  .dt.w { background:#fff; box-shadow:0 0 0 3px var(--ink); }
+  .dt.x.on2 { background:var(--accent); box-shadow:0 0 0 3px var(--accent); }
+  .dt.dim { opacity:.07; }
+  .key i { display:inline-block; width:22px; height:28px; vertical-align:-4px; margin-right:12px; border-radius:3px; }
+  .card { position:absolute; background:#fff; border:2px solid var(--line); border-radius:16px; padding:40px 44px; }
+  .bubble { position:absolute; background:#fff; border:3px solid var(--ink); border-radius:28px; padding:34px 44px; font-size:48px; font-family:Georgia,serif; font-weight:700; }
+  .bubble::after { content:""; position:absolute; bottom:-26px; left:60px; border:13px solid transparent; border-top:16px solid var(--ink); }
+  .qr { position:absolute; width:300px; text-align:center; }
+  .qr div { width:240px; height:240px; margin:0 auto 18px; padding:14px; background:#fff; border-radius:12px; }
+  .qr svg { width:100%; height:100%; display:block; }
+  .qr b { font-size:30px; display:block; } .qr small { font-size:20px; color:var(--muted); }
+  #nav { position:fixed; right:14px; bottom:10px; font:12px monospace; color:#7F96A0; }
+  .qr.big { width:480px; } .qr.big div { width:420px; height:420px; padding:20px; }
+  .qr.big b { font-size:40px; } .qr.big small { font-size:30px; color:var(--ink); }
+  .opt { position:absolute; width:520px; display:flex; align-items:center; gap:24px; background:#fff; border:3px solid var(--line); border-radius:16px; padding:22px 30px; font:700 44px Georgia,serif; }
+  .opt::before { content:""; width:34px; height:34px; border:4px solid var(--ink); border-radius:50%; flex:none; }
+  .res { position:absolute; width:560px; background:#fff; border:2px solid var(--line); border-radius:16px; padding:30px 40px; }
+  .res b { font:700 52px Georgia,serif; display:block; margin-bottom:12px; }
+  .res li { list-style:none; font-size:38px; line-height:1.5; } .res li strong { font-size:44px; }
+  @media (prefers-reduced-motion: reduce) { :root { --t:0s; } }
+</style>
+</head>
+<body>
+<noscript><p style="color:#fff;padding:40px;font-size:24px">This deck needs JavaScript. Open the <a style="color:#fff" href="deck.pdf">PDF version</a>.</p></noscript>
+<div id="view"><div id="stage">
+
+  <!-- 0 · join (pre-class, reached only by #join) -->
+  <section class="slide" data-steps="0" id="sJ">
+    <div class="abs tag" style="left:120px;top:150px">Before we start</div>
+    <h2 class="abs" style="left:120px;top:200px;width:760px;font-size:76px">Open the activity<br>for later.</h2>
+    <p class="abs" style="left:120px;top:480px;width:700px">One phone per pair is enough.</p>
+    <p class="abs muted" style="left:120px;top:600px;width:700px">Keep the page open. Do not press anything yet.</p>
+    <div class="qr big" style="left:900px;top:200px"><div><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#0C2A36" d="M0 0.5h7m2 0h1m1 0h1m3 0h6m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h2m4 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h2m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h2m1 0h4m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m2 0h1m1 0h1m3 0h2M0 8.5h1m1 0h5m2 0h1m1 0h1m2 0h2m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h2m2 0h4m3 0h5m2 0h3m3 0h1M1 10.5h2m1 0h1m1 0h2m3 0h2m4 0h1m3 0h1m1 0h1M0 11.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1M2 12.5h1m3 0h1m1 0h1m1 0h1m6 0h3m1 0h1m3 0h2M1 13.5h2m4 0h1m4 0h4m1 0h1m1 0h6m3 0h1M0 14.5h1m4 0h3m1 0h1m3 0h4m1 0h1m3 0h1m1 0h3M0 15.5h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m4 0h3m3 0h1M0 16.5h4m1 0h2m1 0h3m3 0h1m2 0h3m5 0h2M0 17.5h1m3 0h2m2 0h2m1 0h2m4 0h1m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h2m1 0h2m1 0h4m3 0h2m1 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m1 0h1m1 0h1m9 0h2m5 0h2m1 0h1m2 0h1M0 20.5h1m3 0h1m1 0h5m5 0h3m1 0h5m1 0h3M8 21.5h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h5M0 22.5h7m2 0h2m1 0h6m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h1m3 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h8m2 0h1m1 0h1m1 0h6M0 27.5h1m5 0h1m3 0h2m2 0h3m1 0h4m2 0h2m1 0h1M0 28.5h7m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h6"/></svg>
+</div><b>Classroom activity</b><small>talks.vryahn.com/99/play/</small></div>
+  </section>
+
+  <!-- 1 · vote (no press) -->
+  <section class="slide" data-steps="0">
+    <div class="abs tag" style="left:120px;top:150px">Quick vote</div>
+    <h1 class="abs" style="left:120px;top:200px">99% right.<br><span class="accent">Would you trust it?</span></h1>
+    <p class="abs" style="left:120px;top:520px">An AI detector was right on <b>99 of 100</b> papers.<br>It flagged <b>your paper</b>.</p>
+    <p class="abs muted" style="left:120px;top:690px">✋ Hands up: is there a 99% chance it caught you cheating?</p>
+  </section>
+
+  <!-- 2+3 · papers: same picture, two denominators -->
+  <section class="slide" data-steps="2" id="sA">
+    <div class="frame" id="fA"><span id="fAl">All 100 papers</span></div>
+    <div id="papers"></div>
+    <div class="lbl fade" id="lAI">Used AI</div>
+    <div class="lbl fade" id="lOwn">Wrote it<br>without AI</div>
+    <div class="abs tag" style="left:820px;top:110px">Made-up example</div>
+    <div class="abs fade" id="accA" style="left:820px;top:170px">
+      <div class="tag">Accuracy · <i>exactitud</i></div>
+      <div class="big">99 / 100</div>
+      <p class="muted">correct overall</p>
+      <p class="key" style="font-size:26px;margin-top:22px"><i style="background:var(--accent)"></i>used AI &nbsp;&nbsp; <i style="border:5px solid var(--accent)"></i>wrote it without AI</p>
+    </div>
+    <div class="abs fade" id="preA" style="left:820px;top:520px">
+      <div class="tag">Precision · <i>precisión</i></div>
+      <div class="big accent">1 / 2</div>
+      <p class="muted" style="font-size:28px">1 of 2 · the two flagged papers in this example</p>
+    </div>
+  </section>
+
+  <!-- 4 · research -->
+  <section class="slide" data-steps="0">
+    <h2 class="abs" style="left:110px;top:90px">Not only a classroom story</h2>
+    <div class="card" style="left:110px;top:220px;width:660px;height:520px">
+      <div class="tag">Vanderbilt University · 2023</div>
+      <p style="margin-top:18px">Turned off Turnitin's AI detector.</p>
+      <p style="font-size:28px;margin-top:14px">Company's claim: <b>1 in 100</b> human papers wrongly flagged<br>× <b>75,000</b> papers a year</p>
+      <div class="big accent" style="margin-top:30px">≈ 750</div>
+      <p>possible false alarms</p>
+    </div>
+    <div class="card" style="left:830px;top:220px;width:660px;height:520px">
+      <div class="tag">Stanford researchers · 2023</div>
+      <p style="margin-top:18px"><b>7</b> AI detectors<br><b>91</b> human-written TOEFL essays</p>
+      <div class="big accent" style="margin-top:62px">≈ 6 in 10</div>
+      <p>flagged as AI, on average</p>
+    </div>
+    <p class="abs muted" style="left:110px;top:790px;font-size:20px;width:1380px">Sources: Vanderbilt University, “Guidance on AI detection and why we're disabling Turnitin's AI detector,” 16 Aug 2023 · Liang, Yuksekgonul, Mao, Wu &amp; Zou, “GPT detectors are biased against non-native English writers,” <i>Patterns</i> 4(7), 2023</p>
+  </section>
+
+  <!-- 5 · checkout -->
+  <section class="slide" data-steps="1" id="sB">
+    <div id="dots"></div>
+    <div class="abs tag" style="left:1130px;top:170px">Same problem at a checkout<br>Made-up example</div>
+    <div class="abs" style="left:1130px;top:270px"><div class="big" style="font-size:96px">1,000</div><p class="muted">card payments</p><p style="margin-top:20px"><b>11</b> warnings</p></div>
+    <div class="lbl fade" id="lX" style="width:220px">1 stolen-card<br>payment</div>
+    <div class="abs fade" id="brG" style="border:3px solid var(--ink);border-top:none;height:22px"></div>
+    <div class="lbl fade" id="lG" style="width:400px">10 genuine payments</div>
+    <div class="abs fade" id="preB" style="left:1130px;top:560px"><div class="big accent">1 / 11</div><p class="muted">warnings right</p></div>
+  </section>
+
+  <!-- 6 · ask for evidence -->
+  <section class="slide" data-steps="0">
+    <h2 class="abs" style="left:120px;top:120px">When a warning might be wrong:<br><span class="accent">ask for evidence</span></h2>
+    <div class="abs tag" style="left:140px;top:400px">🏦 Bank</div>
+    <div class="bubble" style="left:120px;top:450px">Was this you?</div>
+    <div class="abs tag" style="left:860px;top:400px">📝 Teacher</div>
+    <div class="bubble" style="left:840px;top:450px">Can I see your drafts?</div>
+    <p class="abs" style="left:120px;top:700px;font-size:40px">The machine flags. <b>A person decides.</b></p>
+  </section>
+
+  <!-- 7 · close (holds through Q&A) -->
+  <section class="slide" data-steps="0" id="sC">
+    <div class="pp ai" style="left:140px;top:250px;width:120px;height:158px"></div>
+    <div class="pp own" style="left:290px;top:250px;width:120px;height:158px"></div>
+    <div class="abs tag" style="left:500px;top:240px">Back to your paper</div>
+    <h1 class="abs" style="left:500px;top:290px;font-size:84px;width:1000px">How often is it right about the papers it <span class="accent">flags</span>?</h1>
+  </section>
+
+  <!-- 8 · activity: predict (answer hidden) -->
+  <section class="slide" data-steps="0" id="sP">
+    <div class="abs tag" style="left:110px;top:90px">One quick experiment · Predict</div>
+    <h2 class="abs" style="left:110px;top:140px;width:960px;font-size:56px">Which tool got more decisions right?</h2>
+    <p class="abs" style="left:110px;top:290px;width:960px;font-size:32px">100 papers. One used AI.<br>Tool A caught it and wrongly flagged one other paper.<br>Tool B cleared all 100.</p>
+    <div class="opt" style="left:110px;top:520px">Tool A</div>
+    <div class="opt" style="left:110px;top:620px">Tool B</div>
+    <div class="opt" style="left:110px;top:720px">Same score</div>
+    <div class="qr" style="left:1100px;top:210px"><div style="width:300px;height:300px;padding:18px"><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#0C2A36" d="M0 0.5h7m2 0h1m1 0h1m3 0h6m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h2m4 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h2m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h2m1 0h4m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m2 0h1m1 0h1m3 0h2M0 8.5h1m1 0h5m2 0h1m1 0h1m2 0h2m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h2m2 0h4m3 0h5m2 0h3m3 0h1M1 10.5h2m1 0h1m1 0h2m3 0h2m4 0h1m3 0h1m1 0h1M0 11.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1M2 12.5h1m3 0h1m1 0h1m1 0h1m6 0h3m1 0h1m3 0h2M1 13.5h2m4 0h1m4 0h4m1 0h1m1 0h6m3 0h1M0 14.5h1m4 0h3m1 0h1m3 0h4m1 0h1m3 0h1m1 0h3M0 15.5h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m4 0h3m3 0h1M0 16.5h4m1 0h2m1 0h3m3 0h1m2 0h3m5 0h2M0 17.5h1m3 0h2m2 0h2m1 0h2m4 0h1m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h2m1 0h2m1 0h4m3 0h2m1 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m1 0h1m1 0h1m9 0h2m5 0h2m1 0h1m2 0h1M0 20.5h1m3 0h1m1 0h5m5 0h3m1 0h5m1 0h3M8 21.5h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h5M0 22.5h7m2 0h2m1 0h6m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h1m3 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h8m2 0h1m1 0h1m1 0h6M0 27.5h1m5 0h1m3 0h2m2 0h3m1 0h4m2 0h2m1 0h1M0 28.5h7m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h6"/></svg>
+</div><b>Choose with a partner</b><small style="font-size:26px;color:var(--ink)">talks.vryahn.com/99/play/</small></div>
+  </section>
+
+  <!-- 9 · activity: result -->
+  <section class="slide" data-steps="0" id="sR">
+    <div class="abs tag" style="left:110px;top:90px">One quick experiment · Result</div>
+    <h1 class="abs" style="left:110px;top:140px;font-size:96px">Same score.<br><span class="accent">Different mistakes.</span></h1>
+    <div class="res" style="left:110px;top:430px"><b>Tool A</b><ul><li><strong>99</strong> right</li><li><strong>1</strong> false alarm</li><li><strong>0</strong> missed</li></ul></div>
+    <div class="res" style="left:730px;top:430px"><b>Tool B</b><ul><li><strong>99</strong> right</li><li><strong>0</strong> false alarms</li><li><strong>1</strong> missed</li></ul></div>
+    <p class="abs" style="left:1330px;top:440px;width:220px;font-size:30px">Which rule would you <b>trust</b>, and why?</p>
+  </section>
+
+  <!-- 10 · thanks (after Q&A) -->
+  <section class="slide" data-steps="0">
+    <h1 class="abs" style="left:120px;top:110px;font-size:110px">Thank you!</h1>
+    <p class="abs muted" style="left:124px;top:250px;font-size:40px">Let's keep in touch.</p>
+    <div class="qr" style="left:150px;top:380px"><div><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#0C2A36" d="M0 0.5h7m1 0h1m2 0h5m1 0h4m1 0h7M0 1.5h1m5 0h1m1 0h2m1 0h1m1 0h1m2 0h1m1 0h1m3 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m3 0h3m3 0h1m1 0h1m3 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h2m1 0h1m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m2 0h2m1 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m2 0h3m1 0h1m1 0h2m1 0h2m2 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m1 0h1m2 0h5M0 8.5h1m1 0h2m1 0h3m3 0h1m1 0h1m1 0h1m1 0h1m4 0h1m2 0h1m1 0h2M0 9.5h1m2 0h2m3 0h8m1 0h3m2 0h3m3 0h1M1 10.5h1m1 0h1m2 0h1m1 0h1m1 0h1m2 0h1m2 0h1m1 0h1m1 0h1m3 0h1m1 0h2M1 11.5h2m5 0h1m2 0h2m3 0h1m1 0h1m1 0h2m2 0h1m3 0h1M0 12.5h3m1 0h1m1 0h4m4 0h2m1 0h3m1 0h1m3 0h2M0 13.5h2m1 0h2m3 0h5m1 0h1m1 0h1m1 0h2m2 0h1m3 0h3M6 14.5h2m3 0h1m1 0h1m1 0h2m2 0h1m1 0h1m4 0h3M2 15.5h1m5 0h1m3 0h1m1 0h1m1 0h1m4 0h3m3 0h1M2 16.5h3m1 0h2m1 0h1m1 0h1m2 0h3m2 0h3m1 0h3m1 0h1M3 17.5h3m2 0h1m2 0h1m2 0h1m1 0h3m1 0h2m1 0h1m1 0h3M0 18.5h1m2 0h1m1 0h2m2 0h1m1 0h6m1 0h1m1 0h1m2 0h2m1 0h1M2 19.5h4m1 0h1m3 0h4m2 0h2m1 0h1m1 0h2m2 0h1M1 20.5h1m2 0h1m1 0h1m3 0h1m1 0h3m1 0h2m1 0h8M8 21.5h1m2 0h2m2 0h4m1 0h1m3 0h5M0 22.5h7m1 0h2m2 0h1m1 0h2m2 0h3m1 0h1m1 0h2m1 0h1M0 23.5h1m5 0h1m1 0h1m2 0h1m1 0h3m2 0h1m1 0h1m3 0h2m2 0h1M0 24.5h1m1 0h3m1 0h1m2 0h1m2 0h1m3 0h1m1 0h1m1 0h5m1 0h1m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h2m3 0h1m5 0h3m1 0h3m1 0h1M0 26.5h1m1 0h3m1 0h1m1 0h1m2 0h3m3 0h5m1 0h1m2 0h1m1 0h1M0 27.5h1m5 0h1m2 0h2m2 0h3m1 0h5m2 0h2m1 0h1M0 28.5h7m1 0h2m7 0h4m1 0h1m2 0h1m1 0h1"/></svg>
+
+</div><b>This talk + sources</b><small>talks.vryahn.com/99/</small></div>
+    <div class="qr" style="left:650px;top:380px"><div><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#0C2A36" d="M0 0.5h7m1 0h2m1 0h2m4 0h2m3 0h7M0 1.5h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h1m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h3m3 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h1m1 0h3m3 0h2m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m3 0h1m2 0h4M0 8.5h1m3 0h1m1 0h4m2 0h4m1 0h2m1 0h6m2 0h1M0 9.5h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m4 0h2m1 0h1m1 0h7M0 10.5h1m3 0h1m1 0h1m5 0h5m1 0h1m4 0h2m3 0h1M0 11.5h3m1 0h2m1 0h1m1 0h1m3 0h1m3 0h6m1 0h2m1 0h2M2 12.5h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m2 0h2m5 0h1M1 13.5h1m2 0h2m1 0h1m1 0h10m3 0h1m1 0h5M0 14.5h3m1 0h7m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1M4 15.5h2m2 0h1m2 0h2m1 0h5m3 0h1m4 0h2M0 16.5h1m2 0h4m3 0h1m1 0h4m1 0h1m2 0h2m1 0h1m3 0h1M0 17.5h2m2 0h2m1 0h1m1 0h1m1 0h2m2 0h4m3 0h4m1 0h2M2 18.5h3m1 0h2m2 0h2m1 0h3m2 0h1m5 0h1m1 0h1m1 0h1M9 19.5h1m3 0h1m1 0h3m2 0h2m5 0h2M0 20.5h4m2 0h1m3 0h1m1 0h2m3 0h9m2 0h1M8 21.5h1m4 0h8m3 0h1m3 0h1M0 22.5h7m1 0h2m2 0h1m2 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 23.5h1m5 0h1m3 0h1m3 0h7m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h6m1 0h7M0 25.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h2m3 0h2m1 0h1m4 0h1M0 26.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h4m1 0h2m1 0h1m3 0h4M0 27.5h1m5 0h1m2 0h5m2 0h2m2 0h2m2 0h2m1 0h2M0 28.5h7m1 0h2m1 0h1m1 0h2m1 0h2m2 0h5m2 0h1"/></svg>
+
+</div><b>LinkedIn</b><small>linkedin.com/in/vryahn</small></div>
+    <div class="qr" style="left:1150px;top:380px"><div><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path stroke="#0C2A36" d="M0 0.5h7m2 0h3m4 0h1m1 0h4m1 0h1m2 0h7M0 1.5h1m5 0h1m2 0h1m5 0h2m1 0h1m2 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h4m2 0h2m3 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h3m4 0h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h5m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h5m2 0h3m1 0h1m4 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h4m4 0h1m2 0h6M0 8.5h1m1 0h5m3 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5M2 9.5h2m5 0h1m1 0h4m1 0h4m3 0h1m2 0h2m1 0h4M0 10.5h2m2 0h1m1 0h1m1 0h2m2 0h6m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2M0 11.5h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1m1 0h3M1 12.5h2m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m2 0h7m2 0h2m1 0h1M0 13.5h1m1 0h2m1 0h1m1 0h1m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1m2 0h1m3 0h3M0 14.5h1m1 0h1m2 0h2m1 0h2m5 0h3m2 0h1m3 0h3m4 0h1M0 15.5h1m1 0h2m3 0h2m1 0h1m1 0h4m5 0h6m2 0h2M0 16.5h1m1 0h3m1 0h1m4 0h2m2 0h3m4 0h1m1 0h2m1 0h2m3 0h1M0 17.5h1m3 0h1m7 0h1m1 0h1m1 0h1m1 0h4m1 0h5m1 0h2m1 0h1M3 18.5h1m1 0h4m1 0h1m2 0h3m2 0h1m1 0h2m5 0h2m1 0h2M0 19.5h2m5 0h2m4 0h2m4 0h5m1 0h1m1 0h6M0 20.5h2m2 0h4m2 0h3m1 0h2m2 0h2m1 0h1m3 0h1m1 0h3m1 0h2M0 21.5h1m1 0h1m2 0h1m2 0h1m2 0h1m2 0h4m2 0h4m2 0h1m5 0h1M0 22.5h1m1 0h2m1 0h2m3 0h1m1 0h1m6 0h1m1 0h2m2 0h1m3 0h3M0 23.5h1m2 0h1m1 0h1m1 0h2m1 0h5m1 0h1m2 0h4m1 0h3m2 0h3M0 24.5h1m1 0h5m2 0h2m2 0h2m1 0h4m2 0h1m1 0h5m2 0h2M8 25.5h1m2 0h1m4 0h5m2 0h2m3 0h1m1 0h1m1 0h1M0 26.5h7m2 0h4m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2M0 27.5h1m5 0h1m1 0h7m2 0h4m2 0h2m3 0h3m1 0h1M0 28.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m2 0h4m1 0h6M0 29.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h1m2 0h3m1 0h1M0 30.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h5m2 0h1m2 0h5m1 0h1M0 31.5h1m5 0h1m2 0h2m1 0h1m1 0h2m5 0h1m6 0h3M0 32.5h7m1 0h2m3 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m1 0h1"/></svg>
+
+</div><b>Facebook</b><small>Bryan Rodríguez Abarca</small></div>
+  </section>
+
+</div></div>
+<div id="nav"></div>
+<script>
+const $ = id => document.getElementById(id);
+const mk = (cls, css, parent) => { const e = document.createElement('div'); e.className = cls; Object.assign(e.style, css); parent.appendChild(e); return e; };
+const px = n => n + 'px';
+
+// ---- scene A: 100 papers, two denominators ----
+const AI = 23, OWN = 67, PW = 44, PH = 58, G = 10, X0 = 140, Y0 = 150; // ponytail: fixed flags so every run is identical
+const papers = [];
+for (let i = 0; i < 100; i++) papers.push(mk('pp', {}, $('papers')));
+function sceneA(k) {
+  papers.forEach((e, i) => {
+    let x = X0 + (i % 10) * (PW + G), y = Y0 + Math.floor(i / 10) * (PH + G), w = PW, h = PH;
+    e.className = 'pp' + (k >= 1 && i === AI ? ' ai' : '') + (k >= 1 && i === OWN ? ' own' : '') + (k >= 2 && i !== AI && i !== OWN ? ' dim' : '') + (i === AI || i === OWN ? ' top' : '');
+    if (k >= 2 && (i === AI || i === OWN)) { w = 120; h = 158; x = i === AI ? 240 : 450; y = 300; }
+    Object.assign(e.style, { left: px(x), top: px(y), width: px(w), height: px(h) });
+  });
+  const f = k >= 2 ? [200, 250, 410, 300] : [110, 110, 590, 740];
+  Object.assign($('fA').style, { left: px(f[0]), top: px(f[1]), width: px(f[2]), height: px(f[3]) });
+  $('fAl').textContent = k >= 2 ? 'The 2 flagged papers' : 'All 100 papers';
+  Object.assign($('lAI').style, { left: px(200), top: px(475) });
+  Object.assign($('lOwn').style, { left: px(410), top: px(475) });
+  $('lAI').classList.toggle('show', k >= 2); $('lOwn').classList.toggle('show', k >= 2);
+  $('accA').classList.toggle('show', k >= 1); $('preA').classList.toggle('show', k >= 2);
+}
+
+// ---- scene B: 1,000 payments, 11 warnings ----
+const XS = 512, GS = [37, 118, 203, 289, 356, 441, 598, 674, 760, 871, 955].slice(0, 10), FL = [XS, ...GS];
+const dots = [];
+for (let i = 0; i < 1000; i++) dots.push(mk('dt' + (FL.includes(i) ? ' w' : '') + (i === XS ? ' x' : ''), {}, $('dots')));
+const RW = 56, RG = 24, RX = 80 + (994 - (11 * RW + 10 * RG)) / 2, RY = 400;
+function sceneB(k) {
+  dots.forEach((e, i) => {
+    const f = FL.indexOf(i);
+    let s = 14, x = 80 + (i % 50) * 20, y = 250 + Math.floor(i / 50) * 20;
+    if (f >= 0) { s = 20; x -= 3; y -= 3; }
+    if (k >= 1 && f >= 0) { s = RW; x = RX + f * (RW + RG); y = RY; }
+    e.classList.toggle('dim', k >= 1 && f < 0); e.classList.toggle('on2', k >= 1);
+    Object.assign(e.style, { left: px(x), top: px(y), width: px(s), height: px(s) });
+  });
+  Object.assign($('lX').style, { left: px(RX + RW / 2 - 110), top: px(RY + RW + 44) });
+  const g0 = RX + RW + RG, g1 = RX + 10 * (RW + RG) + RW;
+  Object.assign($('brG').style, { left: px(g0), top: px(RY + RW + 14), width: px(g1 - g0) });
+  Object.assign($('lG').style, { left: px((g0 + g1) / 2 - 200), top: px(RY + RW + 48) });
+  ['lX', 'brG', 'lG', 'preB'].forEach(id => $(id).classList.toggle('show', k >= 1));
+}
+
+// ---- navigation ----
+const S = [...document.querySelectorAll('.slide')], scenes = { sA: sceneA, sB: sceneB };
+let s = 1, k = 0; // ponytail: slide 0 = #join, reached only by its hash; no hash starts at the vote
+function show() {
+  S.forEach((el, i) => el.classList.toggle('on', i === s));
+  const fn = scenes[S[s].id]; if (fn) fn(k);
+  $('nav').textContent = s ? s + '.' + k + ' / ' + (S.length - 1) : 'join';
+  history.replaceState(null, '', s ? '#' + s + '.' + k : '#join');
+}
+const next = () => { if (k < +S[s].dataset.steps) k++; else if (s < S.length - 1) { s++; k = 0; } show(); };
+const prev = () => { if (k > 0) k--; else if (s > 0) { s--; k = +S[s].dataset.steps; } show(); };
+addEventListener('keydown', e => {
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+});
+addEventListener('click', e => { if (!e.target.closest('a')) next(); });
+function fit() { $('stage').style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / 1600, innerHeight / 900) + ')'; }
+addEventListener('resize', fit); fit();
+const m = location.hash.match(/^#(\d+)\.(\d+)$/);
+if (location.hash === '#join') s = 0;
+else if (m) { s = Math.max(1, Math.min(S.length - 1, +m[1])); k = Math.min(+m[2], +S[s].dataset.steps); }
+show();
+</script>
+</body>
+</html>

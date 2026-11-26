@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Which detector scores higher?</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A one-minute classroom experiment: two AI detectors, 100 papers, which one got more decisions right?">
+<style>
+  :root { --ink:#0C2A36; --accent:#B8370A; --muted:#5B6E77; --paper:#FBF7F2; --line:#CFC6B8; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--paper); color:var(--ink); font:18px/1.45 "Helvetica Neue",Arial,sans-serif; padding:24px 18px 40px; }
+  main { max-width:520px; margin:0 auto; }
+  h1 { font:700 30px/1.15 Georgia,"Times New Roman",serif; margin-bottom:16px; }
+  h2 { font:700 24px/1.2 Georgia,serif; margin:22px 0 10px; }
+  p { margin-bottom:16px; }
+  .tag { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
+  .muted { color:var(--muted); } .accent { color:var(--accent); }
+  [hidden] { display:none !important; }
+  button { font-weight:700; font-size:19px; font-family:inherit; width:100%; min-height:56px; padding:12px 18px; border-radius:12px; border:3px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; margin-top:8px; }
+  button.alt { background:#fff; color:var(--ink); }
+  button:disabled { background:#fff; color:var(--muted); border-color:var(--line); cursor:not-allowed; }
+  button:focus-visible, input:focus-visible + label { outline:4px solid var(--accent); outline-offset:3px; }
+  fieldset { border:0; margin:0 0 8px; }
+  legend { position:absolute; left:-9999px; }
+  .opt input { position:absolute; opacity:0; }
+  .opt label { display:flex; align-items:center; gap:14px; min-height:60px; padding:12px 16px; margin-bottom:10px; background:#fff; border:3px solid var(--line); border-radius:12px; font:700 21px Georgia,serif; cursor:pointer; }
+  .opt label::before { content:""; flex:none; width:24px; height:24px; border:3px solid var(--ink); border-radius:50%; background:#fff; }
+  .opt input:checked + label { border-color:var(--ink); background:#EEF3F5; }
+  .opt input:checked + label::before { background:radial-gradient(var(--accent) 0 45%, #fff 50%); }
+  .you { display:inline-block; background:var(--ink); color:#fff; padding:6px 14px; border-radius:20px; font-weight:700; margin-bottom:6px; }
+  .card { background:#fff; border:2px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:12px; }
+  .card b { font:700 22px Georgia,serif; display:block; margin-bottom:6px; }
+  .card li { list-style:none; font-size:19px; }
+  .card li strong { font-size:22px; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="ready">
+    <div class="tag">Classroom activity</div>
+    <h1>A one-minute classroom experiment</h1>
+    <p class="muted">Keep this page open. Start when asked.</p>
+    <button id="start" type="button">Start when asked</button>
+  </section>
+
+  <section id="predict" hidden>
+    <div class="tag">Predict</div>
+    <h1>Which tool got more decisions right?</h1>
+    <p>100 papers. One used AI. Tool A caught it and wrongly flagged one other paper. Tool B cleared all 100.</p>
+    <form id="f" onsubmit="return false">
+      <fieldset class="opt">
+        <legend>Which tool got more decisions right?</legend>
+        <div class="opt"><input type="radio" name="c" id="cA" value="Tool A"><label for="cA">Tool A</label></div>
+        <div class="opt"><input type="radio" name="c" id="cB" value="Tool B"><label for="cB">Tool B</label></div>
+        <div class="opt"><input type="radio" name="c" id="cS" value="Same score"><label for="cS">Same score</label></div>
+      </fieldset>
+      <button id="check" type="button" disabled>Check my answer</button>
+    </form>
+  </section>
+
+  <section id="result" hidden aria-live="polite">
+    <div class="you" id="you"></div>
+    <h1>Same score.<br><span class="accent">Different mistakes.</span></h1>
+    <div class="card"><b>Tool A</b><ul id="tA"></ul></div>
+    <div class="card"><b>Tool B</b><ul id="tB"></ul></div>
+    <h2>Which rule would you trust, and why?</h2>
+    <p class="muted">Tell your partner.</p>
+    <button id="again" type="button" class="alt">Try again</button>
+  </section>
+</main>
+<script>
+// ponytail: two fixed fictional records; choice and screen live only in memory
+const D = { A: { correct: 99, falseAlarms: 1, missed: 0 }, B: { correct: 99, falseAlarms: 0, missed: 1 } };
+const $ = id => document.getElementById(id);
+const show = id => ['ready', 'predict', 'result'].forEach(s => { $(s).hidden = s !== id; });
+const row = d => `<li><strong>${d.correct}</strong> right</li><li><strong>${d.falseAlarms}</strong> false alarm${d.falseAlarms === 1 ? '' : 's'}</li><li><strong>${d.missed}</strong> missed</li>`;
+$('tA').innerHTML = row(D.A); $('tB').innerHTML = row(D.B);
+const radios = [...document.querySelectorAll('input[name=c]')];
+const chosen = () => radios.find(r => r.checked);
+function go(id) { show(id); const h = $(id).querySelector('h1'); h.tabIndex = -1; h.focus({ preventScroll: true }); scrollTo(0, 0); }
+$('start').onclick = () => go('predict');
+radios.forEach(r => r.onchange = () => { $('check').disabled = false; });
+$('check').onclick = () => { const c = chosen(); if (!c) return; $('you').textContent = 'You chose: ' + c.value; go('result'); };
+$('again').onclick = () => { radios.forEach(r => r.checked = false); $('check').disabled = true; go('predict'); };
+</script>
+</body>
+</html>
