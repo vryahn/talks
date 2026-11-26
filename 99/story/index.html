@@ -71,10 +71,6 @@
   [hidden] { display:none !important; }
   .pp.flag rect { stroke:var(--accent); stroke-width:5; }
   .pp.flag text { opacity:1; fill:var(--accent); }
-  #screenAccess { position:absolute; z-index:25; right:100px; bottom:100px; display:flex; align-items:center; gap:12px; }
-  #screenAccess input, #screenAccess button { font:500 24px var(--sans); padding:9px 12px; border:2px solid var(--ink); border-radius:8px; background:#fff; color:var(--ink); }
-  #screenAccess input { width:205px; font-family:var(--mono); }
-  #screenAccess.short { bottom:12px; right:255px; }
   #reviewBoard { position:absolute; left:500px; top:210px; width:1040px; bottom:52px; overflow:auto; display:flex; flex-direction:column; }
   #reviewBoard h2 { font-size:39px; }
   #laneHeadings { display:flex; gap:24px; margin:9px 0; }
@@ -157,11 +153,6 @@
     </div>
   </section>
   <div id="chickenReveal" hidden></div>
-  <form id="screenAccess" hidden>
-    <input id="screenCode" type="password" aria-label="Screen code" placeholder="Screen code" autocomplete="off" spellcheck="false" autocapitalize="characters">
-    <button type="submit">Show names</button><span id="screenError" role="status"></span>
-  </form>
-
   <!-- 2.0 – 2.2 papers -->
   <h2 class="c" data-on="2.0" data-r8 style="left:740px;top:150px;width:780px;font-size:52px">100 papers · Made-up example.</h2>
   <div class="c tag" data-on="2.1 2.2" data-at="2.1:740,110;2.2:800,110" style="left:740px;top:110px">Made-up example</div>
@@ -363,11 +354,7 @@ function renderLines(i, wi) {
   [['n', ts.length], ['a', A], ['b', B], ['c', C], ['j', room.n || 0]].forEach(([k, v]) => document.querySelectorAll('.c-' + k).forEach(e => { if (e.textContent != v) e.textContent = v; }));
 }
 const chips = new Map();
-let boardPhase, boardEpoch, screenCode = '';
-function rememberCode(code) {
-  try { code ? sessionStorage.setItem('reviewScreen', code) : sessionStorage.removeItem('reviewScreen'); } catch (e) {}
-}
-try { screenCode = sessionStorage.getItem('reviewScreen') || ''; } catch (e) {}
+let boardPhase, boardEpoch;
 const reviewPhases = ['1.0', '2.0', '2.1'];
 const measure = document.createElement('canvas').getContext('2d');
 function setChipText(el, person, fit) {
@@ -402,7 +389,7 @@ let activeReveal = null;
 function renderReveal() {
   const host = $('chickenReveal');
   host.classList.toggle('atJoin', ph === 'join');
-  const next = room.board?.reveals?.[0];
+  const next = (SCREEN || PK) && room.phase === ph ? room.board?.reveals?.[0] : null;
   const key = next && room.epoch + ':' + next.id;
   if (!key) {
     activeReveal = null;
@@ -412,7 +399,7 @@ function renderReveal() {
   }
   if (activeReveal === key) return;
   activeReveal = key;
-  const code = screenCode, epoch = room.epoch;
+  const epoch = room.epoch;
   const chip = document.createElement('span');
   chip.className = 'chip chicken';
   setChipText(chip, next);
@@ -420,10 +407,10 @@ function renderReveal() {
   host.hidden = false;
   // Wait for a paint and the pop before releasing the name to the phone.
   requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(async () => {
-    if (activeReveal !== key || screenCode !== code) return;
+    if (activeReveal !== key) return;
     try {
       const res = await fetch(API + '/seen', {
-        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Screen ' + code },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ epoch, id: next.id }),
       });
       if (!res.ok) throw 0;
@@ -435,9 +422,6 @@ function renderReveal() {
 function renderReview(wi) {
   const review = room.review;
   const on = !!review && !review.closed && reviewPhases.includes(ph);
-  const access = SCREEN && review && !review.closed && !room.board;
-  $('screenAccess').hidden = !access;
-  $('screenAccess').classList.toggle('short', ph !== 'join');
   $('reviewBoard').hidden = !on;
   const pick = ph === '8.0' && !wi && room.board?.picked;
   $('picked').hidden = !pick;
@@ -606,18 +590,11 @@ async function poll() {
   if (polling || presBusy) return;
   polling = true;
   const version = presVersion;
-  const code = screenCode;
   try {
-    const r = await fetch(API, { cache: 'no-store', headers: code ? { Authorization: 'Screen ' + code } : PK ? { Authorization: 'Bearer ' + PK } : {} });
+    const r = await fetch(API, { cache: 'no-store', headers: PK ? { Authorization: 'Bearer ' + PK } : {} });
     if (!r.ok) throw 0;
     const d = await r.json();
-    if (code !== screenCode || version !== presVersion) return;
-    if (code && d.board) rememberCode(code);
-    if (code && !d.board) {
-      screenCode = '';
-      rememberCode('');
-      $('screenError').textContent = d.review && !d.review.closed && d.epoch === room.epoch ? 'Code not accepted.' : '';
-    }
+    if (version !== presVersion) return;
     room = d;
     off(false);
     if (SCREEN || PK) {
@@ -631,13 +608,6 @@ async function poll() {
   } catch (e) { off(true); if (PK) pres('● offline'); }
   finally { polling = false; }
 }
-$('screenAccess').onsubmit = e => {
-  e.preventDefault();
-  screenCode = $('screenCode').value.replace(/\s/g, '').toUpperCase();
-  $('screenCode').value = '';
-  $('screenError').textContent = '';
-  poll();
-};
 function pollSync() { if (SCREEN) return; const on = !!PK || ['join', '2.1', '2.2', '7.0', '8.0'].includes(ph); if (on && !pollT) { poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
 addEventListener('keydown', e => {
   if (e.target.closest('input, button')) return;
