@@ -71,7 +71,7 @@ const STEPS = [
 ];
 let KEY = null;
 try { const u = new URL(location.href), q = u.searchParams.get('k');
-  if (q) { try { sessionStorage.setItem('pk', q); } catch (e) {} try { localStorage.setItem('pk', q); } catch (e) {} u.searchParams.delete('k'); try { history.replaceState(null, '', u.search + u.hash); } catch (e) {} }
+  if (q) { try { sessionStorage.setItem('pk', q); } catch (e) {} try { localStorage.setItem('pk', q); } catch (e) {} u.searchParams.delete('k'); try { history.replaceState(null, '', location.pathname + u.search + u.hash); } catch (e) {} }
   try { KEY = sessionStorage.getItem('pk'); } catch (e) {} if (!KEY) try { KEY = localStorage.getItem('pk'); } catch (e) {}
 } catch (e) {}
 if (!KEY) { $('nokey').hidden = false; }

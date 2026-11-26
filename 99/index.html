@@ -296,7 +296,7 @@ const off = on => document.querySelectorAll('.off').forEach(e => e.hidden = !on)
 function poll() { fetch(API, { cache: 'no-store' }).then(r => r.json()).then(d => { paint(d); off(false); }).catch(() => off(true)); }
 function pollSync() { const id = S[s].id, on = id === 'sJ' || (id === 'sA' && k >= 1) || id === 'sL' || id === 'sV'; $('chk').hidden = !(id === 'sA' && k === 1); if (SCREEN) return; if (on && !pollT) { paint(room); poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
 // ---- presenter mode: ?k=<key> kept in sessionStorage, never in the URL; only navigation POSTs, never page load
-let PK = null; try { const u = new URL(location.href), q = u.searchParams.get('k'); if (q) { sessionStorage.setItem('pk', q); u.searchParams.delete('k'); try { history.replaceState(null, '', u.search + u.hash); } catch (e) {} } PK = sessionStorage.getItem('pk'); } catch (e) {}
+let PK = null; try { const u = new URL(location.href), q = u.searchParams.get('k'); if (q) { sessionStorage.setItem('pk', q); u.searchParams.delete('k'); try { history.replaceState(null, '', location.pathname + u.search + u.hash); } catch (e) {} } PK = sessionStorage.getItem('pk'); } catch (e) {}
 const pres = ok => { const p = $('pres'); p.hidden = !PK; p.textContent = ok ? '\u25cf live' : '\u25cf offline'; };
 function presPost(path, body) { if (!PK) return; fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + PK }, body: JSON.stringify(body || {}) }).then(r => pres(r.ok)).catch(() => pres(false)); }
 const publish = () => presPost('/phase', { phase: s === 0 ? 'join' : s + '.' + k });
