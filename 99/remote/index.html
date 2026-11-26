@@ -21,7 +21,6 @@
   .mid { flex:1; padding:18px 0 10px; }
   .tag { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
   h1 { font:600 30px/1.15 var(--serif); margin-bottom:18px; }
-  .cue { background:#fff; border:2px solid var(--line); border-radius:12px; padding:12px 14px; font-size:19px; }
   [hidden] { display:none !important; }
   button { font-family:inherit; font-weight:600; border:3px solid var(--ink); border-radius:16px; width:100%; cursor:pointer; }
   #next { height:42dvh; min-height:200px; font-size:44px; background:var(--ink); color:#fff; margin-top:10px; }
@@ -31,7 +30,7 @@
   .btns { display:flex; flex-direction:column; gap:0; }
   @media (min-width:700px) {
     body { --edge:28px; padding-inline:40px; font-size:24px; }
-    h1 { font-size:52px; margin-bottom:26px; } .cue { font-size:32px; padding:20px 24px; line-height:1.35; } .tag { font-size:16px; }
+    h1 { font-size:52px; margin-bottom:26px; } .tag { font-size:16px; }
     .status, .sent { font-size:20px; } .br { font-size:34px; }
     .btns { flex-direction:row; gap:20px; margin-top:12px; } #back { height:32dvh; min-height:160px; font-size:34px; flex:1; } #next { height:32dvh; min-height:160px; font-size:56px; flex:2; margin-top:0; }
     #start { height:80px; font-size:30px; }
@@ -65,7 +64,6 @@
   @media (min-width:700px) { body.reviewMode .btns { margin-inline:-24px; } }
   body.reviewMode #next { order:-1; height:var(--review-next); margin:0; flex:auto; }
   body.reviewMode #back { height:52px; min-height:0; flex:auto; }
-  body.reviewMode .cue { font-size:clamp(16px, 2.5vw, 24px); }
   dialog { margin:auto; max-height:78dvh; width:min(92vw, 460px); border:2px solid var(--ink); border-radius:16px; padding:16px; background:var(--paper); color:var(--ink); }
   dialog::backdrop { background:rgba(12,42,54,.45); }
   dialog h2 { font:600 26px var(--serif); margin-bottom:12px; }
@@ -92,8 +90,6 @@
     <div class="mid">
       <div class="tag">Now</div>
       <h1 id="now">…</h1>
-      <div class="tag">After Next, say</div>
-      <div class="cue" id="cue"></div>
     </div>
     <div id="wi" hidden>
       <div class="tag">Try a different rule</div>
@@ -138,27 +134,27 @@ const API = (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSe
   || 'https://talks-api.vryahn.com/99/room';
 const $ = id => document.getElementById(id);
 const STEPS = [
-  ['join', 'Join screen', 'Settle · phones join from the QR'],
-  ['1.0', 'Vote', 'Good morning · quick vote · AI not allowed · flagged your paper · 99 of 100 · hands up · papers first'],
-  ['2.0', '① The hundred papers', 'Here are the hundred papers · made-up example'],
-  ['2.1', '② The tool flagged two', 'Flagged two · "Check your paper with your partner. Tap once, then look up." [5 s] · one used AI, one without · 98 right · one out of two'],
-  ['2.2', '③ Accuracy vs precision', 'Two different numbers · accuracy / exactitud · precision / precisión'],
-  ['3.0', '④ Research', 'Vanderbilt 2023 · 1 in 100 · ~750 false alarms · Stanford · 7 detectors · 6 in 10'],
-  ['4.0', '⑤ Checkout', 'Checkout · my tool · 1,000 payments · one stolen card · ten genuine'],
-  ['4.1', '⑥ Eleven warnings', 'Eleven warnings · only one is right'],
-  ['5.0', '⑦ Ask for evidence', '"Was this you?" · drafts · machine flags, person decides'],
-  ['6.0', '⑧ Back to your paper', 'How often right about the flagged ones? · thank you · one quick experiment'],
-  ['7.0', '⑨ You are the detector', 'Move the line · catch A, clear B · lock in · 20 s · read the counters aloud'],
-  ['8.0', '⑩ Reveal', 'You put those lines on this screen · A used AI, 90 · B honest, 95 · no line catches A and clears B · questions'],
-  ['9.0', '⑪ Thank you', 'Thank you again.'],
+  ['join', 'Join screen'],
+  ['1.0', 'Vote'],
+  ['2.0', '① The hundred papers'],
+  ['2.1', '② The tool flagged two'],
+  ['2.2', '③ Accuracy vs precision'],
+  ['3.0', '④ Research'],
+  ['4.0', '⑤ Checkout'],
+  ['4.1', '⑥ Eleven warnings'],
+  ['5.0', '⑦ Ask for evidence'],
+  ['6.0', '⑧ Back to your paper'],
+  ['7.0', '⑨ You are the detector'],
+  ['8.0', '⑩ Reveal'],
+  ['9.0', '⑪ Thank you'],
 ];
-const REVIEW_CUES = {
-  'join': ['Join screen', 'Start class · one phone per person'],
-  '1.0': ['First decision', '99 out of 100 · flagged B · would you put B’s grade on hold? · wait five seconds'],
-  '2.1': ['Second decision', 'Flagged two · show B’s drafts · after seeing them, would you hold B’s grade? · wait five seconds · A used AI · B wrote it · one out of two · define accuracy'],
-  '2.2': ['Accuracy vs precision', 'Precision · how often it’s right about the papers it flags · one out of two'],
-  '7.0': ['⑨ Live: set the line', 'Catch A and clear B · lock in · twenty seconds'],
-  '8.0': ['⑩ Reveal and questions', 'A scored 90 · B scored 95 · no line catches A and clears B · pick a reviewer for one sentence · eight seconds · questions'],
+const REVIEW_TITLES = {
+  'join': 'Join screen',
+  '1.0': 'First decision',
+  '2.1': 'Second decision',
+  '2.2': 'Accuracy vs precision',
+  '7.0': '⑨ Live: set the line',
+  '8.0': '⑩ Reveal and questions',
 };
 // what-if preview, same maths as story/index.html: flag80 = score >= 80, clear = flag nothing; 10 = nine extra fictional AI papers at 90
 const EX = new Set([11, 24, 37, 50, 63, 76, 89, 32, 45]);
@@ -245,7 +241,7 @@ function openRemote() {
   const namedPhases = ['1.0', '2.0', '2.1', '2.2'];
   const mark = t => { $('sent').textContent = t; };
   const panelOpen = () => $('experiment').open || $('roster').open;
-  const cues = step => step && (room.review && REVIEW_CUES[step[0]] || step.slice(1));
+  const titleFor = step => step && (room.review && REVIEW_TITLES[step[0]] || step[1]);
   const slideButtons = STEPS.map(([phase], index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -255,17 +251,16 @@ function openRemote() {
     return button;
   });
   const draw = () => {
-    const current = STEPS[idx], next = STEPS[idx + 1], phase = current?.[0];
+    const current = STEPS[idx], phase = current?.[0];
     const review = !!room.review, tools = room.presenter, reveal = phase === '8.0';
-    $('now').textContent = cues(current)?.[0] || '…';
-    $('cue').textContent = cues(next)?.[1] || 'End of talk.';
+    $('now').textContent = titleFor(current) || '…';
     $('setup').hidden = phase !== 'join';
     $('reset').disabled = idx < 0;
     $('back').disabled = idx <= 0 || panelOpen();
     $('next').disabled = idx < 0 || idx >= STEPS.length - 1 || panelOpen();
     $('next').style.opacity = $('next').disabled ? .4 : 1;
     slideButtons.forEach((button, index) => {
-      button.textContent = cues(STEPS[index])[0];
+      button.textContent = titleFor(STEPS[index]);
       button.disabled = idx < 0;
       if (index === idx) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
@@ -280,7 +275,7 @@ function openRemote() {
     $('pickYes').disabled = !tools?.eligible[0] || !!tools?.picked;
     $('pickNo').disabled = !tools?.eligible[1] || !!tools?.picked;
     $('pickStatus').hidden = !tools?.picked;
-    $('pickStatus').textContent = tools?.picked ? tools.picked.name + ' · ' + (tools.picked.hold ? 'Held B’s grade' : 'Released B’s grade') + (tools.picked.only ? ' · Only willing reviewer in this lane.' : '') : '';
+    $('pickStatus').textContent = tools?.picked ? tools.picked.name + ' · ' + (tools.picked.hold ? 'Held B’s grade' : 'Released B’s grade') : '';
     if ((!tools || !reveal) && $('experiment').open) $('experiment').close();
     if ($('reviewTools').hidden && $('roster').open) $('roster').close();
 
