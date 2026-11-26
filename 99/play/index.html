@@ -67,7 +67,7 @@
       <p id="nameError" class="accent" role="status" hidden>Please use your first name.</p>
       <button id="joinBtn" type="submit" disabled>Join</button>
     </form>
-    <button id="joinAnon" type="button" class="alt">Nickname · I prefer to stay anonymous</button>
+    <button id="joinAnon" type="button" class="alt">I plead the Fifth 🤐<br><small>Stay anonymous</small></button>
   </section>
 
   <section id="decision" hidden>
@@ -222,7 +222,7 @@ function render(p) {
   $('speaker').textContent = me.receipt?.selected ? 'I chose to ' + (held ? 'hold the grade' : 'release the grade') + ' because ___.' : '';
   if (review) {
     const name = me.receipt?.name;
-    $('badge').textContent = name ? (me.receipt.chicken ? "You're " : '') + name : '';
+    $('badge').textContent = name ? (me.receipt.chicken ? "You pleaded the Fifth. You're " : '') + name : '';
     $('badge').hidden = !name;
     if (review.closed || p === '9.0') { show('thanks'); return; }
     if (!me.receipt) { show('joinReview'); return; }
