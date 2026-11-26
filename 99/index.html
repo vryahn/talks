@@ -49,11 +49,8 @@
   #nav { position:fixed; right:14px; bottom:10px; font:12px monospace; color:#7F96A0; }
   .qr.big { width:480px; } .qr.big div { width:420px; height:420px; padding:20px; }
   .qr.big b { font-size:40px; } .qr.big small { font-size:30px; color:var(--ink); }
-  .opt { position:absolute; width:520px; display:flex; align-items:center; gap:24px; background:#fff; border:3px solid var(--line); border-radius:16px; padding:22px 30px; font:700 44px Georgia,serif; }
-  .opt::before { content:""; width:34px; height:34px; border:4px solid var(--ink); border-radius:50%; flex:none; }
-  .res { position:absolute; width:560px; background:#fff; border:2px solid var(--line); border-radius:16px; padding:30px 40px; }
-  .res b { font:700 52px Georgia,serif; display:block; margin-bottom:12px; }
-  .res li { list-style:none; font-size:38px; line-height:1.5; } .res li strong { font-size:44px; }
+  .ax { position:absolute; width:1440px; height:324px; }
+  .cnts { display:flex; gap:40px; align-items:baseline; font-size:32px; } .cnts b { font:700 44px Georgia,serif; color:var(--accent); } .cnts .off { color:var(--muted); font-size:22px; }
   @media (prefers-reduced-motion: reduce) { :root { --t:0s; } }
 </style>
 </head>
@@ -64,9 +61,9 @@
   <!-- 0 · join (pre-class, reached only by #join) -->
   <section class="slide" data-steps="0" id="sJ">
     <div class="abs tag" style="left:120px;top:150px">Before we start</div>
-    <h2 class="abs" style="left:120px;top:200px;width:760px;font-size:76px">Open the activity<br>for later.</h2>
-    <p class="abs" style="left:120px;top:480px;width:700px">One phone per pair is enough.</p>
-    <p class="abs muted" style="left:120px;top:600px;width:700px">Keep the page open. Do not press anything yet.</p>
+    <h2 class="abs" style="left:120px;top:200px;width:760px;font-size:76px">Open this page<br>now.</h2>
+    <p class="abs" style="left:120px;top:480px;width:700px">One phone per pair.</p>
+    <p class="abs muted" style="left:120px;top:600px;width:700px">Wait for the signal.</p>
     <div class="qr big" style="left:900px;top:200px"><div><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#0C2A36" d="M0 0.5h7m2 0h1m1 0h1m3 0h6m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h2m4 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h2m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h2m1 0h4m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m2 0h1m1 0h1m3 0h2M0 8.5h1m1 0h5m2 0h1m1 0h1m2 0h2m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h2m2 0h4m3 0h5m2 0h3m3 0h1M1 10.5h2m1 0h1m1 0h2m3 0h2m4 0h1m3 0h1m1 0h1M0 11.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1M2 12.5h1m3 0h1m1 0h1m1 0h1m6 0h3m1 0h1m3 0h2M1 13.5h2m4 0h1m4 0h4m1 0h1m1 0h6m3 0h1M0 14.5h1m4 0h3m1 0h1m3 0h4m1 0h1m3 0h1m1 0h3M0 15.5h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m4 0h3m3 0h1M0 16.5h4m1 0h2m1 0h3m3 0h1m2 0h3m5 0h2M0 17.5h1m3 0h2m2 0h2m1 0h2m4 0h1m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h2m1 0h2m1 0h4m3 0h2m1 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m1 0h1m1 0h1m9 0h2m5 0h2m1 0h1m2 0h1M0 20.5h1m3 0h1m1 0h5m5 0h3m1 0h5m1 0h3M8 21.5h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h5M0 22.5h7m2 0h2m1 0h6m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h1m3 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h8m2 0h1m1 0h1m1 0h6M0 27.5h1m5 0h1m3 0h2m2 0h3m1 0h4m2 0h2m1 0h1M0 28.5h7m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h6"/></svg>
 </div><b>Classroom activity</b><small>talks.vryahn.com/99/play/</small></div>
   </section>
@@ -147,25 +144,23 @@
     <h1 class="abs" style="left:500px;top:290px;font-size:84px;width:1000px">How often is it right about the papers it <span class="accent">flags</span>?</h1>
   </section>
 
-  <!-- 8 · activity: predict (answer hidden) -->
-  <section class="slide" data-steps="0" id="sP">
-    <div class="abs tag" style="left:110px;top:90px">One quick experiment · Predict</div>
-    <h2 class="abs" style="left:110px;top:140px;width:960px;font-size:56px">Which tool got more decisions right?</h2>
-    <p class="abs" style="left:110px;top:290px;width:960px;font-size:32px">100 papers. One used AI.<br>Tool A caught it and wrongly flagged one other paper.<br>Tool B cleared all 100.</p>
-    <div class="opt" style="left:110px;top:520px">Tool A</div>
-    <div class="opt" style="left:110px;top:620px">Tool B</div>
-    <div class="opt" style="left:110px;top:720px">Same score</div>
-    <div class="qr" style="left:1100px;top:210px"><div style="width:300px;height:300px;padding:18px"><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#0C2A36" d="M0 0.5h7m2 0h1m1 0h1m3 0h6m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h2m4 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h2m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h2m1 0h4m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m2 0h1m1 0h1m3 0h2M0 8.5h1m1 0h5m2 0h1m1 0h1m2 0h2m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h2m2 0h4m3 0h5m2 0h3m3 0h1M1 10.5h2m1 0h1m1 0h2m3 0h2m4 0h1m3 0h1m1 0h1M0 11.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1M2 12.5h1m3 0h1m1 0h1m1 0h1m6 0h3m1 0h1m3 0h2M1 13.5h2m4 0h1m4 0h4m1 0h1m1 0h6m3 0h1M0 14.5h1m4 0h3m1 0h1m3 0h4m1 0h1m3 0h1m1 0h3M0 15.5h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m4 0h3m3 0h1M0 16.5h4m1 0h2m1 0h3m3 0h1m2 0h3m5 0h2M0 17.5h1m3 0h2m2 0h2m1 0h2m4 0h1m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h2m1 0h2m1 0h4m3 0h2m1 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m1 0h1m1 0h1m9 0h2m5 0h2m1 0h1m2 0h1M0 20.5h1m3 0h1m1 0h5m5 0h3m1 0h5m1 0h3M8 21.5h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h5M0 22.5h7m2 0h2m1 0h6m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h1m3 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h8m2 0h1m1 0h1m1 0h6M0 27.5h1m5 0h1m3 0h2m2 0h3m1 0h4m2 0h2m1 0h1M0 28.5h7m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h6"/></svg>
-</div><b>Choose with a partner</b><small style="font-size:26px;color:var(--ink)">talks.vryahn.com/99/play/</small></div>
+  <!-- 8 · activity: live -->
+  <section class="slide" data-steps="0" id="sL">
+    <div class="qr" style="left:80px;top:60px;width:300px"><div style="width:280px;height:280px;padding:16px;margin:0"><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#0C2A36" d="M0 0.5h7m2 0h1m1 0h1m3 0h6m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h2m4 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h2m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h2m1 0h4m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m2 0h1m1 0h1m3 0h2M0 8.5h1m1 0h5m2 0h1m1 0h1m2 0h2m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h2m2 0h4m3 0h5m2 0h3m3 0h1M1 10.5h2m1 0h1m1 0h2m3 0h2m4 0h1m3 0h1m1 0h1M0 11.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1M2 12.5h1m3 0h1m1 0h1m1 0h1m6 0h3m1 0h1m3 0h2M1 13.5h2m4 0h1m4 0h4m1 0h1m1 0h6m3 0h1M0 14.5h1m4 0h3m1 0h1m3 0h4m1 0h1m3 0h1m1 0h3M0 15.5h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m4 0h3m3 0h1M0 16.5h4m1 0h2m1 0h3m3 0h1m2 0h3m5 0h2M0 17.5h1m3 0h2m2 0h2m1 0h2m4 0h1m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h2m1 0h2m1 0h4m3 0h2m1 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m1 0h1m1 0h1m9 0h2m5 0h2m1 0h1m2 0h1M0 20.5h1m3 0h1m1 0h5m5 0h3m1 0h5m1 0h3M8 21.5h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h5M0 22.5h7m2 0h2m1 0h6m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h1m3 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h8m2 0h1m1 0h1m1 0h6M0 27.5h1m5 0h1m3 0h2m2 0h3m1 0h4m2 0h2m1 0h1M0 28.5h7m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h6"/></svg></div></div>
+    <div class="abs tag" style="left:420px;top:70px">One quick experiment · Live</div>
+    <h2 class="abs" style="left:420px;top:112px;width:1100px;font-size:50px">You are the detector.<br><span class="accent">Catch the cheater. Accuse no one innocent.</span></h2>
+    <p class="abs" style="left:420px;top:285px;font-size:34px;font-family:Georgia,serif;font-weight:700">talks.vryahn.com/99/play/</p>
+    <div class="ax" id="axL" style="left:80px;top:390px"></div>
+    <div class="cnts abs" style="left:80px;top:745px;width:1440px"><span><b class="c-n">0</b> pairs locked in</span><span>Caught the cheater: <b class="c-a">0</b></span><span>Accused an innocent: <b class="c-b">0</b></span><span>Did both right: <b class="c-c">0</b></span><i class="off" hidden>offline</i></div>
   </section>
 
-  <!-- 9 · activity: result -->
-  <section class="slide" data-steps="0" id="sR">
-    <div class="abs tag" style="left:110px;top:90px">One quick experiment · Result</div>
-    <h1 class="abs" style="left:110px;top:140px;font-size:96px">Same score.<br><span class="accent">Different mistakes.</span></h1>
-    <div class="res" style="left:110px;top:430px"><b>Tool A</b><ul><li><strong>99</strong> right</li><li><strong>1</strong> false alarm</li><li><strong>0</strong> missed</li></ul></div>
-    <div class="res" style="left:730px;top:430px"><b>Tool B</b><ul><li><strong>99</strong> right</li><li><strong>0</strong> false alarms</li><li><strong>1</strong> missed</li></ul></div>
-    <p class="abs" style="left:1330px;top:440px;width:220px;font-size:30px">Which rule would you <b>trust</b>, and why?</p>
+  <!-- 9 · activity: reveal -->
+  <section class="slide" data-steps="0" id="sV">
+    <div class="abs tag" style="left:80px;top:60px">One quick experiment · Reveal</div>
+    <h1 class="abs" style="left:80px;top:100px;font-size:96px">No line can separate them.</h1>
+    <p class="abs muted" style="left:80px;top:230px;font-size:40px">The machine flags. A person checks the evidence.</p>
+    <div class="ax" id="axV" style="left:80px;top:320px"></div>
+    <div class="cnts abs" style="left:80px;top:745px;width:1440px"><span><b class="c-n">0</b> pairs locked in</span><span>Caught the cheater: <b class="c-a">0</b></span><span>Accused an innocent: <b class="c-b">0</b></span><span>Did both right: <b class="c-c">0</b></span><i class="off" hidden>offline</i></div>
   </section>
 
   <!-- 10 · thanks (after Q&A) -->
@@ -233,11 +228,48 @@ function sceneB(k) {
 }
 
 // ---- navigation ----
+// ---- live game: axis + class lines ----
+const API = 'https://talks-api.vryahn.com/99/locks', NS = 'http://www.w3.org/2000/svg';
+const scores = []; for (let i = 1; i <= 100; i++) scores.push(i === 1 ? 90 : i === 2 ? 95 : 20 + (i % 60));
+const sv = (n, a, p, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; p.appendChild(e); return e; };
+const lineGs = [];
+function axis(host, reveal) {
+  const g = sv('svg', { viewBox: '-3.5 0 107 24', width: 1440, height: 324 }, host);
+  lineGs.push(sv('g', {}, g));
+  const st = {};
+  scores.forEach((v, i) => {
+    if (i === 0) return;
+    const r = st[v] = (st[v] || 0) + 1, hi = reveal && i === 1;
+    sv('circle', { cx: v, cy: 18 - .8 - (r - 1) * 1.4, r: hi ? 1.1 : .55, fill: '#0C2A36', stroke: hi ? '#B8370A' : 'none', 'stroke-width': .35 }, g);
+  });
+  sv('line', { x1: 0, x2: 100, y1: 18, y2: 18, stroke: '#5B6E77', 'stroke-width': .15 }, g);
+  [0, 25, 50, 75, 100].forEach(v => sv('text', { x: v, y: 21.6, 'text-anchor': 'middle', 'font-size': 2, fill: '#5B6E77' }, g, v));
+  const d = (x, y, z) => `${x},${y - z} ${x + z},${y} ${x},${y + z} ${x - z},${y}`;
+  sv('polygon', { points: d(90, 16.2, reveal ? 1.7 : 1.3), fill: '#B8370A' }, g);
+  if (reveal) {
+    sv('text', { x: 88.2, y: 14.2, 'text-anchor': 'end', 'font-size': 2.3, 'font-weight': 700, fill: '#B8370A' }, g, 'used AI · 90');
+    sv('line', { x1: 95, x2: 95, y1: 12.4, y2: 16.6, stroke: '#0C2A36', 'stroke-width': .15 }, g);
+    sv('text', { x: 94, y: 11.6, 'text-anchor': 'middle', 'font-size': 2.3, 'font-weight': 700, fill: '#0C2A36' }, g, 'honest · 95');
+  } else sv('text', { x: 90, y: 12.6, 'text-anchor': 'middle', 'font-size': 2.2, 'font-weight': 700, fill: '#B8370A' }, g, 'used AI');
+}
+axis($('axL'), false); axis($('axV'), true);
+let last = [], pollT = null;
+function paint(ts) {
+  last = ts;
+  lineGs.forEach(g => { g.textContent = ''; ts.forEach(t => sv('line', { x1: t, x2: t, y1: 0, y2: 18, stroke: '#0C2A36', 'stroke-width': .35, opacity: .22 }, g)); });
+  const A = ts.filter(t => t <= 90).length, B = ts.filter(t => t <= 95).length, C = ts.filter(t => t <= 90 && scores.slice(1).every(v => v < t)).length;
+  [['n', ts.length], ['a', A], ['b', B], ['c', C]].forEach(([k, v]) => document.querySelectorAll('.c-' + k).forEach(e => e.textContent = v));
+}
+const off = on => document.querySelectorAll('.off').forEach(e => e.hidden = !on);
+function poll() { fetch(API, { cache: 'no-store' }).then(r => r.json()).then(d => { paint(d.thresholds || []); off(false); }).catch(() => off(true)); }
+function pollSync() { const on = ['sL', 'sV'].includes(S[s].id); if (on && !pollT) { paint(last); poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
+
 const S = [...document.querySelectorAll('.slide')], scenes = { sA: sceneA, sB: sceneB };
 let s = 1, k = 0; // ponytail: slide 0 = #join, reached only by its hash; no hash starts at the vote
 function show() {
   S.forEach((el, i) => el.classList.toggle('on', i === s));
   const fn = scenes[S[s].id]; if (fn) fn(k);
+  pollSync();
   $('nav').textContent = s ? s + '.' + k + ' / ' + (S.length - 1) : 'join';
   history.replaceState(null, '', s ? '#' + s + '.' + k : '#join');
 }
