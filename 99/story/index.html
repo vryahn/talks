@@ -387,6 +387,7 @@ function setChipText(el, person, fit) {
 }
 let activeReveal = null;
 function renderReveal() {
+  if (PREVIEW) return;
   const host = $('chickenReveal');
   host.classList.toggle('atJoin', ph === 'join');
   const next = (SCREEN || PK) && room.phase === ph ? room.board?.reveals?.[0] : null;
@@ -461,7 +462,7 @@ function renderReview(wi) {
     if (!p) { chip.el.remove(); chips.delete(id); }
     else if (p.hold === chip.hold) used[Number(p.hold)].add(chip.slot);
   }
-  const moving = boardPhase === '2.1' && second && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const moving = !PREVIEW && boardPhase === '2.1' && second && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   for (const person of shown) {
     const { id, hold } = person;
     if (!chips.has(id)) {
@@ -524,8 +525,9 @@ function render() {
 }
 // ---- Navigation: presenter fragment, room follow, or local manual.
 const query = new URLSearchParams(location.search);
+const PREVIEW = query.has('preview');
 const MANUAL = query.get('manual') === '1';
-const SCREEN = query.get('screen') === '1' && !MANUAL;
+const SCREEN = query.get('screen') === '1' && !MANUAL && !PREVIEW;
 function readPresenterKey() {
   const url = new URL(location.href), hash = new URLSearchParams(url.hash.slice(1));
   const supplied = hash.get('k') ?? url.searchParams.get('k');
@@ -542,9 +544,9 @@ function readPresenterKey() {
     return supplied ?? sessionStorage.getItem('talks.presenterKey');
   } catch { return supplied; }
 }
-let PK = readPresenterKey();
+let PK = PREVIEW ? null : readPresenterKey();
 addEventListener('hashchange', () => {
-  if (!new URLSearchParams(location.hash.slice(1)).has('k')) return;
+  if (PREVIEW || !new URLSearchParams(location.hash.slice(1)).has('k')) return;
   PK = readPresenterKey();
   presVersion++;
   pollSync();
@@ -572,9 +574,9 @@ async function presPost(path, body = {}) {
 const stage = $('stage');
 function go(p, jump) {
   if (p === ph || !PH.includes(p)) return; ph = p;
-  if (jump) stage.classList.add('nt');
-  render(); if (jump) { void stage.offsetWidth; stage.classList.remove('nt'); }
-  try { history.replaceState(null, '', '#' + p); } catch (e) {}
+  if (jump || PREVIEW) stage.classList.add('nt');
+  render(); if (jump && !PREVIEW) { void stage.offsetWidth; stage.classList.remove('nt'); }
+  try { history.replaceState(null, '', PREVIEW ? location.pathname + location.search : '#' + p); } catch (e) {}
   pollSync();
 }
 const step = d => {
@@ -608,9 +610,9 @@ async function poll() {
   } catch (e) { off(true); if (PK) pres('● offline'); }
   finally { polling = false; }
 }
-function pollSync() { if (SCREEN) return; const on = !!PK || ['join', '2.1', '2.2', '7.0', '8.0'].includes(ph); if (on && !pollT) { poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
+function pollSync() { if (SCREEN) return; const on = PREVIEW || !!PK || ['join', '2.1', '2.2', '7.0', '8.0'].includes(ph); if (on && !pollT) { poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
 addEventListener('keydown', e => {
-  if (e.target.closest('input, button')) return;
+  if (PREVIEW || e.target.closest('input, button')) return;
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); step(1); }
   else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); step(-1); }
   else if ((e.key === 'n' || e.key === 'N') && ph === 'join' && PK) presPost('/reset');
@@ -619,7 +621,7 @@ addEventListener('keydown', e => {
 function fsToggle() { const e = document.documentElement; try { document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen && e.requestFullscreen(); } catch (x) {} }
 $('startBtn').onclick = e => { e.stopPropagation(); presPost('/reset'); };
 let fsAsked = !SCREEN;
-addEventListener('click', e => { if (e.target.closest('a,button,form')) return; if (!fsAsked && document.documentElement.requestFullscreen) { fsAsked = true; $('hint').hidden = true; fsToggle(); return; } step(1); });
+addEventListener('click', e => { if (PREVIEW || e.target.closest('a,button,form')) return; if (!fsAsked && document.documentElement.requestFullscreen) { fsAsked = true; $('hint').hidden = true; fsToggle(); return; } step(1); });
 if (SCREEN) {
   const h = $('hint'); h.hidden = !document.documentElement.requestFullscreen; setTimeout(() => { h.hidden = true; }, 5000);
   let idleT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); };
@@ -627,7 +629,7 @@ if (SCREEN) {
 }
 function fit() { stage.style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / 1600, innerHeight / 900) + ')'; }
 addEventListener('resize', fit); fit();
-const hm = location.hash.replace('#', '');
+const hm = PREVIEW ? query.get('preview') : location.hash.replace('#', '');
 if (SCREEN) { stage.style.visibility = 'hidden'; poll(); setInterval(poll, 500); setTimeout(() => { if (ph === null) { stage.style.visibility = ''; go(PH.includes(hm) ? hm : '1.0', true); } }, 2500); }
 else go(PH.includes(hm) ? hm : '1.0', true);
 </script>
