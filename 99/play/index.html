@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <title>You are the detector</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A live classroom game: set the line of an AI detector. Catch the cheater, accuse no one innocent.">
 <style>
-  :root { --ink:#0C2A36; --accent:#B8370A; --muted:#5B6E77; --paper:#FBF7F2; --line:#CFC6B8; }
+  :root { --serif:Fraunces,Georgia,"Times New Roman",serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace; --ink:#0C2A36; --accent:#C2410C; --muted:#64748B; --paper:#FAFAF9; --line:#CFC6B8; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { background:var(--paper); color:var(--ink); font:18px/1.45 "Helvetica Neue",Arial,sans-serif; padding:20px 16px 36px; }
+  body { background:var(--paper); color:var(--ink); font:18px/1.45 var(--sans); padding:20px 16px 36px; }
   main { max-width:560px; margin:0 auto; }
-  h1 { font:700 28px/1.15 Georgia,"Times New Roman",serif; margin-bottom:12px; }
+  h1 { font:600 28px/1.15 var(--serif); margin-bottom:12px; }
   p { margin-bottom:14px; }
   .tag { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
   .muted { color:var(--muted); } .accent { color:var(--accent); }
@@ -21,13 +24,17 @@
   svg { display:block; width:100%; height:auto; touch-action:none; background:#fff; border:2px solid var(--line); border-radius:12px; }
   input[type=range] { width:100%; height:48px; accent-color:var(--accent); margin-top:6px; }
   .read { background:#fff; border:2px solid var(--line); border-radius:14px; padding:12px 16px; margin-top:8px; font-size:18px; }
-  .read div { padding:3px 0; } .read b { font-family:Georgia,serif; }
+  .read div { padding:3px 0; } .read b { font-family:var(--serif); }
   .res { background:#fff; border:3px solid var(--ink); border-radius:14px; padding:14px 18px; margin:12px 0; font-size:20px; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+.br { font:600 1em var(--serif); color:var(--ink); letter-spacing:-.01em; } .br i { font-style:normal; color:var(--accent); }
+  .hd { font-size:24px; line-height:1; margin-bottom:14px; } .lf { margin-top:28px; }
+  .mono, .read b, .card b, #v { font-family:var(--mono); font-weight:500; }
 </style>
 </head>
 <body>
 <main>
+  <div class="hd br">BR<i>.</i></div>
   <section id="ready">
     <div class="tag">Classroom game</div>
     <h1>You are the detector</h1>
@@ -54,6 +61,7 @@
     <p id="err" class="accent" hidden></p>
     <button id="change" type="button" class="alt">Change my line</button>
   </section>
+  <div class="lf"><img src="../assets/enallt-logo.svg" alt="ENALLT · UNAM" style="height:32px;display:block"></div>
 </main>
 <script>
 // ponytail: fixed fictional dataset, same as the explorer; id and choice live only in memory
@@ -63,12 +71,12 @@ const scores = []; for (let id = 1; id <= 100; id++) scores.push(id === 1 ? 90 :
 const evalT = t => { const caught = t <= 90, k = scores.slice(1).filter(s => s >= t).length; return { caught, k, w: k + (caught ? 1 : 0), right: (caught ? 1 : 0) + 99 - k }; };
 const NS = 'http://www.w3.org/2000/svg';
 const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
-const ax = $('ax'), shade = el('rect', { y: 0, height: 42, fill: '#B8370A', opacity: .08 }, ax), line = el('line', { y1: 0, y2: 36, stroke: '#B8370A', 'stroke-width': .7 }, ax);
+const ax = $('ax'), shade = el('rect', { y: 0, height: 42, fill: '#C2410C', opacity: .08 }, ax), line = el('line', { y1: 0, y2: 36, stroke: '#C2410C', 'stroke-width': .7 }, ax);
 const dots = [], stack = {};
 scores.forEach((s, i) => {
   if (i === 0) {
-    const d = el('polygon', { points: `${s},${30.5} ${s + 2.2},${33} ${s},${35.5} ${s - 2.2},${33}`, fill: '#B8370A', stroke: '#B8370A', 'stroke-width': .5 }, ax);
-    el('text', { x: s - 3.2, y: 34.3, 'text-anchor': 'end', 'font-size': 4, 'font-weight': 700, fill: '#B8370A' }, ax).textContent = 'used AI';
+    const d = el('polygon', { points: `${s},${30.5} ${s + 2.2},${33} ${s},${35.5} ${s - 2.2},${33}`, fill: '#C2410C', stroke: '#C2410C', 'stroke-width': .5 }, ax);
+    el('text', { x: s - 3.2, y: 34.3, 'text-anchor': 'end', 'font-size': 4, 'font-weight': 700, fill: '#C2410C' }, ax).textContent = 'used AI';
     dots.push([d, s, true]); return;
   }
   if (i === 1) { // honest paper at 95: as big as the diamond, labelled
@@ -78,16 +86,16 @@ scores.forEach((s, i) => {
   const r = stack[s] = (stack[s] || 0) + 1;
   dots.push([el('circle', { cx: s, cy: 36 - .8 - (r - 1) * 1.4, r: .55 }, ax), s, false]);
 });
-el('line', { x1: 0, x2: 100, y1: 36, y2: 36, stroke: '#5B6E77', 'stroke-width': .3 }, ax);
-[0, 50, 100].forEach(v => { el('text', { x: v, y: 40.5, 'text-anchor': 'middle', 'font-size': 3.5, fill: '#5B6E77' }, ax).textContent = v; });
+el('line', { x1: 0, x2: 100, y1: 36, y2: 36, stroke: '#64748B', 'stroke-width': .3 }, ax);
+[0, 50, 100].forEach(v => { el('text', { x: v, y: 40.5, 'text-anchor': 'middle', 'font-size': 3.5, fill: '#64748B' }, ax).textContent = v; });
 function draw() {
   const t = +$('t').value, r = evalT(t);
   line.setAttribute('x1', t); line.setAttribute('x2', t);
   shade.setAttribute('x', t); shade.setAttribute('width', 103.5 - t);
   dots.forEach(([d, s, ai, sw]) => {
     const f = s >= t;
-    if (ai) d.setAttribute('stroke-width', f ? 1.2 : .5), d.setAttribute('stroke', f ? '#0C2A36' : '#B8370A');
-    else { d.setAttribute('fill', f ? '#fff' : '#0C2A36'); d.setAttribute('stroke', f ? '#B8370A' : 'none'); d.setAttribute('stroke-width', sw || .3); }
+    if (ai) d.setAttribute('stroke-width', f ? 1.2 : .5), d.setAttribute('stroke', f ? '#0C2A36' : '#C2410C');
+    else { d.setAttribute('fill', f ? '#fff' : '#0C2A36'); d.setAttribute('stroke', f ? '#C2410C' : 'none'); d.setAttribute('stroke-width', sw || .3); }
   });
   $('n').textContent = t;
   $('ch').textContent = r.caught ? 'caught' : 'missed';
