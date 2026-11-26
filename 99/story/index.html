@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <title>99% right. Would you trust it? · Story · Bryan Rodríguez</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -67,7 +68,43 @@
   #startBtn { font:600 26px var(--sans); background:var(--ink); color:#fff; border:0; border-radius:12px; padding:14px 28px; cursor:pointer; pointer-events:auto; }
   #pres { position:absolute; right:24px; top:14px; font:500 15px var(--mono); color:var(--muted); z-index:30; }
   body.idle { cursor:none; } #hint { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:rgba(12,42,54,.85); color:#fff; font:500 16px var(--sans); padding:8px 16px; border-radius:20px; z-index:50; }
+  [hidden] { display:none !important; }
+  .pp.flag rect { stroke:var(--accent); stroke-width:5; }
+  .pp.flag text { opacity:1; fill:var(--accent); }
+  #screenAccess { position:absolute; z-index:25; right:100px; bottom:100px; display:flex; align-items:center; gap:12px; }
+  #screenAccess input, #screenAccess button { font:500 24px var(--sans); padding:9px 12px; border:2px solid var(--ink); border-radius:8px; background:#fff; color:var(--ink); }
+  #screenAccess input { width:205px; font-family:var(--mono); }
+  #screenAccess.short { bottom:12px; right:255px; }
+  #reviewBoard { position:absolute; left:500px; top:210px; width:1040px; bottom:52px; overflow:auto; display:flex; flex-direction:column; }
+  #reviewBoard h2 { font-size:39px; }
+  #laneHeadings { display:flex; gap:24px; margin:9px 0; }
+  #laneHeadings h3 { flex:1; font:600 27px var(--sans); border-bottom:3px solid var(--ink); padding:0 4px 6px; }
+  #laneHeadings h3:first-child { color:var(--accent); border-color:var(--accent); }
+  #lanes { position:relative; flex:1; min-height:0; }
+  #chips { position:relative; height:100%; }
+  .laneBed { position:absolute; inset:0 auto 0 0; width:508px; min-height:155px; border:1px solid #E3D9CA; border-radius:12px; background:#F8F2EA; }
+  .laneBed:nth-child(2) { left:532px; border-color:#DBE4E7; background:#EEF3F3; }
+  .laneBed p { margin:28px 22px; font-size:25px; color:var(--muted); }
+  .chip { display:inline-flex; flex-direction:column; justify-content:center; align-items:flex-start; background:#fff; border:2px solid var(--ink); border-radius:10px; color:var(--ink); padding:2px 8px; font:600 40px/1.04 var(--sans); white-space:nowrap; }
+  .chip.yes { border-color:var(--accent); color:var(--accent); }
+  .chipName { display:block; line-height:1; }
+  .chipClue { display:block; color:var(--muted); font:500 17px/1 var(--sans); }
+  #chips .chip { position:absolute; padding-block:0; transition:transform .48s var(--e); }
+  #chickenReveal { position:absolute; z-index:23; left:72px; bottom:64px; pointer-events:none; }
+  #chickenReveal.atJoin { left:120px; top:505px; bottom:auto; }
+  #chickenReveal .chip { padding:10px 22px; border:3px solid var(--accent); box-shadow:0 4px 0 var(--accent); font-size:46px; animation:chickenPop .35s ease-out both; }
+  #chickenReveal .chipClue { margin-top:5px; font-size:29px; }
+  #picked .chipClue { font-size:25px; }
+  @keyframes chickenPop { from { opacity:0; transform:translateY(16px) scale(.92); } to { opacity:1; transform:none; } }
+  #picked { position:absolute; left:80px; top:703px; display:flex; align-items:center; gap:18px; font-size:31px; }
+  #picked .chip { font-size:40px; padding:6px 12px; }
+  #pickedOnly { display:block; color:var(--muted); font-size:23px; }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+  .credits { color:var(--muted); }
+  .credits strong { display:block; font-weight:600; }
+  .credits span { white-space:nowrap; }
+  .credits img { width:1em; height:1em; vertical-align:-.12em; }
+  .credits { left:100px; bottom:60px; width:1400px; text-align:center; font:400 20px/1.45 var(--sans); }
 </style>
 </head>
 <body>
@@ -87,22 +124,46 @@
 
   <!-- join -->
   <div class="c tag" data-on="join" style="left:120px;top:150px">Before we start</div>
-  <h2 class="c" data-on="join" style="left:120px;top:200px;width:760px;font-size:76px">Open this page now.</h2>
-  <p class="c" data-on="join" style="left:120px;top:480px;width:700px">One phone per pair.</p>
-  <p class="c muted" data-on="join" style="left:120px;top:600px;width:700px">Wait for the signal.</p>
+  <h2 class="c" data-on="join" data-r8 style="left:120px;top:200px;width:760px;font-size:76px">Open this page now.</h2>
+  <h2 class="c" data-on="join" data-review style="left:120px;top:200px;width:760px;font-size:76px">99% right. Would you trust it?</h2>
+  <p class="c" data-on="join" data-r8 style="left:120px;top:480px;width:700px">One phone per pair.</p>
+  <p class="c" data-on="join" data-review style="left:120px;top:410px;width:700px">Choose how to join on your phone.</p>
+  <p class="c muted" data-on="join" data-r8 style="left:120px;top:600px;width:700px">Wait for the signal.</p>
+  <p class="c muted" data-on="join" data-review style="left:120px;top:645px;width:700px">Your name and decisions will appear here.</p>
   <div class="c br bigbr" data-on="join" style="left:120px;top:720px">BR<i>.</i></div>
   <img class="c lg" data-on="join" style="left:430px;top:735px" src="../assets/enallt-logo.svg" alt="ENALLT · UNAM">
   <div class="c qr big" data-on="join" style="left:900px;top:200px"><div data-qr="play"></div><b>Classroom activity</b><small>talks.vryahn.com/99/play/</small></div>
   <div class="c" id="ctl" data-on="join" style="left:900px;top:790px;display:flex;align-items:center;gap:28px"><button id="startBtn" type="button">Start class (N)</button><span style="font:500 28px var(--mono)"><b class="c-j">0</b> phones joined</span></div>
 
   <!-- 1.0 vote -->
-  <div class="c tag" data-on="1.0" style="left:120px;top:150px">Quick vote</div>
-  <h1 class="c" data-on="1.0" style="left:120px;top:200px;width:1400px">99% right. <span class="accent" style="display:inline-block">Would you trust it?</span></h1>
-  <p class="c" data-on="1.0" style="left:120px;top:520px">An AI detector was right on <b>99 of 100</b> papers.<br>It flagged <b>your paper</b>.</p>
-  <p class="c muted" data-on="1.0" style="left:120px;top:690px">✋ Hands up: is there a 99% chance it caught you cheating?</p>
+  <div class="c tag" data-on="1.0" data-r8 style="left:120px;top:150px">Quick vote</div>
+  <h1 class="c" data-on="1.0" data-r8 style="left:120px;top:200px;width:1400px">99% right. <span class="accent" style="display:inline-block">Would you trust it?</span></h1>
+  <p class="c" data-on="1.0" data-r8 style="left:120px;top:520px">An AI detector was right on <b>99 of 100</b> papers.<br>It flagged <b>your paper</b>.</p>
+  <p class="c muted" data-on="1.0" data-r8 style="left:120px;top:690px">✋ Hands up: is there a 99% chance it caught you cheating?</p>
+
+  <h2 class="c" data-on="1.0" data-review style="left:500px;top:58px;font-size:58px">Would you put B’s grade on hold?</h2>
+  <p class="c" data-on="1.0" data-review style="left:500px;top:140px">The tool got <b>99 out of 100</b> right. It flagged Paper B.</p>
+  <div class="c note accent" data-on="1.0" data-review style="left:118px;top:440px"><b>Paper B · Flagged</b></div>
+  <h2 class="c" data-on="2.0" data-review style="left:500px;top:85px;font-size:58px">100 papers · Made-up example</h2>
+  <h2 class="c" data-on="2.1" data-review style="left:500px;top:48px;font-size:42px;white-space:nowrap">After seeing the drafts, would you hold B’s grade?</h2>
+  <div class="c note" data-on="2.1" data-review style="left:500px;top:125px"><b>B</b> · Writing record: first draft → edits → final draft</div>
+  <section id="reviewBoard" hidden>
+    <h2>Our decisions about B</h2>
+    <div id="laneHeadings"><h3>Yes · Hold the grade <span id="holds"></span></h3><h3>No · Release the grade <span id="releases"></span></h3></div>
+    <div id="lanes">
+      <div class="laneBed"><p id="emptyYes">No decisions yet</p></div>
+      <div class="laneBed"><p id="emptyNo">No decisions yet</p></div>
+      <div id="chips"></div>
+    </div>
+  </section>
+  <div id="chickenReveal" hidden></div>
+  <form id="screenAccess" hidden>
+    <input id="screenCode" type="password" aria-label="Screen code" placeholder="Screen code" autocomplete="off" spellcheck="false" autocapitalize="characters">
+    <button type="submit">Show names</button><span id="screenError" role="status"></span>
+  </form>
 
   <!-- 2.0 – 2.2 papers -->
-  <h2 class="c" data-on="2.0" style="left:740px;top:150px;width:780px;font-size:52px">100 papers · Made-up example.</h2>
+  <h2 class="c" data-on="2.0" data-r8 style="left:740px;top:150px;width:780px;font-size:52px">100 papers · Made-up example.</h2>
   <div class="c tag" data-on="2.1 2.2" data-at="2.1:740,110;2.2:800,110" style="left:740px;top:110px">Made-up example</div>
   <h2 class="c" data-on="2.1" style="left:740px;top:150px;width:780px;font-size:52px">99 of 100 decisions right.</h2>
   <p class="c key" data-on="2.1 2.2" data-at="2.1:740,420;2.2:800,340" style="left:740px;top:420px;font-size:26px"><i style="background:var(--accent)"></i>used AI &nbsp;&nbsp; <i style="border:5px solid var(--accent)"></i>wrote it without AI</p>
@@ -113,8 +174,10 @@
   <div class="c lbl" data-on="2.2" style="left:200px;top:475px">Used AI</div>
   <div class="c lbl" data-on="2.2" style="left:390px;top:475px;width:240px;white-space:nowrap">Wrote it without AI</div>
   <div class="c" data-on="2.2" style="left:120px;top:562px;font-size:34px;line-height:1.35"><b>A</b> used AI.<br><b>B</b> wrote it without AI.</div>
-  <div class="c stat" data-on="2.2" style="left:800px;top:160px;width:740px"><div class="l">Accuracy · <span class="n">99/100</span> right overall</div><div class="s">exactitud</div></div>
-  <div class="c stat" data-on="2.2" style="left:800px;top:450px;width:740px"><div class="l">Precision · <span class="n accent">1/2</span> warnings right.</div><div class="s">precisión</div></div>
+  <div class="c stat" data-on="2.2" style="left:800px;top:160px;width:740px"><div class="l">Accuracy · <span class="n">99/100</span> <span data-r8>right overall</span><span data-review>decisions right</span></div><div class="s" data-r8>exactitud</div></div>
+  <div class="c stat" data-on="2.2" style="left:800px;top:450px;width:740px"><div class="l">Precision · <span class="n accent">1/2</span> <span data-r8>warnings right.</span><span data-review>flags right</span></div><div class="s" data-r8>precisión</div></div>
+
+  <p class="c muted" id="switchCount" data-on="2.2" data-review style="left:800px;top:640px;width:665px"></p>
 
   <!-- 3.0 research -->
   <h2 class="c" data-on="3.0" style="left:110px;top:90px">Not only a classroom story</h2>
@@ -145,7 +208,7 @@
   <div class="c qr" data-on="7.0" style="left:60px;top:44px;width:170px"><div data-qr="play" style="width:170px;height:170px;padding:10px;margin:0"></div></div>
   <div class="c tag" data-on="7.0" style="left:260px;top:50px">One quick experiment · Live</div>
   <h2 class="c" data-on="7.0" style="left:260px;top:90px;font-size:54px;white-space:nowrap">Set a line. Catch A and clear B.</h2>
-  <p class="c muted" data-on="7.0" style="left:260px;top:165px;font-size:30px;white-space:nowrap">You are the detector. Catch the cheater. Accuse no one innocent.</p>
+  <p class="c muted" data-on="7.0" data-r8 style="left:260px;top:165px;font-size:30px;white-space:nowrap">You are the detector. Catch the cheater. Accuse no one innocent.</p>
   <p class="c" data-on="7.0" style="left:260px;top:212px;font:500 26px var(--mono)">talks.vryahn.com/99/play/</p>
   <div class="c tag" data-on="8.0" style="left:80px;top:40px">One quick experiment · Reveal</div>
   <h1 class="c" data-on="8.0" data-wi="0" style="left:80px;top:80px;font-size:84px;white-space:nowrap">No line catches A and clears B.</h1>
@@ -157,7 +220,10 @@
   <div class="c al" data-on="7.0" style="left:902px;top:716px;width:500px;text-align:right">B · honest</div>
   <div class="c al accent" data-on="8.0" style="left:828px;top:660px;width:500px;text-align:right">A used AI · 90</div>
   <div class="c al" data-on="8.0" style="left:902px;top:716px;width:500px;text-align:right">B wrote it without AI · 95</div>
-  <div class="c cnts" data-on="7.0 8.0" data-wi="0" style="left:80px;top:782px;width:1440px"><span><b class="c-n">0</b> pairs locked in</span><span>Caught the cheater: <b class="c-a">0</b></span><span>Accused an innocent: <b class="c-b">0</b></span><span>Did both right: <b class="c-c">0</b></span><i class="off" hidden>offline</i></div>
+  <div class="c cnts" data-on="7.0 8.0" data-wi="0" style="left:80px;top:782px;width:1440px"><span><b class="c-n">0</b> <span id="lockLabel">pairs locked in</span></span><span><span id="caughtLabel">Caught the cheater:</span> <b class="c-a">0</b></span><span><span id="flaggedLabel">Accused an innocent:</span> <b class="c-b">0</b></span><span>Did both right: <b class="c-c">0</b></span><i class="off" hidden>offline</i></div>
+
+  <p class="c muted" data-on="7.0" data-review style="left:260px;top:165px;font-size:30px">Move the line on your phone. Then lock it in.</p>
+  <p id="picked" hidden><span id="pickedChip" class="chip"></span><span><span id="pickedMove"></span><span id="pickedOnly" hidden>Only willing reviewer in this lane.</span></span></p>
 
   <!-- 9.0 thanks -->
   <div class="c br bigbr" data-on="9.0" style="left:1180px;top:70px">BR<i>.</i></div>
@@ -168,13 +234,19 @@
   <div class="c qr" data-on="9.0" style="left:650px;top:380px"><div data-qr="li"></div><b>LinkedIn</b><small>linkedin.com/in/vryahn</small></div>
   <div class="c qr" data-on="9.0" style="left:1150px;top:380px"><div data-qr="fb"></div><b>Facebook</b><small style="font-family:var(--sans)">Bryan Rodríguez Abarca</small></div>
 
+  <div class="c credits" data-on="9.0">
+    <strong>Made with AI, decided by a person.</strong>
+    <div>Built with <span><img src="../assets/logo-claude.svg" alt=""> Claude Code</span> (Claude Opus 5.5, Anthropic) and <span><img src="../assets/logo-openai.svg" alt=""> Codex</span> (GPT-6.2 Astra and Sol, OpenAI). Script, choices and final checks: Bryan.</div>
+  </div>
+
   <div id="pres" hidden></div>
   <div id="foot"><span class="br">BR<i>.</i></span><span id="nav"></span><img src="../assets/enallt-logo.svg" alt="ENALLT · UNAM"></div>
 </div></div>
 <script>
 const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const sv = (n, a, p, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; p.appendChild(e); return e; };
-const API = 'https://talks-api.vryahn.com/99/room';
+const API = (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('api'))
+  || 'https://talks-api.vryahn.com/99/room';
 const QR = {play:[29,"M0 0.5h7m2 0h1m1 0h1m3 0h6m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h2m4 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h2m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h2m1 0h4m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m2 0h1m1 0h1m3 0h2M0 8.5h1m1 0h5m2 0h1m1 0h1m2 0h2m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h2m2 0h4m3 0h5m2 0h3m3 0h1M1 10.5h2m1 0h1m1 0h2m3 0h2m4 0h1m3 0h1m1 0h1M0 11.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1M2 12.5h1m3 0h1m1 0h1m1 0h1m6 0h3m1 0h1m3 0h2M1 13.5h2m4 0h1m4 0h4m1 0h1m1 0h6m3 0h1M0 14.5h1m4 0h3m1 0h1m3 0h4m1 0h1m3 0h1m1 0h3M0 15.5h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m4 0h3m3 0h1M0 16.5h4m1 0h2m1 0h3m3 0h1m2 0h3m5 0h2M0 17.5h1m3 0h2m2 0h2m1 0h2m4 0h1m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h2m1 0h2m1 0h4m3 0h2m1 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m1 0h1m1 0h1m9 0h2m5 0h2m1 0h1m2 0h1M0 20.5h1m3 0h1m1 0h5m5 0h3m1 0h5m1 0h3M8 21.5h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h5M0 22.5h7m2 0h2m1 0h6m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h1m3 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h8m2 0h1m1 0h1m1 0h6M0 27.5h1m5 0h1m3 0h2m2 0h3m1 0h4m2 0h2m1 0h1M0 28.5h7m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h6"],explore:[29,"M0 0.5h7m2 0h2m2 0h1m1 0h1m1 0h4m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h7m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m2 0h1m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h3m1 0h1m4 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h2m2 0h2m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m5 0h3m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m2 0h1m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h1m2 0h3m1 0h4m1 0h4m2 0h3m3 0h1M3 10.5h4m3 0h1m2 0h3m1 0h1m3 0h1m1 0h1M0 11.5h1m2 0h1m3 0h4m1 0h2m5 0h2m1 0h1m2 0h1m1 0h1M1 12.5h1m1 0h1m1 0h2m1 0h1m1 0h2m2 0h6m1 0h1m3 0h2M0 13.5h2m2 0h1m2 0h2m1 0h1m1 0h1m3 0h2m1 0h6m3 0h1M1 14.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h2m1 0h1m3 0h1m1 0h3M0 15.5h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m3 0h1M1 16.5h1m1 0h4m2 0h1m7 0h3m5 0h2M0 17.5h1m3 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m2 0h4m2 0h1m2 0h4m2 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m2 0h1m3 0h1m1 0h1m3 0h1m1 0h2m4 0h2m1 0h1m2 0h1M0 20.5h1m2 0h1m1 0h3m1 0h2m3 0h1m2 0h2m1 0h5m1 0h3M8 21.5h1m1 0h3m3 0h3m1 0h1m3 0h5M0 22.5h7m3 0h3m2 0h1m1 0h1m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m3 0h1m1 0h2m3 0h2m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h5m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h2m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m3 0h2m1 0h1m4 0h1m1 0h6M0 27.5h1m5 0h1m3 0h1m3 0h2m3 0h3m2 0h2m1 0h1M0 28.5h7m1 0h3m5 0h2m1 0h1m1 0h6"],li:[29,"M0 0.5h7m1 0h2m1 0h2m4 0h2m3 0h7M0 1.5h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h1m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h3m3 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h1m1 0h3m3 0h2m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m3 0h1m2 0h4M0 8.5h1m3 0h1m1 0h4m2 0h4m1 0h2m1 0h6m2 0h1M0 9.5h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m4 0h2m1 0h1m1 0h7M0 10.5h1m3 0h1m1 0h1m5 0h5m1 0h1m4 0h2m3 0h1M0 11.5h3m1 0h2m1 0h1m1 0h1m3 0h1m3 0h6m1 0h2m1 0h2M2 12.5h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m2 0h2m5 0h1M1 13.5h1m2 0h2m1 0h1m1 0h10m3 0h1m1 0h5M0 14.5h3m1 0h7m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1M4 15.5h2m2 0h1m2 0h2m1 0h5m3 0h1m4 0h2M0 16.5h1m2 0h4m3 0h1m1 0h4m1 0h1m2 0h2m1 0h1m3 0h1M0 17.5h2m2 0h2m1 0h1m1 0h1m1 0h2m2 0h4m3 0h4m1 0h2M2 18.5h3m1 0h2m2 0h2m1 0h3m2 0h1m5 0h1m1 0h1m1 0h1M9 19.5h1m3 0h1m1 0h3m2 0h2m5 0h2M0 20.5h4m2 0h1m3 0h1m1 0h2m3 0h9m2 0h1M8 21.5h1m4 0h8m3 0h1m3 0h1M0 22.5h7m1 0h2m2 0h1m2 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 23.5h1m5 0h1m3 0h1m3 0h7m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h6m1 0h7M0 25.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h2m3 0h2m1 0h1m4 0h1M0 26.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h4m1 0h2m1 0h1m3 0h4M0 27.5h1m5 0h1m2 0h5m2 0h2m2 0h2m2 0h2m1 0h2M0 28.5h7m1 0h2m1 0h1m1 0h2m1 0h2m2 0h5m2 0h1"],fb:[33,"M0 0.5h7m2 0h3m4 0h1m1 0h4m1 0h1m2 0h7M0 1.5h1m5 0h1m2 0h1m5 0h2m1 0h1m2 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h4m2 0h2m3 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h3m4 0h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h5m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h5m2 0h3m1 0h1m4 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h4m4 0h1m2 0h6M0 8.5h1m1 0h5m3 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5M2 9.5h2m5 0h1m1 0h4m1 0h4m3 0h1m2 0h2m1 0h4M0 10.5h2m2 0h1m1 0h1m1 0h2m2 0h6m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2M0 11.5h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1m1 0h3M1 12.5h2m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m2 0h7m2 0h2m1 0h1M0 13.5h1m1 0h2m1 0h1m1 0h1m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1m2 0h1m3 0h3M0 14.5h1m1 0h1m2 0h2m1 0h2m5 0h3m2 0h1m3 0h3m4 0h1M0 15.5h1m1 0h2m3 0h2m1 0h1m1 0h4m5 0h6m2 0h2M0 16.5h1m1 0h3m1 0h1m4 0h2m2 0h3m4 0h1m1 0h2m1 0h2m3 0h1M0 17.5h1m3 0h1m7 0h1m1 0h1m1 0h1m1 0h4m1 0h5m1 0h2m1 0h1M3 18.5h1m1 0h4m1 0h1m2 0h3m2 0h1m1 0h2m5 0h2m1 0h2M0 19.5h2m5 0h2m4 0h2m4 0h5m1 0h1m1 0h6M0 20.5h2m2 0h4m2 0h3m1 0h2m2 0h2m1 0h1m3 0h1m1 0h3m1 0h2M0 21.5h1m1 0h1m2 0h1m2 0h1m2 0h1m2 0h4m2 0h4m2 0h1m5 0h1M0 22.5h1m1 0h2m1 0h2m3 0h1m1 0h1m6 0h1m1 0h2m2 0h1m3 0h3M0 23.5h1m2 0h1m1 0h1m1 0h2m1 0h5m1 0h1m2 0h4m1 0h3m2 0h3M0 24.5h1m1 0h5m2 0h2m2 0h2m1 0h4m2 0h1m1 0h5m2 0h2M8 25.5h1m2 0h1m4 0h5m2 0h2m3 0h1m1 0h1m1 0h1M0 26.5h7m2 0h4m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2M0 27.5h1m5 0h1m1 0h7m2 0h4m2 0h2m3 0h3m1 0h1M0 28.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m2 0h4m1 0h6M0 29.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h1m2 0h3m1 0h1M0 30.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h5m2 0h1m2 0h5m1 0h1M0 31.5h1m5 0h1m2 0h2m1 0h1m1 0h2m5 0h1m6 0h3M0 32.5h7m1 0h2m3 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m1 0h1"]};
 document.querySelectorAll('[data-qr]').forEach(e => { const q = QR[e.dataset.qr]; e.innerHTML = '<svg role="img" aria-label="QR code" xmlns="' + NS + '" viewBox="0 0 ' + q[0] + ' ' + q[0] + '" shape-rendering="crispEdges"><path stroke="#0C2A36" d="' + q[1] + '"/></svg>'; });
 
@@ -235,7 +307,14 @@ function renderPapers(i, wi) {
       o = [0, .12, 1, 1, .07, 0, 0, 0, 0, .06, 1, 1, 0][i];
       if (ax) { [x, y] = st[id]; s = .27; }
     }
-    const e = P[id], c = 'pp' + (id === 1 && i >= 3 ? ' ai' : '') + (id === 2 && i >= 3 ? ' own' : '') + (!ab && ax ? ' ax' + (wi && wi.cases === 10 && EX.has(id) ? ' xai' : '') : '');
+    const board = room.review && i >= 1 && i <= 3;
+    if (board && i === 1) {
+      o = id === 2 ? 1 : 0;
+      if (id === 2) { x = 124; y = 185; s = 4; }
+    } else if (board) { x = 92 + (x - 140) * .64; y = 176 + (y - 150) * .87; s = .64; }
+    const e = P[id], c = board
+      ? 'pp' + ((id === 2 || id === 1 && i === 3) ? ' flag' : '')
+      : 'pp' + (id === 1 && i >= 3 ? ' ai' : '') + (id === 2 && i >= 3 ? ' own' : '') + (!ab && ax ? ' ax' + (wi && wi.cases === 10 && EX.has(id) ? ' xai' : '') : '');
     setS(e, 'class', c); setS(e, 'transform', 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')'); setS(e, 'opacity', o);
   }
 }
@@ -251,13 +330,15 @@ function renderPay(i) {
 const CAPS = [...document.querySelectorAll('.c')].map(e => ({ e, on: (e.dataset.on || '').split(' '), at: Object.fromEntries((e.dataset.at || '').split(';').filter(Boolean).map(a => { const [p, xy] = a.split(':'); return [p, xy.split(',')]; })) }));
 function renderCaps(p, wi, ev) {
   CAPS.forEach(({ e, on, at }) => {
-    const v = on.includes(p) && (e.dataset.wi == null || (e.dataset.wi === '1') === !!wi) && (!e.dataset.ev || ev[e.dataset.ev]);
+    const review = !!room.review;
+    const v = on.includes(p) && !(review && (e.hasAttribute('data-r8') || p === '2.1' && !e.hasAttribute('data-review')))
+      && (review || !e.hasAttribute('data-review')) && (e.dataset.wi == null || (e.dataset.wi === '1') === !!wi) && (!e.dataset.ev || ev[e.dataset.ev]);
     e.classList.toggle('on', !!v);
     if (at[p]) { setS(e, 'left', at[p][0] + 'px'); setS(e, 'top', at[p][1] + 'px'); }
   });
 }
 function renderFrame(i) {
-  const f = i === 2 || i === 3 ? [110, 110, 590, 740, 'All 100 papers'] : i === 4 ? [190, 250, 440, 300, 'The 2 flagged papers'] : null, e = $('frame');
+  const f = i === 2 || i === 3 ? (room.review ? [70, 145, 370, 638, 'All 100 papers'] : [110, 110, 590, 740, 'All 100 papers']) : i === 4 ? [190, 250, 440, 300, 'The 2 flagged papers'] : null, e = $('frame');
   if (f) { ['left', 'top', 'width', 'height'].forEach((k, j) => setS(e, k, f[j] + 'px')); $('frameL').textContent = f[4]; }
   setS(e, 'opacity', f ? 1 : 0);
 }
@@ -271,7 +352,7 @@ function renderLines(i, wi) {
   keys.forEach((t, r) => {
     const c = cnt[t], g = L[t] || (L[t] = (() => { const g = sv('g', { class: 'tl' }, $('lines')); sv('line', { x1: AX0 + t * K, x2: AX0 + t * K, y1: 340, y2: YB }, g); sv('text', { x: AX0 + t * K }, g, ''); return g; })());
     const tx = g.lastChild, y = 318 - (r % 3) * 22; if (tx._y !== y) { tx._y = y; tx.setAttribute('y', y); }
-    const lab = c + (c > 1 ? ' pairs' : ' pair'); if (tx.textContent !== lab) tx.textContent = lab;
+    const lab = c + (room.review ? (c > 1 ? ' reviewers' : ' reviewer') : (c > 1 ? ' pairs' : ' pair')); if (tx.textContent !== lab) tx.textContent = lab;
     const op = Math.min(.3 + .1 * c, .85).toFixed(2); if (g.firstChild._o !== op) { g.firstChild._o = op; g.firstChild.setAttribute('stroke-opacity', op); }
   });
   const inAx = i === 10 || i === 11;
@@ -281,21 +362,229 @@ function renderLines(i, wi) {
   const A = ts.filter(t => t <= 90).length, B = ts.filter(t => t <= 95).length, C = ts.filter(t => t <= 90 && [...Array(99)].every((_, j) => SC(j + 2) < t)).length;
   [['n', ts.length], ['a', A], ['b', B], ['c', C], ['j', room.n || 0]].forEach(([k, v]) => document.querySelectorAll('.c-' + k).forEach(e => { if (e.textContent != v) e.textContent = v; }));
 }
+const chips = new Map();
+let boardPhase, boardEpoch, screenCode = '';
+function rememberCode(code) {
+  try { code ? sessionStorage.setItem('reviewScreen', code) : sessionStorage.removeItem('reviewScreen'); } catch (e) {}
+}
+try { screenCode = sessionStorage.getItem('reviewScreen') || ''; } catch (e) {}
+const reviewPhases = ['1.0', '2.0', '2.1'];
+const measure = document.createElement('canvas').getContext('2d');
+function setChipText(el, person, fit) {
+  const name = person?.name || '';
+  const clue = person?.clue ? person.clue.platform + ' · ' + person.clue.browser : '';
+  if (el._name !== name || el._clue !== clue) {
+    el._name = name;
+    el._clue = clue;
+    el._fit = '';
+    const label = document.createElement('span');
+    label.className = 'chipName';
+    label.textContent = name;
+    el.replaceChildren(label);
+    if (clue) {
+      const device = document.createElement('span');
+      device.className = 'chipClue';
+      device.textContent = clue;
+      el.append(device);
+    }
+  }
+  if (fit && name) {
+    const { width, nameSize, clueSize } = fit;
+    const signature = [width, nameSize, clueSize].join(':');
+    if (el._fit === signature) return;
+    el._fit = signature;
+    measure.font = '600 ' + nameSize + 'px Inter, sans-serif';
+    el.firstChild.style.fontSize = Math.min(nameSize, Math.floor(nameSize * (width - 22) / measure.measureText(name).width)) + 'px';
+    if (clue) el.lastChild.style.fontSize = clueSize + 'px';
+  }
+}
+let activeReveal = null;
+function renderReveal() {
+  const host = $('chickenReveal');
+  host.classList.toggle('atJoin', ph === 'join');
+  const next = room.board?.reveals?.[0];
+  const key = next && room.epoch + ':' + next.id;
+  if (!key) {
+    activeReveal = null;
+    host.hidden = true;
+    host.replaceChildren();
+    return;
+  }
+  if (activeReveal === key) return;
+  activeReveal = key;
+  const code = screenCode, epoch = room.epoch;
+  const chip = document.createElement('span');
+  chip.className = 'chip chicken';
+  setChipText(chip, next);
+  host.replaceChildren(chip);
+  host.hidden = false;
+  // Wait for a paint and the pop before releasing the name to the phone.
+  requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(async () => {
+    if (activeReveal !== key || screenCode !== code) return;
+    try {
+      const res = await fetch(API + '/seen', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Screen ' + code },
+        body: JSON.stringify({ epoch, id: next.id }),
+      });
+      if (!res.ok) throw 0;
+    } catch {
+      if (activeReveal === key) activeReveal = null;
+    }
+  }, 650)));
+}
+function renderReview(wi) {
+  const review = room.review;
+  const on = !!review && !review.closed && reviewPhases.includes(ph);
+  const access = SCREEN && review && !review.closed && !room.board;
+  $('screenAccess').hidden = !access;
+  $('screenAccess').classList.toggle('short', ph !== 'join');
+  $('reviewBoard').hidden = !on;
+  const pick = ph === '8.0' && !wi && room.board?.picked;
+  $('picked').hidden = !pick;
+  setChipText($('pickedChip'), pick);
+  $('pickedOnly').hidden = !pick?.only;
+  if (pick) $('pickedChip').dataset.chipId = pick.id;
+  else delete $('pickedChip').dataset.chipId;
+  $('pickedChip').classList.toggle('yes', !!pick?.hold);
+  $('pickedMove').textContent = pick ? (pick.hold ? 'Held B’s grade' : 'Released B’s grade') : '';
+  $('lockLabel').textContent = review ? 'reviewers locked in' : 'pairs locked in';
+  $('caughtLabel').textContent = review ? 'Flagged A:' : 'Caught the cheater:';
+  $('flaggedLabel').textContent = review ? 'Flagged B:' : 'Accused an innocent:';
+  document.querySelectorAll('.stat [data-r8], .stat [data-review]').forEach(el => el.hidden = el.hasAttribute('data-r8') === !!review);
+  if (review) {
+    $('switchCount').textContent = review.switched ? review.switched + (review.switched === 1 ? ' reviewer switched.' : ' reviewers switched.')
+      : 'No one switched. What evidence would change your mind?';
+  }
+  const roster = on ? room.board?.chips || [] : [];
+  const second = ph === '2.1';
+  const shown = roster.map(p => ({ ...p, hold: second ? p.moves[1] ?? p.moves[0] : p.moves[0] })).filter(p => p.hold !== null);
+  const counts = review?.lanes[second ? 1 : 0];
+  $('holds').textContent = on ? '· ' + counts.yes : '';
+  $('releases').textContent = on ? '· ' + counts.no : '';
+  $('emptyYes').hidden = !!counts?.yes;
+  $('emptyNo').hidden = !!counts?.no;
+  const dense = room.n > 18;
+  $('chips').classList.toggle('dense', dense);
+  if (boardEpoch !== room.epoch) {
+    $('chips').replaceChildren();
+    chips.clear();
+    boardEpoch = room.epoch;
+  }
+  const byId = new Map(shown.map(p => [p.id, p]));
+  const used = [new Set(), new Set()];
+  for (const [id, chip] of chips) {
+    const p = byId.get(id);
+    if (!p) { chip.el.remove(); chips.delete(id); }
+    else if (p.hold === chip.hold) used[Number(p.hold)].add(chip.slot);
+  }
+  const moving = boardPhase === '2.1' && second && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const person of shown) {
+    const { id, hold } = person;
+    if (!chips.has(id)) {
+      const el = document.createElement('span');
+      el.dataset.chip = id;
+      el.addEventListener('transitionend', e => { if (e.propertyName === 'transform') el.style.zIndex = ''; });
+      $('chips').append(el);
+      chips.set(id, { el });
+    }
+    const chip = chips.get(id);
+    if (chip.hold !== hold) {
+      const slots = used[Number(hold)];
+      let slot = 0;
+      while (slots.has(slot)) slot++;
+      slots.add(slot);
+      const animate = moving && chip.hold !== undefined;
+      if (!animate) chip.el.getAnimations().forEach(a => a.cancel());
+      chip.el.style.transition = animate ? '' : 'none';
+      chip.el.style.zIndex = animate ? '1' : '';
+      chip.hold = hold;
+      chip.slot = slot;
+      chip.el.className = hold ? 'chip yes' : 'chip';
+      chip.el.dataset.lane = hold ? 'yes' : 'no';
+    }
+  }
+  const slots = used.map(lane => Math.max(0, ...lane) + Number(lane.size > 0));
+  const rows = dense ? Math.max(15, Math.ceil(Math.max(...slots) / 2)) : Math.max(6, Math.ceil(room.n / 2));
+  $('lanes').style.minHeight = dense && rows > 15 ? rows * 32 + 'px' : '';
+  if (shown.length) {
+    const rowHeight = Math.floor(($('lanes').clientHeight - 12) / rows);
+    const height = rowHeight - 6;
+    const columns = slots.map(n => n > rows ? 2 : 1);
+    for (const person of shown) {
+      const chip = chips.get(person.id);
+      const column = Math.floor(chip.slot / rows), row = chip.slot % rows;
+      const width = columns[Number(chip.hold)] === 2 ? 244 : 494;
+      const x = (chip.hold ? 0 : 532) + 7 + column * 250;
+      chip.el.style.width = width + 'px';
+      chip.el.style.height = height + 'px';
+      chip.el.style.transform = 'translate(' + x + 'px,' + (6 + row * rowHeight) + 'px)';
+      setChipText(chip.el, person, {
+        width,
+        nameSize: person.clue ? Math.floor(height * .52) : Math.min(70, Math.floor(height * .83)),
+        clueSize: Math.floor(height * .42),
+      });
+    }
+  }
+  renderReveal();
+  boardPhase = ph;
+}
 function render() {
-  const i = PH.indexOf(ph), wi = ph === '8.0' ? room.whatIf : null, ev = room.evidence || {};
+  const i = PH.indexOf(ph), wi = ph === '8.0' ? room.whatIf : null;
+  const ev = room.review ? { A: ph === '2.2', B: ph === '2.2' } : room.evidence || {};
   renderPapers(i, wi); renderPay(i); renderFrame(i); renderLines(i, wi);
   if (wi) { const r = whatIf(wi.cases, wi.rule); $('wRes').textContent = r.txt; $('wSet').textContent = (wi.cases === 1 ? '1 paper used AI' : '10 papers used AI') + ' · ' + (wi.rule === 'flag80' ? 'Flag scores of 80 or higher' : 'Clear every paper'); }
-  renderCaps(ph, wi, ev);
+  renderCaps(ph, wi, ev); renderReview(wi);
   setS($('cA'), 'opacity', ph === '2.1' && ev.A ? 1 : 0); setS($('cB'), 'opacity', ph === '2.1' && ev.B ? 1 : 0);
   setS($('foot'), 'opacity', i === 0 || i === 12 ? 0 : 1); $('ctl').style.pointerEvents = PK && ph === 'join' ? 'auto' : 'none'; $('ctl').style.visibility = PK ? '' : 'hidden';
   $('nav').textContent = i ? ph + ' / 9' : 'join';
 }
-// ---- navigation: self-paced (keys, clicks, #hash), presenter (?k=), screen-follow (?screen=1)
-let PK = null; try { const u = new URL(location.href), q = u.searchParams.get('k'); if (q) { sessionStorage.setItem('pk', q); u.searchParams.delete('k'); try { history.replaceState(null, '', location.pathname + u.search + u.hash); } catch (e) {} } PK = sessionStorage.getItem('pk'); } catch (e) {}
-const SCREEN = new URLSearchParams(location.search).get('screen') === '1';
-const pres = ok => { const p = $('pres'); p.hidden = !PK; p.textContent = ok ? '● live' : '● offline'; };
-function presPost(path, body) { if (!PK) return; fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + PK }, body: JSON.stringify(body || {}) }).then(r => pres(r.ok)).catch(() => pres(false)); }
-if (PK) pres(true);
+// ---- Navigation: presenter fragment, room follow, or local manual.
+const query = new URLSearchParams(location.search);
+const MANUAL = query.get('manual') === '1';
+const SCREEN = query.get('screen') === '1' && !MANUAL;
+function readPresenterKey() {
+  const url = new URL(location.href), hash = new URLSearchParams(url.hash.slice(1));
+  const supplied = hash.get('k') ?? url.searchParams.get('k');
+  try { sessionStorage.removeItem('pk'); } catch {}
+  try { localStorage.removeItem('pk'); } catch {}
+  if (hash.has('k') || url.searchParams.has('k')) {
+    if (hash.has('k')) url.hash = '';
+    url.searchParams.delete('k');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+  if (SCREEN || MANUAL) return null;
+  try {
+    if (supplied) sessionStorage.setItem('talks.presenterKey', supplied);
+    return supplied ?? sessionStorage.getItem('talks.presenterKey');
+  } catch { return supplied; }
+}
+let PK = readPresenterKey();
+addEventListener('hashchange', () => {
+  if (!new URLSearchParams(location.hash.slice(1)).has('k')) return;
+  PK = readPresenterKey();
+  presVersion++;
+  pollSync();
+  poll();
+});
+const pres = message => { $('pres').hidden = !PK; $('pres').textContent = message; };
+let presBusy = false, presVersion = 0;
+async function presPost(path, body = {}) {
+  if (!PK || presBusy) return;
+  if (!Object.hasOwn(room, 'epoch')) { poll(); return; }
+  presBusy = true; presVersion++;
+  try {
+    const r = await fetch(API + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + PK },
+      body: JSON.stringify({ ...body, epoch: room.epoch }),
+    });
+    if (r.status === 409) { pres('Room changed, refreshing…'); return; }
+    if (!r.ok) throw 0;
+    room = await r.json();
+    go(room.phase);
+    pres('● live');
+  } catch { pres('● offline'); }
+  finally { presBusy = false; poll(); }
+}
 const stage = $('stage');
 function go(p, jump) {
   if (p === ph || !PH.includes(p)) return; ph = p;
@@ -304,12 +593,54 @@ function go(p, jump) {
   try { history.replaceState(null, '', '#' + p); } catch (e) {}
   pollSync();
 }
-const step = d => { const j = PH.indexOf(ph) + d; if (j < 0 || j >= PH.length) return; go(PH[j]); presPost('/phase', { phase: ph }); };
+const step = d => {
+  const next = PH[PH.indexOf(ph) + d];
+  if (SCREEN || !next) return;
+  if (PK) presPost('/phase', { from: ph, phase: next });
+  else go(next);
+};
 const off = on => document.querySelectorAll('.off').forEach(e => e.hidden = !on);
-let pollT = null, seen = null;
-function poll() { fetch(API, { cache: 'no-store' }).then(r => r.json()).then(d => { room = d; off(false); if (SCREEN && d.phase !== seen) { const first = seen === null; seen = d.phase; stage.style.visibility = ''; go(d.phase, first); } if (ph) render(); }).catch(() => off(true)); }
-function pollSync() { if (SCREEN) return; const on = ['join', '2.1', '2.2', '7.0', '8.0'].includes(ph); if (on && !pollT) { poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
+let pollT = null;
+let polling = false;
+async function poll() {
+  if (polling || presBusy) return;
+  polling = true;
+  const version = presVersion;
+  const code = screenCode;
+  try {
+    const r = await fetch(API, { cache: 'no-store', headers: code ? { Authorization: 'Screen ' + code } : PK ? { Authorization: 'Bearer ' + PK } : {} });
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    if (code !== screenCode || version !== presVersion) return;
+    if (code && d.board) rememberCode(code);
+    if (code && !d.board) {
+      screenCode = '';
+      rememberCode('');
+      $('screenError').textContent = d.review && !d.review.closed && d.epoch === room.epoch ? 'Code not accepted.' : '';
+    }
+    room = d;
+    off(false);
+    if (SCREEN || PK) {
+      stage.style.visibility = '';
+      if (d.phase !== ph) go(d.phase, ph === null);
+      if (PK && !['● live', 'Room changed, refreshed'].includes($('pres').textContent)) {
+        pres($('pres').textContent === 'Room changed, refreshing…' ? 'Room changed, refreshed' : '● live');
+      }
+    }
+    if (ph) render();
+  } catch (e) { off(true); if (PK) pres('● offline'); }
+  finally { polling = false; }
+}
+$('screenAccess').onsubmit = e => {
+  e.preventDefault();
+  screenCode = $('screenCode').value.replace(/\s/g, '').toUpperCase();
+  $('screenCode').value = '';
+  $('screenError').textContent = '';
+  poll();
+};
+function pollSync() { if (SCREEN) return; const on = !!PK || ['join', '2.1', '2.2', '7.0', '8.0'].includes(ph); if (on && !pollT) { poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
 addEventListener('keydown', e => {
+  if (e.target.closest('input, button')) return;
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); step(1); }
   else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); step(-1); }
   else if ((e.key === 'n' || e.key === 'N') && ph === 'join' && PK) presPost('/reset');
@@ -318,7 +649,7 @@ addEventListener('keydown', e => {
 function fsToggle() { const e = document.documentElement; try { document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen && e.requestFullscreen(); } catch (x) {} }
 $('startBtn').onclick = e => { e.stopPropagation(); presPost('/reset'); };
 let fsAsked = !SCREEN;
-addEventListener('click', e => { if (e.target.closest('a,button')) return; if (!fsAsked && document.documentElement.requestFullscreen) { fsAsked = true; $('hint').hidden = true; fsToggle(); return; } step(1); });
+addEventListener('click', e => { if (e.target.closest('a,button,form')) return; if (!fsAsked && document.documentElement.requestFullscreen) { fsAsked = true; $('hint').hidden = true; fsToggle(); return; } step(1); });
 if (SCREEN) {
   const h = $('hint'); h.hidden = !document.documentElement.requestFullscreen; setTimeout(() => { h.hidden = true; }, 5000);
   let idleT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); };

@@ -19,6 +19,12 @@
   .muted { color:var(--muted); } .accent { color:var(--accent); }
   [hidden] { display:none !important; }
   button { font-family:inherit; font-weight:700; font-size:19px; width:100%; min-height:56px; padding:12px 18px; border-radius:12px; border:3px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; margin-top:10px; }
+  button:disabled { opacity:.5; cursor:default; }
+  #joinReview input[type=text] { width:100%; font:inherit; padding:10px 12px; border:2px solid var(--ink); border-radius:8px; margin:4px 0 14px; }
+  #joinReview input[type=checkbox] { width:20px; height:20px; margin-right:6px; vertical-align:middle; accent-color:var(--accent); }
+  #joinReview label { display:block; }
+  .choices { display:flex; gap:10px; }
+  .choices button { flex:1; }
   button.alt { background:#fff; color:var(--ink); }
   button:focus-visible, input:focus-visible { outline:4px solid var(--accent); outline-offset:3px; }
   svg { display:block; width:100%; height:auto; touch-action:none; background:#fff; border:2px solid var(--line); border-radius:12px; }
@@ -37,6 +43,11 @@
   .card2 { background:#fff; border:3px solid var(--ink); border-radius:14px; padding:14px 18px; margin:14px 0; } .card2 li { margin:0 0 6px 18px; }
   a.btn { display:block; text-align:center; text-decoration:none; font-weight:700; min-height:56px; padding:14px 18px; border-radius:12px; border:3px solid var(--ink); margin-top:10px; background:var(--ink); color:#fff; } a.btn.alt { background:#fff; color:var(--ink); }
   .mono, .read b, .card b, #v { font-family:var(--mono); font-weight:500; }
+  .credits { color:var(--muted); }
+  .credits strong { display:block; font-weight:600; }
+  .credits span { white-space:nowrap; }
+  .credits img { width:1em; height:1em; vertical-align:-.12em; }
+  .credits { margin-top:20px; font-size:14px; line-height:1.5; }
 </style>
 </head>
 <body>
@@ -44,6 +55,31 @@
   <div class="hd"><span class="br" style="font-size:24px;line-height:1">BR<i>.</i></span><span class="badge" id="badge" hidden></span></div>
 
   <section id="wait"><h1 id="wt"></h1><p id="ws" class="muted"></p></section>
+
+  <section id="joinReview" hidden>
+    <h1>Your choice:</h1>
+    <p>Your decisions will appear on the main screen.</p>
+    <label><input id="willing" type="checkbox"> I can explain my choice</label>
+    <button id="firstName" type="button">First name</button>
+    <form id="joinForm" autocomplete="off" hidden>
+      <label for="givenName">Your first name</label>
+      <input id="givenName" type="text" autocomplete="off" spellcheck="false" aria-describedby="nameError">
+      <p id="nameError" class="accent" role="status" hidden>Please use your first name.</p>
+      <button id="joinBtn" type="submit" disabled>Join</button>
+    </form>
+    <button id="joinAnon" type="button" class="alt">Nickname · I prefer to stay anonymous</button>
+  </section>
+
+  <section id="decision" hidden>
+    <p class="tag">Paper B · Flagged</p>
+    <h1 id="question"></h1>
+    <div class="rec" id="drafts" hidden><b>Writing record</b><p style="margin:8px 0 0">First draft → edits → final draft</p></div>
+    <div class="choices" id="choices">
+      <button id="hold" type="button">Yes · Hold the grade</button>
+      <button id="release" class="alt" type="button">No · Release the grade</button>
+    </div>
+    <p class="rec" id="decisionReceipt" role="status" hidden></p>
+  </section>
 
   <section id="review" hidden>
     <div class="tag" id="rtag"></div>
@@ -55,8 +91,8 @@
 
   <section id="acc" hidden>
     <h1>Look up.</h1>
-    <div class="rec"><b class="mono">99 / 100</b> right overall<div class="muted">Accuracy / <i>exactitud</i></div></div>
-    <div class="rec"><b class="mono">1 / 2</b> warnings right<div class="muted">Precision / <i>precisión</i></div></div>
+    <div class="rec"><b class="mono">99 / 100</b> right overall<div class="muted">Accuracy<span data-r8> / <i>exactitud</i></span></div></div>
+    <div class="rec"><b class="mono">1 / 2</b> warnings right<div class="muted">Precision<span data-r8> / <i>precisión</i></span></div></div>
     <p class="muted" id="accrec" style="font-size:15px"></p>
   </section>
 
@@ -85,6 +121,8 @@
   <section id="reveal" hidden>
     <h1 id="rv"></h1>
     <p class="muted">No line catches A and clears B.</p>
+    <p class="rec" id="finalReceipt" hidden></p>
+    <p class="res" id="speaker" hidden></p>
   </section>
 
   <section id="thanks" hidden>
@@ -92,7 +130,7 @@
     <a class="btn" href="../explore/">Try another rule</a>
     <a class="btn alt" href="https://www.vanderbilt.edu/brightspace/2023/08/16/guidance-on-ai-detection-and-why-were-disabling-turnitins-ai-detector/">Read the sources: Vanderbilt 2023</a>
     <a class="btn alt" href="https://doi.org/10.1016/j.patter.2023.100779">Read the sources: Liang et al. 2023</a>
-    <div class="card2">
+    <div class="card2" data-r8>
       <h2 style="font:600 22px var(--serif);margin-bottom:8px">This talk was a website</h2>
       <ul><li>Your phone joined the room.</li><li>Your tap changed the main screen.</li><li>Your rule became data on the screen.</li><li>The sources are one tap away.</li><li>It still works after class.</li></ul>
       <p style="margin:8px 0 0"><b>Slides can't do that.</b></p>
@@ -101,10 +139,15 @@
 
   <div id="rc" hidden>Reconnecting…</div>
   <div class="lf"><img src="../assets/enallt-logo.svg" alt="ENALLT · UNAM" style="height:32px;display:block"></div>
+  <div class="credits" id="closingCredits" hidden>
+    <strong>Made with AI, decided by a person.</strong>
+    <div>Built with <span><img src="../assets/logo-claude.svg" alt=""> Claude Code</span> (Claude Opus 5.5, Anthropic) and <span><img src="../assets/logo-openai.svg" alt=""> Codex</span> (GPT-6.2 Astra and Sol, OpenAI). Script, choices and final checks: Bryan.</div>
+  </div>
 </main>
 <script>
 // ponytail: fixed fictional dataset; the room state lives in the Worker, only token/epoch in sessionStorage
-const API = 'https://talks-api.vryahn.com/99/room';
+const API = (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('api'))
+  || 'https://talks-api.vryahn.com/99/room';
 const $ = id => document.getElementById(id);
 const scores = []; for (let id = 1; id <= 100; id++) scores.push(id === 1 ? 90 : id === 2 ? 95 : 20 + (id % 60));
 const evalT = t => { const caught = t <= 90, k = scores.slice(1).filter(s => s >= t).length; return { caught, k, w: k + (caught ? 1 : 0), right: (caught ? 1 : 0) + 99 - k }; };
@@ -147,16 +190,22 @@ ax.onpointermove = e => { if (ax.hasPointerCapture(e.pointerId)) setFromX(e.clie
 
 // ---- room ----
 const ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
-const SECTIONS = ['wait', 'review', 'acc', 'quiet', 'game', 'done', 'reveal', 'thanks'];
-const show = id => SECTIONS.forEach(x => { $(x).hidden = x !== id; });
-let joined = false, me = { token: ss.get('tk'), role: ss.get('role'), epoch: ss.get('ep'), t: null }, phase = null, view = null, evSeen = ss.get('ev') === '1';
+const SECTIONS = ['wait', 'joinReview', 'decision', 'review', 'acc', 'quiet', 'game', 'done', 'reveal', 'thanks'];
+const show = id => {
+  SECTIONS.forEach(x => { $(x).hidden = x !== id; });
+  $('closingCredits').hidden = id !== 'thanks';
+};
+let joined = false, me = { token: ss.get('tk'), role: ss.get('role'), epoch: ss.get('ep'), t: null };
+let phase = null, room = {}, evSeen = ss.get('ev') === '1', reviewToken = ss.get('reviewToken');
+let polling = false, busy = false, version = 0;
 const post = (path, body) => fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const REC = { A: "Author's note: 'I used AI to write this paper.'", B: 'Writing record: first draft, edits, final draft.' };
-async function join() {
+async function joinR8() {
   const r = await post('/join', me.token ? { token: me.token } : {}); if (!r.ok) throw 0;
   const d = await r.json();
   if (d.epoch !== me.epoch) { evSeen = false; ss.set('ev', null); }
-  me = { token: d.token, role: d.role, epoch: d.epoch, t: d.t };
+  me = { token: d.token, role: d.role, epoch: d.epoch, t: d.t, locked: d.t !== null };
+  $('t').value = d.t ?? 50;
   ss.set('tk', d.token); ss.set('role', d.role); ss.set('ep', d.epoch);
   $('badge').textContent = 'Paper ' + d.role; $('badge').hidden = false;
   phase = null; // force a render
@@ -164,14 +213,44 @@ async function join() {
 }
 function render(p) {
   const R = me.role || 'A';
-  view = null;
+  const review = room.review;
+  document.querySelectorAll('[data-r8]').forEach(el => el.hidden = !!review);
+  $('finalReceipt').hidden = !review || !me.receipt?.moves.some(v => v !== null);
+  $('finalReceipt').textContent = review ? decisionSummary() : '';
+  $('speaker').hidden = !review || !me.receipt?.selected;
+  const held = me.receipt?.moves[1] ?? me.receipt?.moves[0];
+  $('speaker').textContent = me.receipt?.selected ? 'I chose to ' + (held ? 'hold the grade' : 'release the grade') + ' because ___.' : '';
+  if (review) {
+    const name = me.receipt?.name;
+    $('badge').textContent = name ? (me.receipt.chicken ? "You're " : '') + name : '';
+    $('badge').hidden = !name;
+    if (review.closed || p === '9.0') { show('thanks'); return; }
+    if (!me.receipt) { show('joinReview'); return; }
+    if (p === '1.0' || p === '2.1') {
+      const i = p === '1.0' ? 0 : 1;
+      $('question').textContent = i ? 'After seeing the drafts, would you hold B’s grade?' : 'Would you put B’s grade on hold?';
+      $('drafts').hidden = i === 0;
+      const move = me.receipt.moves[i];
+      $('choices').hidden = move !== null || !review.open[i];
+      $('decisionReceipt').hidden = !$('choices').hidden;
+      $('decisionReceipt').textContent = move === null ? 'This round is closed. Look up.' : moveText(move);
+      show('decision');
+      return;
+    }
+    if (p === 'join' || p === '2.0') { $('wt').textContent = 'Look up.'; $('ws').textContent = ''; show('wait'); return; }
+    if (p === '2.2') { $('accrec').textContent = decisionSummary(); show('acc'); return; }
+  }
   if (p === 'join' || p === '1.0') { $('wt').textContent = "You'll review one fictional paper together."; $('ws').textContent = 'Look up for the vote.'; show('wait'); }
   else if (p === '2.0') { $('wt').textContent = 'Your pair will check Paper ' + R + '.'; $('ws').textContent = 'Look up.'; show('wait'); }
   else if (p === '2.1') {
     $('rtag').textContent = 'Paper ' + R + ' \u00b7 Flagged'; $('rh').textContent = 'Paper ' + R + ' \u00b7 Flagged';
     $('ev').hidden = evSeen; $('rec').hidden = !evSeen; $('rlook').hidden = !evSeen; $('rtext').textContent = REC[R]; show('review');
   } else if (p === '2.2') { $('accrec').textContent = evSeen ? 'Paper ' + R + ': ' + REC[R] + ' (fictional record)' : ''; show('acc'); }
-  else if (p === '7.0') { view = 'game'; draw(); show(me.t != null && me.locked ? 'done' : 'game'); }
+  else if (p === '7.0') {
+    const locked = me.t != null && me.locked;
+    if (locked) lineReceipt(me.t);
+    draw(); show(locked ? 'done' : 'game');
+  }
   else if (p === '8.0') {
     const t = me.t;
     $('rv').textContent = t == null ? "You didn't lock in a line." : t <= 90 ? 'Your line flagged both papers. You caught A \u2014 and accused B.' : t <= 95 ? 'Your line flagged only B. You missed A \u2014 and accused B.' : 'Your line cleared both papers. You missed A.';
@@ -179,30 +258,171 @@ function render(p) {
   } else if (p === '9.0') show('thanks');
   else show('quiet');
 }
+const moveText = hold => hold ? 'You put B on hold.' : 'You released B’s grade.';
+function decisionSummary() {
+  const [first, second] = me.receipt?.moves || [null, null];
+  if (first === null && second === null) return '';
+  if (first === null || second === null) return moveText(first ?? second);
+  return 'You ' + (first ? 'held B' : 'released B') + ', then ' + (second === first ? 'kept your decision' : second ? 'put it on hold' : 'released it') + '.';
+}
+function applyReview(d, token) {
+  if (d.epoch !== me.epoch) {
+    me = { epoch: d.epoch, t: null };
+    reviewToken = null;
+    ss.set('reviewToken', null);
+    ss.set('tk', null); ss.set('role', null); ss.set('ev', null);
+    clearJoin();
+  }
+  if (d.receipt) {
+    me.token = token;
+    me.receipt = d.receipt;
+    if (Object.hasOwn(d, 't') && d.t !== me.t) {
+      me.t = d.t;
+      me.locked = d.t !== null;
+      if (me.locked) $('t').value = d.t;
+    }
+  } else if (d.review.closed) {
+    me.receipt = null;
+    reviewToken = null;
+    ss.set('reviewToken', null);
+    clearJoin();
+  }
+}
+function clearJoin() {
+  $('givenName').value = '';
+  $('willing').checked = false;
+  $('joinForm').hidden = true;
+  $('nameError').hidden = true;
+  $('joinBtn').disabled = true;
+}
+function validName() {
+  const name = $('givenName').value.trim().normalize('NFC');
+  return [...name].length <= 16 && /^\p{L}[\p{L}\p{M}]*(?:[ -]+\p{L}[\p{L}\p{M}]*)*$/u.test(name);
+}
+$('firstName').onclick = () => { $('joinForm').hidden = false; $('givenName').focus(); };
+$('givenName').oninput = () => {
+  $('joinBtn').disabled = !validName();
+  $('nameError').hidden = !$('givenName').value || validName();
+};
+$('givenName').onblur = () => { if (!validName() && !$('joinForm').hidden) $('nameError').hidden = false; };
+function deviceClue() {
+  const ua = navigator.userAgent || '';
+  const data = navigator.userAgentData;
+  const os = /Android|Macintosh|Mac OS|Windows/i.exec(ua)?.[0] || data?.platform || '';
+  const platform = /iPhone/.test(ua) ? 'iPhone'
+    : /iPad/.test(ua) || (/Mac/.test(os) && navigator.maxTouchPoints > 1) ? 'iPad'
+    : /Android/i.test(os) ? 'Android'
+    : /Mac/i.test(os) ? 'Mac' : /Windows/i.test(os) ? 'Windows' : 'other';
+  const brands = (data?.brands || []).map(b => b.brand).join(' ');
+  const browserOf = agent => /Edg(?:e|A|iOS)?\/|Microsoft Edge/.test(agent) ? 'Edge'
+    : /SamsungBrowser\/|Samsung Internet/.test(agent) ? 'Samsung Internet' : /OPR\/|OPiOS\/|Opera/.test(agent) ? 'Opera'
+    : /Firefox\/|FxiOS\//.test(agent) ? 'Firefox' : /Chrome|CriOS\//.test(agent) ? 'Chrome'
+    : /Safari\//.test(agent) ? 'Safari' : null;
+  return { platform, browser: browserOf(ua) || browserOf(brands) || 'other' };
+}
+$('joinForm').onsubmit = e => { e.preventDefault(); if (validName()) sendJoin({ name: $('givenName').value }); };
+$('joinAnon').onclick = () => sendJoin({ anon: true, clue: deviceClue() });
+async function sendJoin(choice) {
+  if (busy || !room.review || room.review.closed) return;
+  busy = true; version++;
+  $('joinBtn').disabled = $('joinAnon').disabled = true;
+  try {
+    if (!reviewToken) {
+      reviewToken = crypto.randomUUID();
+      ss.set('reviewToken', reviewToken);
+      ss.set('ep', room.epoch);
+    }
+    const r = await post('/join', { mode: 'review', token: reviewToken, epoch: room.epoch, willing: $('willing').checked, ...choice });
+    if (r.status === 400 && choice.name != null) { $('nameError').hidden = false; $('givenName').focus(); return; }
+    if (!r.ok) throw 0;
+    room = await r.json();
+    applyReview(room, room.token);
+    clearJoin();
+    phase = room.phase;
+    render(phase);
+  } catch (e) { $('rc').hidden = false; }
+  finally { busy = false; $('joinBtn').disabled = !validName() || !$('nameError').hidden; $('joinAnon').disabled = false; }
+}
+async function decide(hold) {
+  if (busy) return;
+  busy = true; version++;
+  $('hold').disabled = $('release').disabled = true;
+  try {
+    const r = await post('/decision', { token: me.token, epoch: me.epoch, round: phase === '1.0' ? 1 : 2, hold });
+    if (r.status === 409) { $('choices').hidden = true; $('decisionReceipt').hidden = false; $('decisionReceipt').textContent = 'This round is closed. Look up.'; return; }
+    if (!r.ok) throw 0;
+    room = await r.json();
+    applyReview(room, me.token);
+    phase = room.phase;
+    render(phase);
+  } catch (e) { $('rc').hidden = false; }
+  finally { busy = false; $('hold').disabled = $('release').disabled = false; }
+}
+$('hold').onclick = () => decide(true);
+$('release').onclick = () => decide(false);
 $('ev').onclick = async () => {
   try { const r = await post('/evidence', { token: me.token }); if (!r.ok) throw 0; evSeen = true; ss.set('ev', '1'); render('2.1'); } catch (e) { $('rc').hidden = false; }
 };
-$('lock').onclick = async () => {
-  const t = +$('t').value, r = evalT(t);
+function lineReceipt(t) {
+  const r = evalT(t);
   $('mine').hidden = false; $('mine').textContent = `Your rule: ${r.right} / 100 right. ` + (r.w ? `Of the ${r.w} papers you flagged, ${r.caught ? 1 : 0} used AI.` : 'You flagged no papers.');
-  $('dh').textContent = 'Locked in. Look at the screen.'; $('err').hidden = true; show('done');
+  $('dh').textContent = 'Locked in. Look at the screen.'; $('err').hidden = true;
+}
+$('lock').onclick = async () => {
+  if (busy) return;
+  busy = true; version++;
+  const t = +$('t').value;
+  lineReceipt(t); show('done');
   try {
-    const res = await post('/lock', { token: me.token, t });
+    const res = await post('/lock', { token: me.token, t, ...(room.review && { epoch: me.epoch }) });
     if (res.status === 409) { $('dh').textContent = 'Too late \u2014 look up.'; $('mine').hidden = true; return; }
     if (!res.ok) throw 0;
     me.t = t; me.locked = true;
-  } catch (e) { $('err').textContent = "Couldn't send. Tell Bryan your number: " + t; $('err').hidden = false; }
+  } catch (e) { $('err').textContent = "Couldn't send. Tell Bryan your number: " + t; $('err').hidden = false; } finally { busy = false; }
 };
 $('change').onclick = () => { me.locked = false; show('game'); draw(); };
 async function tick() {
+  if (polling || busy) return;
+  polling = true;
+  const started = version;
   try {
-    if (!joined) { await join(); joined = true; }
-    const r = await fetch(API, { cache: 'no-store' }); if (!r.ok) throw 0;
+    const headers = reviewToken || room.review ? { Authorization: 'Student ' + (reviewToken || '-') } : {};
+    const r = await fetch(API, { cache: 'no-store', headers });
+    if (!r.ok) throw 0;
     const d = await r.json();
-    if (d.epoch !== me.epoch) await join();
-    if (d.phase !== phase) { phase = d.phase; render(phase); }
+    if (started !== version) return;
+    if (d.expired) {
+      // An ended review tab stays on the links while it waits for the next class.
+      room = { review: { closed: true } };
+      applyReview({ ...room, epoch: me.epoch });
+      phase = '9.0';
+      render(phase);
+      $('rc').hidden = true;
+      return;
+    }
+    const before = JSON.stringify([room.review?.closed, room.review?.open, me.receipt, me.t, me.epoch]);
+    if (d.review) {
+      joined = false;
+      applyReview(d, reviewToken);
+    } else {
+      if (room.review || reviewToken) {
+        reviewToken = null; ss.set('reviewToken', null);
+        me = { t: null }; evSeen = false;
+        clearJoin();
+      }
+      if (!joined || d.epoch !== me.epoch) {
+        const j = await joinR8();
+        // A reset between GET and join is followed on the next poll.
+        if (j.epoch !== d.epoch && j.phase !== d.phase) return;
+        joined = true;
+      }
+    }
+    room = d;
+    const after = JSON.stringify([room.review?.closed, room.review?.open, me.receipt, me.t, me.epoch]);
+    if (d.phase !== phase || before !== after) { phase = d.phase; render(phase); }
     $('rc').hidden = true;
   } catch (e) { $('rc').hidden = false; }
+  finally { polling = false; }
 }
 draw(); tick(); setInterval(tick, 1000);
 </script>

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <title>Talk remote</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -14,7 +15,7 @@
   body { background:var(--paper); color:var(--ink); font:18px/1.4 var(--sans); touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; display:flex; flex-direction:column; min-height:100dvh; padding:14px 16px calc(14px + env(safe-area-inset-bottom)); }
   .br { font:600 24px/1 var(--serif); } .br i { font-style:normal; color:var(--accent); }
   .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
-  .sent { font:500 14px var(--mono); color:var(--muted); }
+  .sent { font:500 14px var(--mono); color:var(--muted); text-align:right; }
   .status { font:500 14px var(--mono); color:var(--muted); background:#fff; border:2px solid var(--line); border-radius:10px; padding:8px 10px; }
   .mid { flex:1; padding:18px 0 10px; }
   .tag { font-size:13px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
@@ -34,20 +35,54 @@
     .btns { flex-direction:row; gap:20px; margin-top:12px; } #back { height:32dvh; min-height:160px; font-size:34px; flex:1; } #next { height:32dvh; min-height:160px; font-size:56px; flex:2; margin-top:0; }
     #start { height:80px; font-size:30px; }
   }
-  #nokey { margin:auto; text-align:center; }
+  #nokey { margin:auto; text-align:center; max-width:460px; }
+  #reenter { margin-top:14px; }
   #wi { border:2px solid var(--line); border-radius:12px; background:#fff; padding:10px 12px; margin-top:8px; }
   #wi .lab { font-size:15px; color:var(--muted); margin:6px 0 4px; }
   .seg, .row { display:flex; gap:8px; } .seg button, .row button { flex:1; height:56px; font-size:18px; border-width:2px; border-radius:12px; background:#fff; color:var(--ink); }
   .seg button.on { background:var(--ink); color:#fff; } #show { background:var(--accent); border-color:var(--accent); color:#fff; }
   #pv { font:500 16px/1.35 var(--mono); margin:10px 0; min-height:44px; } .row { margin-top:2px; }
   body.wi #next { height:18dvh; min-height:110px; font-size:36px; }
+  #setup { display:grid; gap:8px; margin:10px 0; }
+  #setup label { display:flex; align-items:center; gap:8px; min-height:44px; }
+  #mode { width:21px; height:21px; accent-color:var(--accent); }
+  #setup #start { margin:0; }
+  #screenInfo { font:500 17px var(--mono); }
+  #screenInfo output { user-select:text; -webkit-user-select:text; }
+  #reviewTools { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  #reviewTools button, dialog button, #reenter { min-height:48px; background:#fff; color:var(--ink); font-size:17px; border-width:2px; border-radius:10px; padding:8px; }
+  #reviewTools button:disabled { opacity:.4; cursor:default; }
+  #pickStatus { margin:0 0 10px; font-weight:600; }
+  body.reviewMode .mid { flex:0; }
+  body.reviewMode #ui { padding-bottom:calc(34dvh + 84px + env(safe-area-inset-bottom)); }
+  body.reviewMode .btns { position:fixed; z-index:2; bottom:0; left:0; right:0; padding:8px 16px calc(14px + env(safe-area-inset-bottom)); background:var(--paper); flex-direction:column; gap:6px; }
+  body.reviewMode #next { order:-1; height:34dvh; min-height:100px; margin:0; flex:auto; }
+  body.reviewMode #back { height:52px; min-height:0; flex:auto; }
+  body.reviewMode .cue { font-size:clamp(16px, 2.5vw, 24px); }
+  dialog { margin:auto; max-height:78dvh; width:min(92vw, 460px); border:2px solid var(--ink); border-radius:16px; padding:16px; background:var(--paper); color:var(--ink); }
+  dialog::backdrop { background:rgba(12,42,54,.45); }
+  dialog h2 { font:600 26px var(--serif); margin-bottom:12px; }
+  dialog button { margin-bottom:8px; }
+  #experiment #tryShow { background:var(--accent); color:#fff; border-color:var(--accent); }
+  #tryPreview { font:500 16px/1.35 var(--mono); margin:10px 0; }
+  @media (max-height:740px) {
+    body.reviewMode #next { height:27dvh; }
+    body.reviewMode #ui { padding-bottom:calc(27dvh + 84px + env(safe-area-inset-bottom)); }
+    body.reviewMode .mid { padding-top:8px; }
+    body.reviewMode h1 { margin-bottom:8px; font-size:26px; }
+  }
 </style>
 </head>
 <body>
-<div id="nokey" hidden><div class="br" style="font-size:40px">BR<i>.</i></div><h1 style="margin-top:12px">Presenter link needed</h1></div>
+<div id="nokey" hidden>
+  <div class="br" style="font-size:40px">BR<i>.</i></div><h1 style="margin-top:12px">Presenter access</h1>
+  <p id="accessStatus" role="status" tabindex="-1"></p>
+  <button id="reenter" type="button" hidden>Re-enter key</button>
+</div>
 <div id="ui" hidden style="display:flex;flex-direction:column;flex:1">
-  <div class="top"><span class="br">BR<i>.</i></span><span class="sent" id="sent"></span></div>
+  <div class="top"><span class="br">BR<i>.</i></span><span class="sent" id="sent" role="status"></span></div>
   <div class="status" id="st">…</div>
+  <p id="screenInfo" hidden>Screen code <output id="code"></output></p>
   <div class="mid">
     <div class="tag">Now</div>
     <h1 id="now">…</h1>
@@ -62,11 +97,34 @@
     <div id="pv"></div>
     <div class="row"><button id="show" type="button">Show</button><button id="restore" type="button">Back to class result</button></div>
   </div>
-  <button id="start" type="button" hidden>Start class</button>
+  <div id="setup" hidden>
+    <label><input id="mode" type="checkbox"> Review game</label>
+    <button id="start" type="button">Start class</button>
+  </div>
+  <p id="pickStatus" aria-live="polite" hidden></p>
+  <div id="reviewTools" hidden>
+    <button id="pickYes" type="button">Pick Yes</button><button id="pickNo" type="button">Pick No</button>
+    <button id="tryRule" type="button">What if</button><button id="hideName" type="button">Hide name</button>
+  </div>
   <div class="btns"><button id="back" type="button">Back</button><button id="next" type="button">Next</button></div>
 </div>
+<dialog id="experiment">
+  <h2>What if?</h2>
+  <button id="tryCases" type="button"></button>
+  <button id="tryMode" type="button"></button>
+  <p id="tryPreview"></p>
+  <button id="tryShow" type="button">Show</button>
+  <button id="tryReturn" type="button">Return</button>
+</dialog>
+<dialog id="roster">
+  <h2>Hide name</h2>
+  <p id="rosterEmpty" hidden>No names to hide.</p>
+  <div id="rosterNames"></div>
+  <button id="rosterClose" type="button">Return</button>
+</dialog>
 <script>
-const API = 'https://talks-api.vryahn.com/99/room';
+const API = (['localhost', '127.0.0.1'].includes(location.hostname) && new URLSearchParams(location.search).get('api'))
+  || 'https://talks-api.vryahn.com/99/room';
 const $ = id => document.getElementById(id);
 const STEPS = [
   ['join', 'Join screen', 'Settle · phones join from the QR'],
@@ -83,6 +141,14 @@ const STEPS = [
   ['8.0', '⑩ Reveal', 'You put those lines on this screen · A used AI, 90 · B honest, 95 · no line catches A and clears B · questions'],
   ['9.0', '⑪ Thank you', 'Thank you again.'],
 ];
+const REVIEW_CUES = {
+  'join': ['Join screen', 'Start class · enter the screen code on the projector · one phone per person'],
+  '1.0': ['First decision', '99 out of 100 · flagged B · would you put B’s grade on hold? · wait five seconds'],
+  '2.1': ['Second decision', 'Flagged two · show B’s drafts · after seeing them, would you hold B’s grade? · wait five seconds · A used AI · B wrote it · one out of two · define accuracy'],
+  '2.2': ['Accuracy vs precision', 'Precision · how often it’s right about the papers it flags · one out of two'],
+  '7.0': ['⑨ Live: set the line', 'Catch A and clear B · lock in · twenty seconds'],
+  '8.0': ['⑩ Reveal and questions', 'A scored 90 · B scored 95 · no line catches A and clears B · pick a reviewer for one sentence · eight seconds · questions'],
+};
 // what-if preview, same maths as story/index.html: flag80 = score >= 80, clear = flag nothing; 10 = nine extra fictional AI papers at 90
 const EX = new Set([11, 24, 37, 50, 63, 76, 89, 32, 45]);
 function res(cases, rule) {
@@ -93,49 +159,241 @@ function res(cases, rule) {
   }
   return right + '/100 right · ' + (fl ? tp + '/' + fl + ' warnings right' : missed + ' missed · No warnings');
 }
-let KEY = null;
-try { const u = new URL(location.href), q = u.searchParams.get('k');
-  if (q) { try { sessionStorage.setItem('pk', q); } catch (e) {} try { localStorage.setItem('pk', q); } catch (e) {} u.searchParams.delete('k'); try { history.replaceState(null, '', location.pathname + u.search + u.hash); } catch (e) {} }
-  try { KEY = sessionStorage.getItem('pk'); } catch (e) {} if (!KEY) try { KEY = localStorage.getItem('pk'); } catch (e) {}
-} catch (e) {}
-if (!KEY) { $('nokey').hidden = false; }
-else {
-  $('ui').hidden = false;
-  let idx = -1, busy = false, wc = 1, wr = 'flag80', live = null;
-  const mark = t => { $('sent').textContent = t; };
-  const draw = () => {
-    const c = STEPS[idx]; $('now').textContent = c ? c[1] : '…';
-    const n = STEPS[idx + 1]; $('cue').textContent = n ? n[2] : 'End of talk.';
-    $('start').hidden = !(c && c[0] === 'join');
-    $('back').disabled = idx <= 0; $('next').disabled = idx < 0 || idx >= STEPS.length - 1;
-    $('next').style.opacity = $('next').disabled ? .4 : 1;
-    const on = c && c[0] === '8.0'; $('wi').hidden = !on; document.body.classList.toggle('wi', !!on);
-    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.parentNode.dataset.g === 'cases' ? +b.dataset.v === wc : b.dataset.v === wr));
-    $('pv').textContent = 'Only you see this: ' + res(wc, wr) + (live && live.cases === wc && live.rule === wr ? ' · on screen' : '');
-  };
-  async function poll() {
+const keyStorage = 'talks.presenterKey';
+try { localStorage.removeItem('pk'); } catch {}
+try { sessionStorage.removeItem('pk'); } catch {}
+function readKey() {
+  const url = new URL(location.href), hash = new URLSearchParams(url.hash.slice(1));
+  const supplied = hash.get('k') ?? url.searchParams.get('k');
+  if (hash.has('k') || url.searchParams.has('k')) {
+    if (hash.has('k')) url.hash = '';
+    url.searchParams.delete('k');
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+  }
+  if (supplied !== null) return supplied.trim();
+  try { return localStorage.getItem(keyStorage); } catch { return null; }
+}
+
+openRemote();
+function openRemote() {
+  let key, ready = false, refreshNote = false, authAttempt = 0;
+  let idx = -1, busy = false, polling = false, wc = 1, wr = 'flag80', room = {}, version = 0;
+  let whatIfQueue = Promise.resolve();
+  const keyHint = 'Open this address with #k=<key> at the end.';
+  function accessState(message, action) {
+    ready = false;
+    $('experiment').close();
+    $('roster').close();
+    room = {};
+    idx = -1;
+    draw();
+    $('ui').hidden = true;
+    $('nokey').hidden = false;
+    $('accessStatus').textContent = message;
+    $('reenter').hidden = !action;
+    $('reenter').textContent = action || 'Re-enter key';
+  }
+  function rejectKey() {
+    authAttempt++;
+    version++;
+    key = null;
+    try { localStorage.removeItem(keyStorage); } catch {}
+    accessState('Presenter key rejected.', 'Re-enter key');
+  }
+  async function authenticate(candidate) {
+    const attempt = ++authAttempt;
+    version++;
+    key = candidate;
+    refreshNote = false;
+    if (!candidate) { accessState(keyHint, 'Re-enter key'); return; }
+    accessState('Checking presenter access…');
     try {
-      const d = await (await fetch(API, { cache: 'no-store' })).json();
-      if (!busy) { const i = STEPS.findIndex(s => s[0] === d.phase); if (i >= 0 && i !== idx) { idx = i; draw(); } }
-      const e = d.evidence || {}; const lv = JSON.stringify(d.whatIf); if (lv !== JSON.stringify(live)) { live = d.whatIf; draw(); }
-      $('st').textContent = `${d.n} phones · A ${e.A ? '✓' : '–'} · B ${e.B ? '✓' : '–'} · ${(d.thresholds || []).length} lines locked`;
-    } catch (e) { $('st').textContent = 'No connection to the room'; }
+      const r = await fetch(API + '/whoami', {
+        method: 'POST', headers: { Authorization: 'Bearer ' + candidate }, signal: AbortSignal.timeout(4000),
+      });
+      if (attempt !== authAttempt) return;
+      if (r.status === 403) { rejectKey(); return; }
+      if (r.status !== 204) throw 0;
+      try { localStorage.setItem(keyStorage, candidate); } catch {}
+      ready = true;
+      $('nokey').hidden = true;
+      $('ui').hidden = false;
+      mark('');
+      poll();
+    } catch {
+      if (attempt === authAttempt) accessState('Could not check presenter access.', 'Retry connection');
+    }
+  }
+  $('reenter').onclick = () => {
+    if (key) authenticate(key);
+    else { $('accessStatus').textContent = keyHint; $('accessStatus').focus(); }
+  };
+  addEventListener('hashchange', () => {
+    if (new URLSearchParams(location.hash.slice(1)).has('k')) authenticate(readKey());
+  });
+  const namedPhases = ['1.0', '2.0', '2.1', '2.2'];
+  const mark = t => { $('sent').textContent = t; };
+  const panelOpen = () => $('experiment').open || $('roster').open;
+  const draw = () => {
+    const current = STEPS[idx], next = STEPS[idx + 1], phase = current?.[0];
+    const review = !!room.review, tools = room.presenter, reveal = phase === '8.0';
+    const cues = step => step && (review ? REVIEW_CUES[step[0]] || step.slice(1) : step.slice(1));
+    $('now').textContent = cues(current)?.[0] || '…';
+    $('cue').textContent = cues(next)?.[1] || 'End of talk.';
+    $('setup').hidden = phase !== 'join';
+    $('screenInfo').hidden = !tools;
+    $('code').textContent = tools?.code || '';
+    $('back').disabled = idx <= 0 || panelOpen();
+    $('next').disabled = idx < 0 || idx >= STEPS.length - 1 || panelOpen();
+    $('next').style.opacity = $('next').disabled ? .4 : 1;
+
+    $('wi').hidden = review || !reveal;
+    document.body.classList.toggle('wi', !review && reveal);
+    // Keep the review layout through the last cue, even after names are deleted.
+    document.body.classList.toggle('reviewMode', review);
+    $('reviewTools').hidden = !tools || !(reveal || namedPhases.includes(phase));
+    ['pickYes', 'pickNo', 'tryRule'].forEach(id => $(id).hidden = !reveal);
+    $('pickYes').disabled = !tools?.eligible[0] || !!tools?.picked;
+    $('pickNo').disabled = !tools?.eligible[1] || !!tools?.picked;
+    $('pickStatus').hidden = !tools?.picked;
+    $('pickStatus').textContent = tools?.picked ? tools.picked.name + ' · ' + (tools.picked.hold ? 'Held B’s grade' : 'Released B’s grade') + (tools.picked.only ? ' · Only willing reviewer in this lane.' : '') : '';
+    if ((!tools || !reveal) && $('experiment').open) $('experiment').close();
+    if ($('reviewTools').hidden && $('roster').open) $('roster').close();
+
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.parentNode.dataset.g === 'cases' ? +b.dataset.v === wc : b.dataset.v === wr));
+    const w = room.whatIf, outcome = res(wc, wr) + (w?.cases === wc && w.rule === wr ? ' · on screen' : '');
+    $('pv').textContent = 'Only you see this: ' + outcome;
+    $('tryCases').textContent = 'Cases: ' + wc;
+    $('tryMode').textContent = 'Rule: ' + (wr === 'flag80' ? 'flag' : 'clear');
+    $('tryPreview').textContent = outcome;
+    const e = room.evidence || {};
+    $('st').textContent = room.n == null ? 'Connecting…' : review
+      ? room.n + ' reviewers · ' + room.thresholds.length + ' lines locked'
+      : room.n + ' phones · A ' + (e.A ? '✓' : '–') + ' · B ' + (e.B ? '✓' : '–') + ' · ' + room.thresholds.length + ' lines locked';
+  };
+  function apply(d) {
+    room = d;
+    idx = STEPS.findIndex(s => s[0] === d.phase);
+    draw();
+    if ($('roster').open) drawRoster();
+  }
+  async function poll() {
+    if (!ready || polling || busy) return;
+    polling = true;
+    const started = version;
+    try {
+      const r = await fetch(API, { cache: 'no-store', headers: { Authorization: 'Bearer ' + key }, signal: AbortSignal.timeout(4000) });
+      if (started !== version) return;
+      if (r.status === 403) { rejectKey(); return; }
+      if (!r.ok) throw 0;
+      const d = await r.json();
+      if (started !== version) return;
+      apply(d);
+      if (refreshNote) { refreshNote = false; mark('Room changed, refreshed'); }
+    } catch { if (started === version) $('st').textContent = 'No connection to the room'; }
+    finally { polling = false; }
+  }
+  function request(path, body, credential) {
+    return fetch(API + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + credential },
+      body: JSON.stringify(body), signal: AbortSignal.timeout(4000),
+    });
+  }
+  async function rejected(r, credential) {
+    if (credential !== key) return true;
+    if (r.status === 403) { rejectKey(); return true; }
+    if (r.status === 409 && await r.text() === 'room changed') {
+      refreshNote = true;
+      mark('Room changed, refreshing…');
+      return true;
+    }
+    return false;
   }
   async function send(path, body) {
-    busy = true;
+    if (!ready || busy || !Object.hasOwn(room, 'epoch')) return false;
+    busy = true; version++;
+    const credential = key;
     try {
-      const r = await fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + KEY }, body: JSON.stringify(body || {}) });
+      const r = await request(path, { ...body, epoch: room.epoch }, credential);
+      if (await rejected(r, credential)) return false;
       if (!r.ok) throw 0;
-      mark('● sent'); navigator.vibrate && navigator.vibrate(30); return true;
-    } catch (e) { mark('● failed — tap again'); return false; } finally { busy = false; }
+      const d = await r.json();
+      if (credential !== key) return false;
+      if (d.epoch === room.epoch && d.review && !d.review.closed) {
+        d.presenter = room.presenter;
+        if (d.presenter && d.phase !== '8.0') d.presenter.picked = null;
+      }
+      apply(d);
+      mark('● sent');
+      navigator.vibrate && navigator.vibrate(30);
+      return true;
+    } catch { if (credential === key) mark('● failed — tap again'); return false; }
+    finally { busy = false; poll(); }
   }
-  const go = async d => { const j = idx + d; if (j < 0 || j >= STEPS.length) return; if (await send('/phase', { phase: STEPS[j][0] })) { idx = j; draw(); } };
+  function setWhatIf(whatIf) {
+    const epoch = room.epoch, credential = key;
+    const restoring = whatIf === null;
+    if (!ready || !Object.hasOwn(room, 'epoch')) return;
+    mark(restoring ? 'Restoring class result…' : 'Sending…');
+    // Keep experiment writes ordered while leaving cue navigation available.
+    whatIfQueue = whatIfQueue.then(async () => {
+      if (!ready || credential !== key) return;
+      try {
+        const r = await request('/whatif', { epoch, whatIf }, credential);
+        if (await rejected(r, credential)) return;
+        if (!r.ok) throw 0;
+        mark(restoring ? 'Class result restored' : '● sent');
+      } catch {
+        if (credential === key) mark(restoring ? 'Could not restore class result' : '● failed — tap again');
+      } finally { poll(); }
+    });
+  }
+  const go = d => {
+    const j = idx + d;
+    if (panelOpen() || j < 0 || j >= STEPS.length) return;
+    send('/phase', { from: room.phase, phase: STEPS[j][0] });
+  };
   $('next').onclick = () => go(1); $('back').onclick = () => go(-1);
   document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { if (b.parentNode.dataset.g === 'cases') wc = +b.dataset.v; else wr = b.dataset.v; draw(); });
-  $('show').onclick = () => send('/whatif', { whatIf: { cases: wc, rule: wr } });
-  $('restore').onclick = () => send('/whatif', { whatIf: null });
-  $('start').onclick = async () => { if (await send('/reset')) { await send('/phase', { phase: 'join' }); idx = 0; draw(); } };
-  poll(); setInterval(poll, 1000); draw();
+  const showRule = () => setWhatIf({ cases: wc, rule: wr });
+  const restore = () => setWhatIf(null);
+  $('show').onclick = showRule;
+  $('restore').onclick = restore;
+  $('start').onclick = () => send('/reset', { mode: $('mode').checked ? 'review' : 'r8' });
+  const reviewAction = (action, details) => send('/review', { action, ...details });
+  $('pickYes').onclick = () => reviewAction('pick', { hold: true });
+  $('pickNo').onclick = () => reviewAction('pick', { hold: false });
+  $('tryRule').onclick = () => { $('experiment').showModal(); draw(); };
+  $('tryCases').onclick = () => { wc = wc === 1 ? 10 : 1; draw(); };
+  $('tryMode').onclick = () => { wr = wr === 'flag80' ? 'clear' : 'flag80'; draw(); };
+  $('tryShow').onclick = showRule;
+  $('tryReturn').onclick = () => { $('experiment').close(); draw(); restore(); };
+  $('experiment').oncancel = e => { e.preventDefault(); $('tryReturn').click(); };
+  let rosterSignature = '';
+  const drawRoster = () => {
+    const names = room.presenter?.roster || [];
+    const holder = $('rosterNames');
+    const ids = JSON.stringify(names);
+    if (rosterSignature === ids) return;
+    rosterSignature = ids;
+    $('rosterEmpty').hidden = !!names.length;
+    holder.replaceChildren(...names.map(({ id, name }) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = name;
+      b.onclick = async () => { if (await reviewAction('hide', { id })) $('roster').close(); };
+      return b;
+    }));
+  };
+  $('hideName').onclick = () => { drawRoster(); $('roster').showModal(); draw(); };
+  $('rosterClose').onclick = () => $('roster').close();
+  $('experiment').onclose = draw;
+  $('roster').onclose = () => {
+    $('rosterNames').replaceChildren();
+    rosterSignature = '';
+    draw();
+  };
+  setInterval(poll, 1000);
+  authenticate(readKey());
   // keep the screen awake while open, where supported
   let wl; const wake = async () => { try { wl = await navigator.wakeLock.request('screen'); } catch (e) {} };
   if (navigator.wakeLock) { wake(); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); }); }
