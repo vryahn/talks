@@ -240,8 +240,8 @@ function render(p) {
     if (p === 'join' || p === '2.0') { $('wt').textContent = 'Look up.'; $('ws').textContent = ''; show('wait'); return; }
     if (p === '2.2') { $('accrec').textContent = decisionSummary(); show('acc'); return; }
   }
-  if (p === 'join' || p === '1.0') { $('wt').textContent = "You'll review one fictional paper together."; $('ws').textContent = 'Look up for the vote.'; show('wait'); }
-  else if (p === '2.0') { $('wt').textContent = 'Your pair will check Paper ' + R + '.'; $('ws').textContent = 'Look up.'; show('wait'); }
+  if (p === 'join' || p === '1.0') { $('wt').textContent = "You'll review one fictional paper."; $('ws').textContent = 'Look up for the vote.'; show('wait'); }
+  else if (p === '2.0') { $('wt').textContent = "You'll check Paper " + R + '.'; $('ws').textContent = 'Look up.'; show('wait'); }
   else if (p === '2.1') {
     $('rtag').textContent = 'Paper ' + R + ' \u00b7 Flagged'; $('rh').textContent = 'Paper ' + R + ' \u00b7 Flagged';
     $('ev').hidden = evSeen; $('rec').hidden = !evSeen; $('rlook').hidden = !evSeen; $('rtext').textContent = REC[R]; show('review');

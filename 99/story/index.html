@@ -122,7 +122,7 @@
   <div class="c tag" data-on="join" style="left:120px;top:150px">Before we start</div>
   <h2 class="c" data-on="join" data-r8 style="left:120px;top:200px;width:760px;font-size:76px">Open this page now.</h2>
   <h2 class="c" data-on="join" data-review style="left:120px;top:200px;width:760px;font-size:76px">99% right. Would you trust it?</h2>
-  <p class="c" data-on="join" data-r8 style="left:120px;top:480px;width:700px">One phone per pair.</p>
+  <p class="c" data-on="join" data-r8 style="left:120px;top:480px;width:700px">One phone each.</p>
   <p class="c" data-on="join" data-review style="left:120px;top:410px;width:700px">Choose how to join on your phone.</p>
   <p class="c muted" data-on="join" data-r8 style="left:120px;top:600px;width:700px">Wait for the signal.</p>
   <p class="c muted" data-on="join" data-review style="left:120px;top:645px;width:700px">Your name and decisions will appear here.</p>
@@ -160,7 +160,7 @@
   <p class="c key" data-on="2.1 2.2" data-at="2.1:740,420;2.2:800,340" style="left:740px;top:420px;font-size:26px"><i style="background:var(--accent)"></i>used AI &nbsp;&nbsp; <i style="border:5px solid var(--accent)"></i>wrote it without AI</p>
   <div class="c note" id="nA" data-on="2.1 2.2" data-ev="A" data-at="2.1:740,286;2.2:120,665" style="left:740px;top:286px"><b>A</b> · Author's note: “I used AI to write this paper.”</div>
   <div class="c note" id="nB" data-on="2.1 2.2" data-ev="B" data-at="2.1:740,556;2.2:120,733" style="left:740px;top:556px"><b>B</b> · Writing record: first draft → edits → final draft</div>
-  <div class="c small" data-on="2.1" style="left:740px;top:650px">Fictional records. · <b class="c-j">0</b> pairs checking</div>
+  <div class="c small" data-on="2.1" style="left:740px;top:650px">Fictional records. · <b class="c-j">0</b> people checking</div>
   <div class="c small" data-on="2.2" style="left:120px;top:806px">Fictional records.</div>
   <div class="c lbl" data-on="2.2" style="left:200px;top:475px">Used AI</div>
   <div class="c lbl" data-on="2.2" style="left:390px;top:475px;width:240px;white-space:nowrap">Wrote it without AI</div>
@@ -211,7 +211,7 @@
   <div class="c al" data-on="7.0" style="left:902px;top:716px;width:500px;text-align:right">B · honest</div>
   <div class="c al accent" data-on="8.0" style="left:828px;top:660px;width:500px;text-align:right">A used AI · 90</div>
   <div class="c al" data-on="8.0" style="left:902px;top:716px;width:500px;text-align:right">B wrote it without AI · 95</div>
-  <div class="c cnts" data-on="7.0 8.0" data-wi="0" style="left:80px;top:782px;width:1440px"><span><b class="c-n">0</b> <span id="lockLabel">pairs locked in</span></span><span><span id="caughtLabel">Caught the cheater:</span> <b class="c-a">0</b></span><span><span id="flaggedLabel">Accused an innocent:</span> <b class="c-b">0</b></span><span>Did both right: <b class="c-c">0</b></span><i class="off" hidden>offline</i></div>
+  <div class="c cnts" data-on="7.0 8.0" data-wi="0" style="left:80px;top:782px;width:1440px"><span><b class="c-n">0</b> <span id="lockLabel">reviewers locked in</span></span><span><span id="caughtLabel">Caught the cheater:</span> <b class="c-a">0</b></span><span><span id="flaggedLabel">Accused an innocent:</span> <b class="c-b">0</b></span><span>Did both right: <b class="c-c">0</b></span><i class="off" hidden>offline</i></div>
 
   <p class="c muted" data-on="7.0" data-review style="left:260px;top:165px;font-size:30px">Move the line on your phone. Then lock it in.</p>
   <p id="picked" hidden><span id="pickedChip" class="chip"></span><span><span id="pickedMove"></span><span id="pickedOnly" hidden>Only willing reviewer in this lane.</span></span></p>
@@ -343,9 +343,10 @@ function renderLines(i, wi) {
   keys.forEach((t, r) => {
     const c = cnt[t], g = L[t] || (L[t] = (() => { const g = sv('g', { class: 'tl' }, $('lines')); sv('line', { x1: AX0 + t * K, x2: AX0 + t * K, y1: 340, y2: YB }, g); sv('text', { x: AX0 + t * K }, g, ''); return g; })());
     const tx = g.lastChild, y = 318 - (r % 3) * 22; if (tx._y !== y) { tx._y = y; tx.setAttribute('y', y); }
-    const lab = c + (room.review ? (c > 1 ? ' reviewers' : ' reviewer') : (c > 1 ? ' pairs' : ' pair')); if (tx.textContent !== lab) tx.textContent = lab;
+    const lab = c + (c === 1 ? ' reviewer' : ' reviewers'); if (tx.textContent !== lab) tx.textContent = lab;
     const op = Math.min(.3 + .1 * c, .85).toFixed(2); if (g.firstChild._o !== op) { g.firstChild._o = op; g.firstChild.setAttribute('stroke-opacity', op); }
   });
+  $('lockLabel').textContent = ts.length === 1 ? 'reviewer locked in' : 'reviewers locked in';
   const inAx = i === 10 || i === 11;
   setS($('lines'), 'opacity', inAx && !wi ? 1 : 0); setS($('axg'), 'opacity', inAx ? 1 : 0);
   setS($('wl'), 'opacity', inAx && wi && wi.rule === 'flag80' ? 1 : 0);
@@ -432,7 +433,6 @@ function renderReview(wi) {
   else delete $('pickedChip').dataset.chipId;
   $('pickedChip').classList.toggle('yes', !!pick?.hold);
   $('pickedMove').textContent = pick ? (pick.hold ? 'Held B’s grade' : 'Released B’s grade') : '';
-  $('lockLabel').textContent = review ? 'reviewers locked in' : 'pairs locked in';
   $('caughtLabel').textContent = review ? 'Flagged A:' : 'Caught the cheater:';
   $('flaggedLabel').textContent = review ? 'Flagged B:' : 'Accused an innocent:';
   document.querySelectorAll('.stat [data-r8], .stat [data-review]').forEach(el => el.hidden = el.hasAttribute('data-r8') === !!review);
