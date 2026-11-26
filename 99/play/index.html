@@ -29,43 +29,82 @@
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
 .br { font:600 1em var(--serif); color:var(--ink); letter-spacing:-.01em; } .br i { font-style:normal; color:var(--accent); }
   .hd { font-size:24px; line-height:1; margin-bottom:14px; } .lf { margin-top:28px; }
+  .hd { display:flex; align-items:center; justify-content:space-between; }
+  .badge { font:600 15px var(--sans); border:2px solid var(--ink); border-radius:20px; padding:3px 12px; }
+  .rec { background:#fff; border:2px solid var(--line); border-radius:14px; padding:14px 18px; margin:12px 0; }
+  .quiet { color:var(--muted); }
+  #rc { color:var(--muted); font-size:14px; margin-top:10px; }
+  .card2 { background:#fff; border:3px solid var(--ink); border-radius:14px; padding:14px 18px; margin:14px 0; } .card2 li { margin:0 0 6px 18px; }
+  a.btn { display:block; text-align:center; text-decoration:none; font-weight:700; min-height:56px; padding:14px 18px; border-radius:12px; border:3px solid var(--ink); margin-top:10px; background:var(--ink); color:#fff; } a.btn.alt { background:#fff; color:var(--ink); }
   .mono, .read b, .card b, #v { font-family:var(--mono); font-weight:500; }
 </style>
 </head>
 <body>
 <main>
-  <div class="hd br">BR<i>.</i></div>
-  <section id="ready">
-    <div class="tag">Classroom game</div>
-    <h1>You are the detector</h1>
-    <p class="muted">Wait for the signal, then start.</p>
-    <button id="start" type="button">Start</button>
+  <div class="hd"><span class="br" style="font-size:24px;line-height:1">BR<i>.</i></span><span class="badge" id="badge" hidden></span></div>
+
+  <section id="wait"><h1 id="wt"></h1><p id="ws" class="muted"></p></section>
+
+  <section id="review" hidden>
+    <div class="tag" id="rtag"></div>
+    <h1 id="rh"></h1>
+    <button id="ev" type="button">Check the evidence</button>
+    <div class="rec" id="rec" hidden><b id="rtext"></b><p class="muted" style="margin:8px 0 0">Fictional record.</p></div>
+    <p id="rlook" class="muted" hidden>Look up. It's on the main screen now.</p>
   </section>
 
+  <section id="acc" hidden>
+    <h1>Look up.</h1>
+    <div class="rec"><b class="mono">99 / 100</b> right overall<div class="muted">Accuracy / <i>exactitud</i></div></div>
+    <div class="rec"><b class="mono">1 / 2</b> warnings right<div class="muted">Precision / <i>precisión</i></div></div>
+    <p class="muted" id="accrec" style="font-size:15px"></p>
+  </section>
+
+  <section id="quiet" hidden><h1 class="quiet">Watch the main screen.</h1></section>
+
   <section id="game" hidden>
-    <h1>Catch the cheater. Accuse no one innocent.</h1>
-    <svg id="ax" viewBox="-3.5 0 107 42" role="img" aria-label="100 papers on a score axis from 0 to 100. Circles are honest papers, the diamond is the paper that used AI."></svg>
+    <h1>Catch A. Clear B.</h1>
+    <svg id="ax" viewBox="-3.5 0 107 42" role="img" aria-label="100 papers on a score axis from 0 to 100. Paper A, the diamond, used AI and scored 90. Paper B, a large circle, is honest and scored 95. Small circles are honest papers."></svg>
     <label for="t" class="muted" style="display:block;margin-top:6px">Move the line</label>
     <input id="t" type="range" min="0" max="100" step="1" value="50">
     <div class="read" aria-live="polite">
       <div>Flag scores of <b id="n">50</b> or higher</div>
-      <div>Cheater: <b id="ch"></b></div>
+      <div>Paper A: <b id="ch"></b></div>
       <div>Innocent papers accused: <b id="k"></b></div>
     </div>
     <button id="lock" type="button">Lock in</button>
   </section>
 
   <section id="done" hidden>
-    <h1>Locked in. Look at the screen.</h1>
+    <h1 id="dh">Locked in. Look at the screen.</h1>
     <div class="res" id="mine"></div>
     <p id="err" class="accent" hidden></p>
     <button id="change" type="button" class="alt">Change my line</button>
   </section>
+
+  <section id="reveal" hidden>
+    <h1 id="rv"></h1>
+    <p class="muted">No line catches A and clears B.</p>
+  </section>
+
+  <section id="thanks" hidden>
+    <h1>Thank you.</h1>
+    <a class="btn" href="../explore/">Try another rule</a>
+    <a class="btn alt" href="https://www.vanderbilt.edu/brightspace/2023/08/16/guidance-on-ai-detection-and-why-were-disabling-turnitins-ai-detector/">Read the sources: Vanderbilt 2023</a>
+    <a class="btn alt" href="https://doi.org/10.1016/j.patter.2023.100779">Read the sources: Liang et al. 2023</a>
+    <div class="card2">
+      <h2 style="font:600 22px var(--serif);margin-bottom:8px">This talk was a website</h2>
+      <ul><li>Your phone joined the room.</li><li>Your tap changed the main screen.</li><li>Your rule became data on the screen.</li><li>The sources are one tap away.</li><li>It still works after class.</li></ul>
+      <p style="margin:8px 0 0"><b>Slides can't do that.</b></p>
+    </div>
+  </section>
+
+  <div id="rc" hidden>Reconnecting…</div>
   <div class="lf"><img src="../assets/enallt-logo.svg" alt="ENALLT · UNAM" style="height:32px;display:block"></div>
 </main>
 <script>
-// ponytail: fixed fictional dataset, same as the explorer; id and choice live only in memory
-const API = 'https://talks-api.vryahn.com/99/locks';
+// ponytail: fixed fictional dataset; the room state lives in the Worker, only token/epoch in sessionStorage
+const API = 'https://talks-api.vryahn.com/99/room';
 const $ = id => document.getElementById(id);
 const scores = []; for (let id = 1; id <= 100; id++) scores.push(id === 1 ? 90 : id === 2 ? 95 : 20 + (id % 60));
 const evalT = t => { const caught = t <= 90, k = scores.slice(1).filter(s => s >= t).length; return { caught, k, w: k + (caught ? 1 : 0), right: (caught ? 1 : 0) + 99 - k }; };
@@ -76,11 +115,11 @@ const dots = [], stack = {};
 scores.forEach((s, i) => {
   if (i === 0) {
     const d = el('polygon', { points: `${s},${30.5} ${s + 2.2},${33} ${s},${35.5} ${s - 2.2},${33}`, fill: '#C2410C', stroke: '#C2410C', 'stroke-width': .5 }, ax);
-    el('text', { x: s - 3.2, y: 34.3, 'text-anchor': 'end', 'font-size': 4, 'font-weight': 700, fill: '#C2410C' }, ax).textContent = 'used AI';
+    el('text', { x: s - 3.2, y: 34.3, 'text-anchor': 'end', 'font-size': 3.8, 'font-weight': 700, fill: '#C2410C' }, ax).textContent = 'A \u00b7 used AI';
     dots.push([d, s, true]); return;
   }
-  if (i === 1) { // honest paper at 95: as big as the diamond, labelled
-    el('text', { x: 103.2, y: 28.5, 'text-anchor': 'end', 'font-size': 3.6, 'font-weight': 700, fill: '#0C2A36' }, ax).textContent = 'honest';
+  if (i === 1) { // paper B, honest at 95: as big as the diamond, labelled
+    el('text', { x: 103.2, y: 28.5, 'text-anchor': 'end', 'font-size': 3.6, 'font-weight': 700, fill: '#0C2A36' }, ax).textContent = 'B \u00b7 honest';
     dots.push([el('circle', { cx: s, cy: 33.2, r: 1.7 }, ax), s, false, .7]); return;
   }
   const r = stack[s] = (stack[s] || 0) + 1;
@@ -100,27 +139,72 @@ function draw() {
   $('n').textContent = t;
   $('ch').textContent = r.caught ? 'caught' : 'missed';
   $('k').textContent = r.k;
-  return r;
 }
-const rnd = () => (crypto.randomUUID ? crypto.randomUUID() : [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''));
-const id = rnd();
-const show = s => ['ready', 'game', 'done'].forEach(x => { $(x).hidden = x !== s; });
 $('t').oninput = draw;
 function setFromX(x) { const b = ax.getBoundingClientRect(), u = (x - b.left) / b.width * 107 - 3.5; $('t').value = Math.max(0, Math.min(100, Math.round(u))); draw(); }
 ax.onpointerdown = e => { ax.setPointerCapture(e.pointerId); setFromX(e.clientX); };
 ax.onpointermove = e => { if (ax.hasPointerCapture(e.pointerId)) setFromX(e.clientX); };
-$('start').onclick = () => { show('game'); draw(); };
+
+// ---- room ----
+const ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) {} } };
+const SECTIONS = ['wait', 'review', 'acc', 'quiet', 'game', 'done', 'reveal', 'thanks'];
+const show = id => SECTIONS.forEach(x => { $(x).hidden = x !== id; });
+let joined = false, me = { token: ss.get('tk'), role: ss.get('role'), epoch: ss.get('ep'), t: null }, phase = null, view = null, evSeen = ss.get('ev') === '1';
+const post = (path, body) => fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+const REC = { A: "Author's note: 'I used AI to write this paper.'", B: 'Writing record: first draft, edits, final draft.' };
+async function join() {
+  const r = await post('/join', me.token ? { token: me.token } : {}); if (!r.ok) throw 0;
+  const d = await r.json();
+  if (d.epoch !== me.epoch) { evSeen = false; ss.set('ev', null); }
+  me = { token: d.token, role: d.role, epoch: d.epoch, t: d.t };
+  ss.set('tk', d.token); ss.set('role', d.role); ss.set('ep', d.epoch);
+  $('badge').textContent = 'Paper ' + d.role; $('badge').hidden = false;
+  phase = null; // force a render
+  return d;
+}
+function render(p) {
+  const R = me.role || 'A';
+  view = null;
+  if (p === 'join' || p === '1.0') { $('wt').textContent = "You'll review one fictional paper together."; $('ws').textContent = 'Look up for the vote.'; show('wait'); }
+  else if (p === '2.0') { $('wt').textContent = 'Your pair will check Paper ' + R + '.'; $('ws').textContent = 'Look up.'; show('wait'); }
+  else if (p === '2.1') {
+    $('rtag').textContent = 'Paper ' + R + ' \u00b7 Flagged'; $('rh').textContent = 'Paper ' + R + ' \u00b7 Flagged';
+    $('ev').hidden = evSeen; $('rec').hidden = !evSeen; $('rlook').hidden = !evSeen; $('rtext').textContent = REC[R]; show('review');
+  } else if (p === '2.2') { $('accrec').textContent = evSeen ? 'Paper ' + R + ': ' + REC[R] + ' (fictional record)' : ''; show('acc'); }
+  else if (p === '7.0') { view = 'game'; draw(); show(me.t != null && me.locked ? 'done' : 'game'); }
+  else if (p === '8.0') {
+    const t = me.t;
+    $('rv').textContent = t == null ? "You didn't lock in a line." : t <= 90 ? 'Your line flagged both papers. You caught A \u2014 and accused B.' : t <= 95 ? 'Your line flagged only B. You missed A \u2014 and accused B.' : 'Your line cleared both papers. You missed A.';
+    show('reveal');
+  } else if (p === '9.0') show('thanks');
+  else show('quiet');
+}
+$('ev').onclick = async () => {
+  try { const r = await post('/evidence', { token: me.token }); if (!r.ok) throw 0; evSeen = true; ss.set('ev', '1'); render('2.1'); } catch (e) { $('rc').hidden = false; }
+};
 $('lock').onclick = async () => {
   const t = +$('t').value, r = evalT(t);
-  $('mine').textContent = `Your rule: ${r.right} / 100 right. ` + (r.w ? `Of the ${r.w} papers you flagged, ${r.caught ? 1 : 0} used AI.` : 'You flagged no papers.');
-  $('err').hidden = true; show('done'); $('done').querySelector('h1').focus?.();
+  $('mine').hidden = false; $('mine').textContent = `Your rule: ${r.right} / 100 right. ` + (r.w ? `Of the ${r.w} papers you flagged, ${r.caught ? 1 : 0} used AI.` : 'You flagged no papers.');
+  $('dh').textContent = 'Locked in. Look at the screen.'; $('err').hidden = true; show('done');
   try {
-    const res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, t }) });
+    const res = await post('/lock', { token: me.token, t });
+    if (res.status === 409) { $('dh').textContent = 'Too late \u2014 look up.'; $('mine').hidden = true; return; }
     if (!res.ok) throw 0;
+    me.t = t; me.locked = true;
   } catch (e) { $('err').textContent = "Couldn't send. Tell Bryan your number: " + t; $('err').hidden = false; }
 };
-$('change').onclick = () => { show('game'); draw(); };
-draw();
+$('change').onclick = () => { me.locked = false; show('game'); draw(); };
+async function tick() {
+  try {
+    if (!joined) { await join(); joined = true; }
+    const r = await fetch(API, { cache: 'no-store' }); if (!r.ok) throw 0;
+    const d = await r.json();
+    if (d.epoch !== me.epoch) await join();
+    if (d.phase !== phase) { phase = d.phase; render(phase); }
+    $('rc').hidden = true;
+  } catch (e) { $('rc').hidden = false; }
+}
+draw(); tick(); setInterval(tick, 1000);
 </script>
 </body>
 </html>

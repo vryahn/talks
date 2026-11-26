@@ -11,7 +11,7 @@
 <style>
   :root { --serif:Fraunces,Georgia,"Times New Roman",serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace; --ink:#0C2A36; --accent:#C2410C; --muted:#64748B; --paper:#FAFAF9; --line:#CFC6B8; --t:.45s; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  html,body { height:100%; background:var(--ink); overflow:hidden; font-family:var(--sans); color:var(--ink); }
+  html,body { height:100%; background:var(--ink); overflow:hidden; overscroll-behavior:none; touch-action:manipulation; -webkit-user-select:none; user-select:none; font-family:var(--sans); color:var(--ink); }
   #view { position:fixed; inset:0; }
   #stage { width:1600px; height:900px; position:absolute; left:50%; top:50%; transform-origin:center; }
   .slide { position:absolute; inset:0; background:var(--paper); display:none; }
@@ -56,6 +56,11 @@
   .bigbr { font-size:120px; line-height:1; } .lg { position:absolute; height:100px; }
   .qr.big { width:480px; } .qr.big div { width:420px; height:420px; padding:20px; }
   .qr.big b { font-size:40px; } .qr.big small { font-size:30px; color:var(--ink); }
+  .mk { position:absolute; z-index:7; width:34px; height:34px; border-radius:50%; background:var(--ink); color:#fff; font:600 22px/34px var(--serif); text-align:center; }
+  .note { font-size:26px; line-height:1.3; margin-bottom:10px; } .small { font:400 20px var(--sans); color:var(--muted); } .small b { font:500 20px var(--mono); }
+  #notes { width:640px; } #pres { position:absolute; right:24px; top:14px; font:500 15px var(--mono); color:var(--muted); z-index:30; }
+  #startBtn { font:600 26px var(--sans); background:var(--ink); color:#fff; border:0; border-radius:12px; padding:14px 28px; cursor:pointer; }
+  body.idle { cursor:none; } #hint { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:rgba(12,42,54,.85); color:#fff; font:500 16px var(--sans); padding:8px 16px; border-radius:20px; z-index:50; }
   .ax { position:absolute; width:1440px; height:324px; }
   .cnts { display:flex; gap:40px; align-items:baseline; font-size:32px; } .cnts b { font:500 42px var(--mono); color:var(--accent); } .cnts .off { color:var(--muted); font-size:22px; }
   @media (prefers-reduced-motion: reduce) { :root { --t:0s; } }
@@ -63,6 +68,7 @@
 </head>
 <body>
 <noscript><p style="color:#fff;padding:40px;font-size:24px">This deck needs JavaScript. Open the <a style="color:#fff" href="deck.pdf">PDF version</a>.</p></noscript>
+<div id="hint" hidden>Tap or press F for fullscreen</div>
 <div id="view"><div id="stage">
 
   <!-- 0 · join (pre-class, reached only by #join) -->
@@ -73,6 +79,7 @@
     <h2 class="abs" style="left:120px;top:200px;width:760px;font-size:76px">Open this page<br>now.</h2>
     <p class="abs" style="left:120px;top:480px;width:700px">One phone per pair.</p>
     <p class="abs muted" style="left:120px;top:600px;width:700px">Wait for the signal.</p>
+    <div class="abs" id="ctl" style="left:900px;top:790px;display:none;align-items:center;gap:28px"><button id="startBtn" type="button">Start class (N)</button><span style="font:500 28px var(--mono)"><b class="c-j">0</b> phones joined</span></div>
     <div class="qr big" style="left:900px;top:200px"><div><svg role="img" aria-label="QR code" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#0C2A36" d="M0 0.5h7m2 0h1m1 0h1m3 0h6m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h2m4 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h2m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h2m1 0h4m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m2 0h1m1 0h1m3 0h2M0 8.5h1m1 0h5m2 0h1m1 0h1m2 0h2m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h2m2 0h4m3 0h5m2 0h3m3 0h1M1 10.5h2m1 0h1m1 0h2m3 0h2m4 0h1m3 0h1m1 0h1M0 11.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1M2 12.5h1m3 0h1m1 0h1m1 0h1m6 0h3m1 0h1m3 0h2M1 13.5h2m4 0h1m4 0h4m1 0h1m1 0h6m3 0h1M0 14.5h1m4 0h3m1 0h1m3 0h4m1 0h1m3 0h1m1 0h3M0 15.5h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m4 0h3m3 0h1M0 16.5h4m1 0h2m1 0h3m3 0h1m2 0h3m5 0h2M0 17.5h1m3 0h2m2 0h2m1 0h2m4 0h1m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h2m1 0h2m1 0h4m3 0h2m1 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m1 0h1m1 0h1m9 0h2m5 0h2m1 0h1m2 0h1M0 20.5h1m3 0h1m1 0h5m5 0h3m1 0h5m1 0h3M8 21.5h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h5M0 22.5h7m2 0h2m1 0h6m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h1m3 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h8m2 0h1m1 0h1m1 0h6M0 27.5h1m5 0h1m3 0h2m2 0h3m1 0h4m2 0h2m1 0h1M0 28.5h7m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h6"/></svg>
 </div><b>Classroom activity</b><small>talks.vryahn.com/99/play/</small></div>
   </section>
@@ -89,6 +96,9 @@
   <section class="slide" data-steps="2" id="sA">
     <div class="frame" id="fA"><span id="fAl">All 100 papers</span></div>
     <div id="papers"></div>
+    <div class="mk fade" id="mA">A</div><div class="mk fade" id="mB">B</div>
+    <div class="abs fade" id="outc" style="left:120px;top:590px;font-size:34px;line-height:1.35"><b>A</b> used AI.<br><b>B</b> wrote it without AI.</div>
+    <div class="abs" id="notes"><div class="note fade" id="nA"><b>A</b> · Author's note: “I used AI to write this paper.”</div><div class="note fade" id="nB"><b>B</b> · Writing record: first draft → edits → final draft</div><div class="small">Fictional records.<span id="chk" hidden> · <b class="c-j">0</b> pairs checking</span></div></div>
     <div class="lbl fade" id="lAI">Used AI</div>
     <div class="lbl fade" id="lOwn">Wrote it<br>without AI</div>
     <div class="abs tag" style="left:820px;top:110px">Made-up example</div>
@@ -166,7 +176,7 @@
   <!-- 9 · activity: reveal -->
   <section class="slide" data-steps="0" id="sV">
     <div class="abs tag" style="left:80px;top:60px">One quick experiment · Reveal</div>
-    <h1 class="abs" style="left:80px;top:100px;font-size:96px">No line can separate them.</h1>
+    <h1 class="abs" style="left:80px;top:100px;font-size:84px">No line catches A and clears B.</h1>
     <p class="abs muted" style="left:80px;top:230px;font-size:40px">The machine flags. A person checks the evidence.</p>
     <div class="ax" id="axV" style="left:80px;top:320px"></div>
     <div class="cnts abs" style="left:80px;top:745px;width:1440px"><span><b class="c-n">0</b> pairs locked in</span><span>Caught the cheater: <b class="c-a">0</b></span><span>Accused an innocent: <b class="c-b">0</b></span><span>Did both right: <b class="c-c">0</b></span><i class="off" hidden>offline</i></div>
@@ -190,6 +200,7 @@
 </div><b>Facebook</b><small style="font-family:var(--sans)">Bryan Rodríguez Abarca</small></div>
   </section>
 
+  <div id="pres" hidden></div>
   <div id="foot"><span class="br">BR<i>.</i></span><span id="nav"></span><img src="assets/enallt-logo.svg" alt="ENALLT · UNAM"></div>
 </div></div>
 <script>
@@ -199,6 +210,7 @@ const px = n => n + 'px';
 
 // ---- scene A: 100 papers, two denominators ----
 const AI = 23, OWN = 67, PW = 44, PH = 58, G = 10, X0 = 140, Y0 = 150; // ponytail: fixed flags so every run is identical
+const AIX = X0 + (AI % 10) * (PW + G), AIY = Y0 + Math.floor(AI / 10) * (PH + G), OWX = X0 + (OWN % 10) * (PW + G), OWY = Y0 + Math.floor(OWN / 10) * (PH + G);
 const papers = [];
 for (let i = 0; i < 100; i++) papers.push(mk('pp', {}, $('papers')));
 function sceneA(k) {
@@ -214,6 +226,10 @@ function sceneA(k) {
   Object.assign($('lAI').style, { left: px(200), top: px(475) });
   Object.assign($('lOwn').style, { left: px(410), top: px(475) });
   $('lAI').classList.toggle('show', k >= 2); $('lOwn').classList.toggle('show', k >= 2);
+  const mA = k >= 2 ? [285, 265] : [AIX, AIY - 40], mB = k >= 2 ? [495, 265] : [OWX, OWY - 40];
+  Object.assign($('mA').style, { left: px(mA[0]), top: px(mA[1]) }); Object.assign($('mB').style, { left: px(mB[0]), top: px(mB[1]) });
+  $('mA').classList.toggle('show', k >= 1); $('mB').classList.toggle('show', k >= 1); $('outc').classList.toggle('show', k >= 2);
+  Object.assign($('notes').style, k >= 2 ? { left: '120px', top: '700px' } : { left: '820px', top: '440px' }); $('notes').style.display = k >= 1 ? '' : 'none';
   $('accA').classList.toggle('show', k >= 1); $('preA').classList.toggle('show', k >= 2);
 }
 
@@ -240,7 +256,7 @@ function sceneB(k) {
 
 // ---- navigation ----
 // ---- live game: axis + class lines ----
-const API = 'https://talks-api.vryahn.com/99/locks', NS = 'http://www.w3.org/2000/svg';
+const API = 'https://talks-api.vryahn.com/99/room', NS = 'http://www.w3.org/2000/svg';
 const scores = []; for (let i = 1; i <= 100; i++) scores.push(i === 1 ? 90 : i === 2 ? 95 : 20 + (i % 60));
 const sv = (n, a, p, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t) e.textContent = t; p.appendChild(e); return e; };
 const lineGs = [];
@@ -258,22 +274,41 @@ function axis(host, reveal) {
   const d = (x, y, z) => `${x},${y - z} ${x + z},${y} ${x},${y + z} ${x - z},${y}`;
   sv('polygon', { points: d(90, 16.2, reveal ? 1.7 : 1.3), fill: '#C2410C' }, g);
   if (reveal) {
-    sv('text', { x: 88.2, y: 14.2, 'text-anchor': 'end', 'font-size': 2.3, 'font-weight': 700, fill: '#C2410C' }, g, 'used AI · 90');
+    sv('text', { x: 88.2, y: 14.2, 'text-anchor': 'end', 'font-size': 2.3, 'font-weight': 700, fill: '#C2410C' }, g, 'A · used AI · 90');
     sv('line', { x1: 95, x2: 95, y1: 12.4, y2: 16.6, stroke: '#0C2A36', 'stroke-width': .15 }, g);
-    sv('text', { x: 94, y: 11.6, 'text-anchor': 'middle', 'font-size': 2.3, 'font-weight': 700, fill: '#0C2A36' }, g, 'honest · 95');
-  } else sv('text', { x: 90, y: 12.6, 'text-anchor': 'middle', 'font-size': 2.2, 'font-weight': 700, fill: '#C2410C' }, g, 'used AI');
+    sv('text', { x: 94, y: 11.6, 'text-anchor': 'middle', 'font-size': 2.3, 'font-weight': 700, fill: '#0C2A36' }, g, 'B · honest · 95');
+  } else {
+    sv('text', { x: 88, y: 14.6, 'text-anchor': 'end', 'font-size': 2.2, 'font-weight': 700, fill: '#C2410C' }, g, 'A · used AI');
+    sv('text', { x: 95, y: 14.2, 'text-anchor': 'middle', 'font-size': 2.2, 'font-weight': 700, fill: '#0C2A36' }, g, 'B · honest');
+  }
 }
 axis($('axL'), false); axis($('axV'), true);
-let last = [], pollT = null;
-function paint(ts) {
-  last = ts;
+let last = [], pollT = null, room = { n: 0, evidence: { A: false, B: false } };
+function paint(d) {
+  const ts = d.thresholds || []; last = ts; room = d;
   lineGs.forEach(g => { g.textContent = ''; ts.forEach(t => sv('line', { x1: t, x2: t, y1: 0, y2: 18, stroke: '#0C2A36', 'stroke-width': .35, opacity: .22 }, g)); });
   const A = ts.filter(t => t <= 90).length, B = ts.filter(t => t <= 95).length, C = ts.filter(t => t <= 90 && scores.slice(1).every(v => v < t)).length;
-  [['n', ts.length], ['a', A], ['b', B], ['c', C]].forEach(([k, v]) => document.querySelectorAll('.c-' + k).forEach(e => e.textContent = v));
+  [['n', ts.length], ['a', A], ['b', B], ['c', C], ['j', d.n || 0]].forEach(([k, v]) => document.querySelectorAll('.c-' + k).forEach(e => e.textContent = v));
+  const ev = d.evidence || {};
+  $('nA').classList.toggle('show', !!ev.A); $('nB').classList.toggle('show', !!ev.B);
 }
 const off = on => document.querySelectorAll('.off').forEach(e => e.hidden = !on);
-function poll() { fetch(API, { cache: 'no-store' }).then(r => r.json()).then(d => { paint(d.thresholds || []); off(false); }).catch(() => off(true)); }
-function pollSync() { const on = ['sL', 'sV'].includes(S[s].id); if (on && !pollT) { paint(last); poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
+function poll() { fetch(API, { cache: 'no-store' }).then(r => r.json()).then(d => { paint(d); off(false); }).catch(() => off(true)); }
+function pollSync() { const id = S[s].id, on = id === 'sJ' || (id === 'sA' && k >= 1) || id === 'sL' || id === 'sV'; $('chk').hidden = !(id === 'sA' && k === 1); if (SCREEN) return; if (on && !pollT) { paint(room); poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
+// ---- presenter mode: ?k=<key> kept in sessionStorage, never in the URL; only navigation POSTs, never page load
+let PK = null; try { const u = new URL(location.href), q = u.searchParams.get('k'); if (q) { sessionStorage.setItem('pk', q); u.searchParams.delete('k'); try { history.replaceState(null, '', u.search + u.hash); } catch (e) {} } PK = sessionStorage.getItem('pk'); } catch (e) {}
+const pres = ok => { const p = $('pres'); p.hidden = !PK; p.textContent = ok ? '\u25cf live' : '\u25cf offline'; };
+function presPost(path, body) { if (!PK) return; fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + PK }, body: JSON.stringify(body || {}) }).then(r => pres(r.ok)).catch(() => pres(false)); }
+const publish = () => presPost('/phase', { phase: s === 0 ? 'join' : s + '.' + k });
+function startClass() { presPost('/reset'); }
+if (PK) { pres(true); }
+// ---- screen-follow mode: ?screen=1 follows the room phase (poll 500 ms); local keys/clicks still work until the phase changes again
+const SCREEN = new URLSearchParams(location.search).get('screen') === '1';
+let seen = null;
+function goTo(p) { const m = p.match(/^(\d+)\.(\d+)$/); if (p === 'join') { s = 0; k = 0; } else if (m && +m[1] < S.length) { s = Math.max(1, +m[1]); k = Math.min(+m[2], +S[s].dataset.steps); } else return; show(); }
+function screenPoll() { fetch(API, { cache: 'no-store' }).then(r => r.json()).then(d => { paint(d); off(false); if (d.phase !== seen) { seen = d.phase; goTo(d.phase); } }).catch(() => off(true)); }
+function fsToggle() { const e = document.documentElement; try { document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen && e.requestFullscreen(); } catch (x) {} }
+
 
 const S = [...document.querySelectorAll('.slide')], scenes = { sA: sceneA, sB: sceneB };
 let s = 1, k = 0; // ponytail: slide 0 = #join, reached only by its hash; no hash starts at the vote
@@ -281,24 +316,34 @@ function show() {
   S.forEach((el, i) => el.classList.toggle('on', i === s));
   const fn = scenes[S[s].id]; if (fn) fn(k);
   pollSync();
+  $('ctl').style.display = s === 0 && PK ? 'flex' : 'none';
   $('foot').style.display = s === 0 || s === S.length - 1 ? 'none' : 'flex';
   $('nav').textContent = s ? s + '.' + k + ' / ' + (S.length - 1) : 'join';
   history.replaceState(null, '', s ? '#' + s + '.' + k : '#join');
 }
-const next = () => { if (k < +S[s].dataset.steps) k++; else if (s < S.length - 1) { s++; k = 0; } show(); };
-const prev = () => { if (k > 0) k--; else if (s > 0) { s--; k = +S[s].dataset.steps; } show(); };
+const next = () => { if (k < +S[s].dataset.steps) k++; else if (s < S.length - 1) { s++; k = 0; } show(); publish(); };
+const prev = () => { if (k > 0) k--; else if (s > 0) { s--; k = +S[s].dataset.steps; } show(); publish(); };
 addEventListener('keydown', e => {
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
   else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
-  else if (e.key === 'f' || e.key === 'F') document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if ((e.key === 'n' || e.key === 'N') && s === 0 && PK) startClass();
+  else if (e.key === 'f' || e.key === 'F') fsToggle();
 });
-addEventListener('click', e => { if (!e.target.closest('a')) next(); });
+$('startBtn').onclick = e => { e.stopPropagation(); startClass(); };
+let fsAsked = !SCREEN;
+addEventListener('click', e => { if (e.target.closest('a,button')) return; if (!fsAsked && document.documentElement.requestFullscreen) { fsAsked = true; $('hint').hidden = true; fsToggle(); return; } next(); });
+if (SCREEN) {
+  const h = $('hint'); h.hidden = !document.documentElement.requestFullscreen; setTimeout(() => { h.hidden = true; }, 5000);
+  let idleT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); };
+  addEventListener('mousemove', wake); addEventListener('keydown', wake); wake();
+}
 function fit() { $('stage').style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / 1600, innerHeight / 900) + ')'; }
 addEventListener('resize', fit); fit();
 const m = location.hash.match(/^#(\d+)\.(\d+)$/);
 if (location.hash === '#join') s = 0;
 else if (m) { s = Math.max(1, Math.min(S.length - 1, +m[1])); k = Math.min(+m[2], +S[s].dataset.steps); }
 show();
+if (SCREEN) { screenPoll(); setInterval(screenPoll, 500); }
 </script>
 </body>
 </html>
