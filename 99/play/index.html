@@ -68,8 +68,12 @@ const dots = [], stack = {};
 scores.forEach((s, i) => {
   if (i === 0) {
     const d = el('polygon', { points: `${s},${30.5} ${s + 2.2},${33} ${s},${35.5} ${s - 2.2},${33}`, fill: '#B8370A', stroke: '#B8370A', 'stroke-width': .5 }, ax);
-    el('text', { x: s, y: 25, 'text-anchor': 'middle', 'font-size': 4, 'font-weight': 700, fill: '#B8370A' }, ax).textContent = 'used AI';
+    el('text', { x: s - 3.2, y: 34.3, 'text-anchor': 'end', 'font-size': 4, 'font-weight': 700, fill: '#B8370A' }, ax).textContent = 'used AI';
     dots.push([d, s, true]); return;
+  }
+  if (i === 1) { // honest paper at 95: as big as the diamond, labelled
+    el('text', { x: 103.2, y: 28.5, 'text-anchor': 'end', 'font-size': 3.6, 'font-weight': 700, fill: '#0C2A36' }, ax).textContent = 'honest';
+    dots.push([el('circle', { cx: s, cy: 33.2, r: 1.7 }, ax), s, false, .7]); return;
   }
   const r = stack[s] = (stack[s] || 0) + 1;
   dots.push([el('circle', { cx: s, cy: 36 - .8 - (r - 1) * 1.4, r: .55 }, ax), s, false]);
@@ -80,10 +84,10 @@ function draw() {
   const t = +$('t').value, r = evalT(t);
   line.setAttribute('x1', t); line.setAttribute('x2', t);
   shade.setAttribute('x', t); shade.setAttribute('width', 103.5 - t);
-  dots.forEach(([d, s, ai]) => {
+  dots.forEach(([d, s, ai, sw]) => {
     const f = s >= t;
     if (ai) d.setAttribute('stroke-width', f ? 1.2 : .5), d.setAttribute('stroke', f ? '#0C2A36' : '#B8370A');
-    else { d.setAttribute('fill', f ? '#fff' : '#0C2A36'); d.setAttribute('stroke', f ? '#B8370A' : 'none'); d.setAttribute('stroke-width', .3); }
+    else { d.setAttribute('fill', f ? '#fff' : '#0C2A36'); d.setAttribute('stroke', f ? '#B8370A' : 'none'); d.setAttribute('stroke-width', sw || .3); }
   });
   $('n').textContent = t;
   $('ch').textContent = r.caught ? 'caught' : 'missed';
