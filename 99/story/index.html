@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>99% right. Would you trust it? · Story · Bryan Rodríguez</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="One continuous scene: the same hundred papers, the same two checks, and your own line on the score axis.">
+<style>
+  :root { --serif:Fraunces,Georgia,"Times New Roman",serif; --sans:Inter,system-ui,-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,Menlo,monospace; --ink:#0C2A36; --accent:#C2410C; --muted:#64748B; --paper:#FAFAF9; --line:#CFC6B8; --e:cubic-bezier(.65,0,.35,1); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; background:var(--ink); overflow:hidden; overscroll-behavior:none; touch-action:manipulation; -webkit-user-select:none; user-select:none; font-family:var(--sans); color:var(--ink); }
+  #view { position:fixed; inset:0; }
+  #stage { width:1600px; height:900px; position:absolute; left:50%; top:50%; transform-origin:center; background:var(--paper); overflow:hidden; }
+  #stage.nt, #stage.nt * { transition:none !important; }
+  #world { position:absolute; left:0; top:0; }
+  .c { position:absolute; opacity:0; pointer-events:none; transition:opacity .3s ease, left .8s var(--e), top .8s var(--e); }
+  .c.on { opacity:1; transition-delay:.3s,0s,0s; }
+  .tag { font-size:22px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); }
+  h1 { font-family:var(--serif); font-weight:600; font-size:132px; line-height:1; }
+  h2 { font-family:var(--serif); font-weight:600; font-size:64px; line-height:1.1; }
+  p { font-size:34px; line-height:1.35; }
+  .big { font-family:var(--serif); font-weight:600; font-size:96px; line-height:1; }
+  .accent { color:var(--accent); } .muted { color:var(--muted); }
+  /* papers */
+  .pp { transition:transform .8s var(--e), opacity .6s ease; }
+  .pp rect { fill:#fff; stroke:var(--line); stroke-width:2; vector-effect:non-scaling-stroke; transition:fill .6s, stroke .6s; }
+  .pp.ai rect { fill:var(--accent); stroke:var(--accent); }
+  .pp.own rect { stroke:var(--accent); stroke-width:5; }
+  .pp.ax rect { fill:var(--ink); stroke:var(--ink); stroke-width:0; }
+  .pp.ax.xai rect { fill:var(--accent); stroke:var(--accent); }
+  .pp text { font:700 32px var(--serif); fill:#fff; opacity:0; transition:opacity .5s; }
+  .pp.own text { fill:var(--accent); }
+  .pp.ai text, .pp.own text { opacity:1; }
+  /* payments */
+  #pay, #axg, #lines, #wl, .cn { transition:opacity .6s ease; opacity:0; }
+  #payS { stroke:#A9B8BF; stroke-width:14; stroke-linecap:round; fill:none; transition:opacity .6s; }
+  .pw { transition:transform .8s var(--e); }
+  .pw circle { fill:#fff; stroke:var(--ink); stroke-width:3; vector-effect:non-scaling-stroke; transition:fill .5s, stroke .5s; }
+  .pw.on2 circle { fill:var(--accent); stroke:var(--accent); }
+  .tl line { stroke:var(--ink); stroke-width:4; }
+  .tl text { font:500 18px var(--mono); fill:var(--ink); text-anchor:middle; }
+  /* frame + html pieces */
+  #frame { position:absolute; border:3px solid var(--ink); border-radius:14px; opacity:0; transition:opacity .5s, left .8s var(--e), top .8s var(--e), width .8s var(--e), height .8s var(--e); }
+  #frame span { position:absolute; left:18px; top:-19px; background:var(--paper); padding:0 10px; font-size:24px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; white-space:nowrap; }
+  .lbl { font-size:24px; font-weight:700; text-align:center; width:200px; }
+  .key i { display:inline-block; width:22px; height:28px; vertical-align:-4px; margin-right:12px; border-radius:3px; }
+  .card { background:#fff; border:2px solid var(--line); border-radius:16px; padding:40px 44px; }
+  .card h3 { font:600 46px/1.15 var(--serif); } .card p { font-size:30px; margin-top:26px; color:var(--muted); }
+  .bubble { background:#fff; border:3px solid var(--ink); border-radius:28px; padding:34px 44px; font-size:48px; font-family:var(--serif); font-weight:600; white-space:nowrap; }
+  .bubble::after { content:""; position:absolute; bottom:-26px; left:60px; border:13px solid transparent; border-top:16px solid var(--ink); }
+  .qr { width:300px; text-align:center; }
+  .qr div { width:240px; height:240px; margin:0 auto 18px; padding:14px; background:#fff; border-radius:12px; }
+  .qr svg { width:100%; height:100%; display:block; }
+  .qr b { font-size:30px; display:block; } .qr small { font-family:var(--mono); font-size:19px; color:var(--muted); }
+  .qr.big { width:480px; } .qr.big div { width:420px; height:420px; padding:20px; } .qr.big b { font-size:40px; } .qr.big small { font-size:30px; color:var(--ink); }
+  .br { font:600 1em var(--serif); color:var(--ink); letter-spacing:-.01em; } .br i { font-style:normal; color:var(--accent); }
+  .bigbr { font-size:120px; line-height:1; } .lg { height:100px; }
+  .note { background:#fff; border:2px solid var(--line); border-radius:12px; padding:12px 18px; font-size:26px; line-height:34px; white-space:nowrap; }
+  .small { font:400 20px var(--sans); color:var(--muted); } .small b { font:500 20px var(--mono); }
+  .stat .l { font:600 34px/1.2 var(--serif); } .stat .n { font:600 80px var(--serif); } .stat .s { font:italic 400 24px var(--serif); color:var(--muted); margin-top:6px; }
+  .cnts { display:flex; gap:40px; align-items:baseline; font-size:32px; white-space:nowrap; } .cnts b { font:500 42px var(--mono); color:var(--accent); } .cnts .off { color:var(--muted); font-size:22px; }
+  .al { font-size:26px; font-weight:700; white-space:nowrap; }
+  #foot { position:absolute; left:0; right:0; bottom:0; height:46px; padding:0 40px; display:flex; align-items:center; justify-content:space-between; z-index:20; transition:opacity .5s; }
+  #foot .br { font-size:34px; line-height:1; } #foot img { height:40px; display:block; } #nav { font:400 15px var(--mono); color:var(--muted); }
+  #startBtn { font:600 26px var(--sans); background:var(--ink); color:#fff; border:0; border-radius:12px; padding:14px 28px; cursor:pointer; pointer-events:auto; }
+  #pres { position:absolute; right:24px; top:14px; font:500 15px var(--mono); color:var(--muted); z-index:30; }
+  body.idle { cursor:none; } #hint { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); background:rgba(12,42,54,.85); color:#fff; font:500 16px var(--sans); padding:8px 16px; border-radius:20px; z-index:50; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<noscript><p style="color:#fff;padding:40px;font-size:24px">This page needs JavaScript. Open the <a style="color:#fff" href="../deck.pdf">PDF version</a>.</p></noscript>
+<div id="hint" hidden>Tap or press F for fullscreen</div>
+<div id="view"><div id="stage">
+  <div id="frame"><span id="frameL"></span></div>
+  <svg id="world" width="1600" height="900" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
+    <g id="axg"></g>
+    <g id="lines"></g>
+    <line id="wl" x1="0" x2="0" y1="340" y2="600" stroke="#C2410C" stroke-width="5" stroke-dasharray="14 8"/>
+    <g id="pay"><path id="payS"/><g id="payW"></g></g>
+    <g id="pp"></g>
+    <line class="cn" id="cA" x1="350" y1="315" x2="736" y2="315" stroke="#C2410C" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>
+    <line class="cn" id="cB" x1="566" y1="587" x2="736" y2="587" stroke="#C2410C" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round"/>
+  </svg>
+
+  <!-- join -->
+  <div class="c tag" data-on="join" style="left:120px;top:150px">Before we start</div>
+  <h2 class="c" data-on="join" style="left:120px;top:200px;width:760px;font-size:76px">Open this page now.</h2>
+  <p class="c" data-on="join" style="left:120px;top:480px;width:700px">One phone per pair.</p>
+  <p class="c muted" data-on="join" style="left:120px;top:600px;width:700px">Wait for the signal.</p>
+  <div class="c br bigbr" data-on="join" style="left:120px;top:720px">BR<i>.</i></div>
+  <img class="c lg" data-on="join" style="left:430px;top:735px" src="../assets/enallt-logo.svg" alt="ENALLT · UNAM">
+  <div class="c qr big" data-on="join" style="left:900px;top:200px"><div data-qr="play"></div><b>Classroom activity</b><small>talks.vryahn.com/99/play/</small></div>
+  <div class="c" id="ctl" data-on="join" style="left:900px;top:790px;display:flex;align-items:center;gap:28px"><button id="startBtn" type="button">Start class (N)</button><span style="font:500 28px var(--mono)"><b class="c-j">0</b> phones joined</span></div>
+
+  <!-- 1.0 vote -->
+  <div class="c tag" data-on="1.0" style="left:120px;top:150px">Quick vote</div>
+  <h1 class="c" data-on="1.0" style="left:120px;top:200px;width:1400px">99% right. <span class="accent" style="display:inline-block">Would you trust it?</span></h1>
+  <p class="c" data-on="1.0" style="left:120px;top:520px">An AI detector was right on <b>99 of 100</b> papers.<br>It flagged <b>your paper</b>.</p>
+  <p class="c muted" data-on="1.0" style="left:120px;top:690px">✋ Hands up: is there a 99% chance it caught you cheating?</p>
+
+  <!-- 2.0 – 2.2 papers -->
+  <h2 class="c" data-on="2.0" style="left:740px;top:150px;width:780px;font-size:52px">100 papers · Made-up example.</h2>
+  <div class="c tag" data-on="2.1 2.2" data-at="2.1:740,110;2.2:800,110" style="left:740px;top:110px">Made-up example</div>
+  <h2 class="c" data-on="2.1" style="left:740px;top:150px;width:780px;font-size:52px">99 of 100 decisions right.</h2>
+  <p class="c key" data-on="2.1 2.2" data-at="2.1:740,420;2.2:800,340" style="left:740px;top:420px;font-size:26px"><i style="background:var(--accent)"></i>used AI &nbsp;&nbsp; <i style="border:5px solid var(--accent)"></i>wrote it without AI</p>
+  <div class="c note" id="nA" data-on="2.1 2.2" data-ev="A" data-at="2.1:740,286;2.2:120,665" style="left:740px;top:286px"><b>A</b> · Author's note: “I used AI to write this paper.”</div>
+  <div class="c note" id="nB" data-on="2.1 2.2" data-ev="B" data-at="2.1:740,556;2.2:120,733" style="left:740px;top:556px"><b>B</b> · Writing record: first draft → edits → final draft</div>
+  <div class="c small" data-on="2.1" style="left:740px;top:650px">Fictional records. · <b class="c-j">0</b> pairs checking</div>
+  <div class="c small" data-on="2.2" style="left:120px;top:806px">Fictional records.</div>
+  <div class="c lbl" data-on="2.2" style="left:200px;top:475px">Used AI</div>
+  <div class="c lbl" data-on="2.2" style="left:390px;top:475px;width:240px;white-space:nowrap">Wrote it without AI</div>
+  <div class="c" data-on="2.2" style="left:120px;top:562px;font-size:34px;line-height:1.35"><b>A</b> used AI.<br><b>B</b> wrote it without AI.</div>
+  <div class="c stat" data-on="2.2" style="left:800px;top:160px;width:740px"><div class="l">Accuracy · <span class="n">99/100</span> right overall</div><div class="s">exactitud</div></div>
+  <div class="c stat" data-on="2.2" style="left:800px;top:450px;width:740px"><div class="l">Precision · <span class="n accent">1/2</span> warnings right.</div><div class="s">precisión</div></div>
+
+  <!-- 3.0 research -->
+  <h2 class="c" data-on="3.0" style="left:110px;top:90px">Not only a classroom story</h2>
+  <div class="c card" data-on="3.0" style="left:110px;top:210px;width:640px;height:400px"><h3>Vanderbilt, 2023 · About 750 possible false alarms</h3><p>Turned off Turnitin's AI detector. Company's claim: <b>1 in 100</b> human papers wrongly flagged × <b>75,000</b> papers a year.</p></div>
+  <div class="c card" data-on="3.0" style="left:790px;top:210px;width:640px;height:400px"><h3>Stanford researchers, 2023 · About 6 in 10 human-written essays flagged in this test.</h3><p><b>7</b> AI detectors · <b>91</b> human-written TOEFL essays.</p></div>
+  <p class="c muted" data-on="3.0" style="left:110px;top:700px;font-size:20px;width:1280px">Sources: Vanderbilt University, “Guidance on AI detection and why we're disabling Turnitin's AI detector,” 16 Aug 2023 · Liang, Yuksekgonul, Mao, Wu &amp; Zou, “GPT detectors are biased against non-native English writers,” <i>Patterns</i> 4(7), 2023</p>
+
+  <!-- 4.0 – 4.1 checkout -->
+  <div class="c tag" data-on="4.0 4.1" style="left:1130px;top:150px;width:310px">Same problem at a checkout · Made-up example</div>
+  <h2 class="c" data-on="4.0 4.1" style="left:1130px;top:260px;width:310px;font-size:52px">1,000 payments · 11 warnings.</h2>
+  <div class="c" data-on="4.1" style="left:1130px;top:520px;width:330px"><span class="big accent" style="font-size:84px">1/11</span> <span class="muted" style="font-size:30px">warnings right</span></div>
+  <div class="c" data-on="4.0 4.1" style="left:1460px;top:620px;width:120px;text-align:center;font:500 16px var(--mono);color:var(--muted)">Papers · 1/2</div>
+  <div class="c" data-on="4.1" style="left:149px;top:486px;font-size:30px;white-space:nowrap"><b class="accent">1 stolen-card payment</b> · 10 genuine payments</div>
+
+  <!-- 5.0 ask for evidence -->
+  <h2 class="c" data-on="5.0" style="left:120px;top:100px">When a warning might be wrong: <span class="accent">ask for evidence</span></h2>
+  <div class="c tag" data-on="5.0" style="left:120px;top:305px">🏦 Bank</div>
+  <div class="c bubble" data-on="5.0" style="left:100px;top:345px">Was this you?</div>
+  <div class="c tag" data-on="5.0" style="left:860px;top:305px">📝 Teacher</div>
+  <div class="c bubble" data-on="5.0" style="left:840px;top:345px">Can I see your drafts?</div>
+  <p class="c" data-on="5.0" style="left:120px;top:740px;font-size:40px">The machine flags. <b>A person decides.</b></p>
+
+  <!-- 6.0 back to your paper -->
+  <div class="c tag" data-on="6.0" style="left:0;width:1600px;text-align:center;top:345px">Back to your paper</div>
+  <h1 class="c" data-on="6.0" style="left:150px;top:390px;width:1300px;text-align:center;font-size:80px">How often is the tool right about the papers it <span class="accent">flags</span>?</h1>
+
+  <!-- 7.0 game / 8.0 reveal -->
+  <div class="c qr" data-on="7.0" style="left:60px;top:44px;width:170px"><div data-qr="play" style="width:170px;height:170px;padding:10px;margin:0"></div></div>
+  <div class="c tag" data-on="7.0" style="left:260px;top:50px">One quick experiment · Live</div>
+  <h2 class="c" data-on="7.0" style="left:260px;top:90px;font-size:54px;white-space:nowrap">Set a line. Catch A and clear B.</h2>
+  <p class="c muted" data-on="7.0" style="left:260px;top:165px;font-size:30px;white-space:nowrap">You are the detector. Catch the cheater. Accuse no one innocent.</p>
+  <p class="c" data-on="7.0" style="left:260px;top:212px;font:500 26px var(--mono)">talks.vryahn.com/99/play/</p>
+  <div class="c tag" data-on="8.0" style="left:80px;top:40px">One quick experiment · Reveal</div>
+  <h1 class="c" data-on="8.0" data-wi="0" style="left:80px;top:80px;font-size:84px;white-space:nowrap">No line catches A and clears B.</h1>
+  <p class="c muted" data-on="8.0" data-wi="0" style="left:80px;top:190px;font-size:40px;white-space:nowrap">The machine flags. A person checks the evidence.</p>
+  <h1 class="c" data-on="8.0" data-wi="1" style="left:80px;top:80px;font-size:84px;white-space:nowrap">What if? · Made-up example.</h1>
+  <div class="c accent" id="wRes" data-on="8.0" data-wi="1" style="left:80px;top:190px;font:600 46px var(--mono);white-space:nowrap"></div>
+  <div class="c muted" id="wSet" data-on="8.0" data-wi="1" style="left:80px;top:250px;font-size:28px;white-space:nowrap"></div>
+  <div class="c al accent" data-on="7.0" style="left:828px;top:660px;width:500px;text-align:right">A · used AI</div>
+  <div class="c al" data-on="7.0" style="left:902px;top:716px;width:500px;text-align:right">B · honest</div>
+  <div class="c al accent" data-on="8.0" style="left:828px;top:660px;width:500px;text-align:right">A used AI · 90</div>
+  <div class="c al" data-on="8.0" style="left:902px;top:716px;width:500px;text-align:right">B wrote it without AI · 95</div>
+  <div class="c cnts" data-on="7.0 8.0" data-wi="0" style="left:80px;top:782px;width:1440px"><span><b class="c-n">0</b> pairs locked in</span><span>Caught the cheater: <b class="c-a">0</b></span><span>Accused an innocent: <b class="c-b">0</b></span><span>Did both right: <b class="c-c">0</b></span><i class="off" hidden>offline</i></div>
+
+  <!-- 9.0 thanks -->
+  <div class="c br bigbr" data-on="9.0" style="left:1180px;top:70px">BR<i>.</i></div>
+  <img class="c lg" data-on="9.0" style="left:1180px;top:225px" src="../assets/enallt-logo.svg" alt="ENALLT · UNAM">
+  <h1 class="c" data-on="9.0" style="left:120px;top:110px;font-size:110px">Thank you!</h1>
+  <p class="c muted" data-on="9.0" style="left:124px;top:250px;font-size:40px">Let's keep in touch.</p>
+  <div class="c qr" data-on="9.0" style="left:150px;top:380px"><div data-qr="explore"></div><b>Try the experiment · slides and sources</b><small>talks.vryahn.com/99/explore/</small></div>
+  <div class="c qr" data-on="9.0" style="left:650px;top:380px"><div data-qr="li"></div><b>LinkedIn</b><small>linkedin.com/in/vryahn</small></div>
+  <div class="c qr" data-on="9.0" style="left:1150px;top:380px"><div data-qr="fb"></div><b>Facebook</b><small style="font-family:var(--sans)">Bryan Rodríguez Abarca</small></div>
+
+  <div id="pres" hidden></div>
+  <div id="foot"><span class="br">BR<i>.</i></span><span id="nav"></span><img src="../assets/enallt-logo.svg" alt="ENALLT · UNAM"></div>
+</div></div>
+<script>
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const sv = (n, a, p, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; p.appendChild(e); return e; };
+const API = 'https://talks-api.vryahn.com/99/room';
+const QR = {play:[29,"M0 0.5h7m2 0h1m1 0h1m3 0h6m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h2m4 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h1m1 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h2m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h2m1 0h5m1 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h2m1 0h4m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m2 0h1m1 0h1m3 0h2M0 8.5h1m1 0h5m2 0h1m1 0h1m2 0h2m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h2m2 0h4m3 0h5m2 0h3m3 0h1M1 10.5h2m1 0h1m1 0h2m3 0h2m4 0h1m3 0h1m1 0h1M0 11.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h1m1 0h1m2 0h2m1 0h1m2 0h1m1 0h1M2 12.5h1m3 0h1m1 0h1m1 0h1m6 0h3m1 0h1m3 0h2M1 13.5h2m4 0h1m4 0h4m1 0h1m1 0h6m3 0h1M0 14.5h1m4 0h3m1 0h1m3 0h4m1 0h1m3 0h1m1 0h3M0 15.5h1m2 0h1m1 0h1m2 0h1m1 0h2m1 0h1m2 0h1m4 0h3m3 0h1M0 16.5h4m1 0h2m1 0h3m3 0h1m2 0h3m5 0h2M0 17.5h1m3 0h2m2 0h2m1 0h2m4 0h1m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h2m1 0h2m1 0h4m3 0h2m1 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m1 0h1m1 0h1m9 0h2m5 0h2m1 0h1m2 0h1M0 20.5h1m3 0h1m1 0h5m5 0h3m1 0h5m1 0h3M8 21.5h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h5M0 22.5h7m2 0h2m1 0h6m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h4m1 0h1m1 0h1m3 0h2m3 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h5m1 0h2M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m2 0h1m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h8m2 0h1m1 0h1m1 0h6M0 27.5h1m5 0h1m3 0h2m2 0h3m1 0h4m2 0h2m1 0h1M0 28.5h7m1 0h1m1 0h1m2 0h2m2 0h1m1 0h1m1 0h6"],explore:[29,"M0 0.5h7m2 0h2m2 0h1m1 0h1m1 0h4m1 0h7M0 1.5h1m5 0h1m2 0h1m1 0h7m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h4m1 0h1m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m2 0h1m4 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h3m1 0h1m4 0h4m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h2m2 0h2m5 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h1m5 0h3m2 0h2M0 8.5h1m1 0h5m2 0h2m1 0h1m2 0h1m1 0h3m2 0h5M0 9.5h1m1 0h1m1 0h1m2 0h3m1 0h4m1 0h4m2 0h3m3 0h1M3 10.5h4m3 0h1m2 0h3m1 0h1m3 0h1m1 0h1M0 11.5h1m2 0h1m3 0h4m1 0h2m5 0h2m1 0h1m2 0h1m1 0h1M1 12.5h1m1 0h1m1 0h2m1 0h1m1 0h2m2 0h6m1 0h1m3 0h2M0 13.5h2m2 0h1m2 0h2m1 0h1m1 0h1m3 0h2m1 0h6m3 0h1M1 14.5h1m1 0h1m1 0h2m1 0h1m1 0h3m2 0h2m1 0h1m3 0h1m1 0h3M0 15.5h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h3m3 0h1M1 16.5h1m1 0h4m2 0h1m7 0h3m5 0h2M0 17.5h1m3 0h1m2 0h1m1 0h1m1 0h1m1 0h2m1 0h2m1 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m2 0h4m2 0h1m2 0h4m2 0h1m1 0h1m2 0h2m1 0h1M0 19.5h1m2 0h1m3 0h1m1 0h1m3 0h1m1 0h2m4 0h2m1 0h1m2 0h1M0 20.5h1m2 0h1m1 0h3m1 0h2m3 0h1m2 0h2m1 0h5m1 0h3M8 21.5h1m1 0h3m3 0h3m1 0h1m3 0h5M0 22.5h7m3 0h3m2 0h1m1 0h1m1 0h2m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h1m3 0h1m1 0h2m3 0h2m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m2 0h3m2 0h5m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h2m5 0h4M0 26.5h1m1 0h3m1 0h1m1 0h1m3 0h2m1 0h1m4 0h1m1 0h6M0 27.5h1m5 0h1m3 0h1m3 0h2m3 0h3m2 0h2m1 0h1M0 28.5h7m1 0h3m5 0h2m1 0h1m1 0h6"],li:[29,"M0 0.5h7m1 0h2m1 0h2m4 0h2m3 0h7M0 1.5h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h1m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h3m3 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h1m1 0h3m3 0h2m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m3 0h1m2 0h4M0 8.5h1m3 0h1m1 0h4m2 0h4m1 0h2m1 0h6m2 0h1M0 9.5h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m4 0h2m1 0h1m1 0h7M0 10.5h1m3 0h1m1 0h1m5 0h5m1 0h1m4 0h2m3 0h1M0 11.5h3m1 0h2m1 0h1m1 0h1m3 0h1m3 0h6m1 0h2m1 0h2M2 12.5h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m2 0h2m5 0h1M1 13.5h1m2 0h2m1 0h1m1 0h10m3 0h1m1 0h5M0 14.5h3m1 0h7m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1M4 15.5h2m2 0h1m2 0h2m1 0h5m3 0h1m4 0h2M0 16.5h1m2 0h4m3 0h1m1 0h4m1 0h1m2 0h2m1 0h1m3 0h1M0 17.5h2m2 0h2m1 0h1m1 0h1m1 0h2m2 0h4m3 0h4m1 0h2M2 18.5h3m1 0h2m2 0h2m1 0h3m2 0h1m5 0h1m1 0h1m1 0h1M9 19.5h1m3 0h1m1 0h3m2 0h2m5 0h2M0 20.5h4m2 0h1m3 0h1m1 0h2m3 0h9m2 0h1M8 21.5h1m4 0h8m3 0h1m3 0h1M0 22.5h7m1 0h2m2 0h1m2 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 23.5h1m5 0h1m3 0h1m3 0h7m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h6m1 0h7M0 25.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h2m3 0h2m1 0h1m4 0h1M0 26.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h4m1 0h2m1 0h1m3 0h4M0 27.5h1m5 0h1m2 0h5m2 0h2m2 0h2m2 0h2m1 0h2M0 28.5h7m1 0h2m1 0h1m1 0h2m1 0h2m2 0h5m2 0h1"],fb:[33,"M0 0.5h7m2 0h3m4 0h1m1 0h4m1 0h1m2 0h7M0 1.5h1m5 0h1m2 0h1m5 0h2m1 0h1m2 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h4m2 0h2m3 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h3m4 0h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h5m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h5m2 0h3m1 0h1m4 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h4m4 0h1m2 0h6M0 8.5h1m1 0h5m3 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5M2 9.5h2m5 0h1m1 0h4m1 0h4m3 0h1m2 0h2m1 0h4M0 10.5h2m2 0h1m1 0h1m1 0h2m2 0h6m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2M0 11.5h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1m1 0h3M1 12.5h2m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m2 0h7m2 0h2m1 0h1M0 13.5h1m1 0h2m1 0h1m1 0h1m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1m2 0h1m3 0h3M0 14.5h1m1 0h1m2 0h2m1 0h2m5 0h3m2 0h1m3 0h3m4 0h1M0 15.5h1m1 0h2m3 0h2m1 0h1m1 0h4m5 0h6m2 0h2M0 16.5h1m1 0h3m1 0h1m4 0h2m2 0h3m4 0h1m1 0h2m1 0h2m3 0h1M0 17.5h1m3 0h1m7 0h1m1 0h1m1 0h1m1 0h4m1 0h5m1 0h2m1 0h1M3 18.5h1m1 0h4m1 0h1m2 0h3m2 0h1m1 0h2m5 0h2m1 0h2M0 19.5h2m5 0h2m4 0h2m4 0h5m1 0h1m1 0h6M0 20.5h2m2 0h4m2 0h3m1 0h2m2 0h2m1 0h1m3 0h1m1 0h3m1 0h2M0 21.5h1m1 0h1m2 0h1m2 0h1m2 0h1m2 0h4m2 0h4m2 0h1m5 0h1M0 22.5h1m1 0h2m1 0h2m3 0h1m1 0h1m6 0h1m1 0h2m2 0h1m3 0h3M0 23.5h1m2 0h1m1 0h1m1 0h2m1 0h5m1 0h1m2 0h4m1 0h3m2 0h3M0 24.5h1m1 0h5m2 0h2m2 0h2m1 0h4m2 0h1m1 0h5m2 0h2M8 25.5h1m2 0h1m4 0h5m2 0h2m3 0h1m1 0h1m1 0h1M0 26.5h7m2 0h4m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2M0 27.5h1m5 0h1m1 0h7m2 0h4m2 0h2m3 0h3m1 0h1M0 28.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m2 0h4m1 0h6M0 29.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h1m2 0h3m1 0h1M0 30.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h5m2 0h1m2 0h5m1 0h1M0 31.5h1m5 0h1m2 0h2m1 0h1m1 0h2m5 0h1m6 0h3M0 32.5h7m1 0h2m3 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m1 0h1"]};
+document.querySelectorAll('[data-qr]').forEach(e => { const q = QR[e.dataset.qr]; e.innerHTML = '<svg role="img" aria-label="QR code" xmlns="' + NS + '" viewBox="0 0 ' + q[0] + ' ' + q[0] + '" shape-rendering="crispEdges"><path stroke="#0C2A36" d="' + q[1] + '"/></svg>'; });
+
+// ---- data: 100 papers with persistent ids. A = id 1 (used AI, 90), B = id 2 (honest, 95); grid slots are separate from ids.
+const PH = ['join', '1.0', '2.0', '2.1', '2.2', '3.0', '4.0', '4.1', '5.0', '6.0', '7.0', '8.0', '9.0'];
+const GX = s => 140 + (s % 10) * 54, GY = s => 150 + Math.floor(s / 10) * 68;
+const SLOT = { 1: 23, 2: 67 }; { let s = 0; for (let id = 3; id <= 100; id++) { while (s === 23 || s === 67) s++; SLOT[id] = s++; } }
+const SC = id => id === 1 ? 90 : id === 2 ? 95 : 20 + (id % 60);        // game dataset, same as deck.html
+const EX = new Set([11, 24, 37, 50, 63, 76, 89, 32, 45]);               // nine fictional extra AI papers for "10 used AI"
+const AX0 = 140, K = 13.2, YB = 600;
+const score = (id, wi) => wi && wi.cases === 10 && EX.has(id) ? 90 : SC(id);
+// what-if outcome, computed from the records: flag80 = flag score >= 80; clear = flag nothing
+function whatIf(cases, rule) {
+  let right = 0, fl = 0, tp = 0, missed = 0;
+  for (let id = 1; id <= 100; id++) {
+    const ai = id === 1 || (cases === 10 && EX.has(id)), f = rule === 'flag80' && score(id, { cases }) >= 80;
+    if (f === ai) right++; if (f) { fl++; if (ai) tp++; } else if (ai) missed++;
+  }
+  return { right, fl, tp, missed, txt: right + '/100 right · ' + (fl ? tp + '/' + fl + ' warnings right' : missed + ' missed · No warnings') };
+}
+[[1, 'flag80', '99/100 right · 1/2 warnings right'], [10, 'flag80', '99/100 right · 10/11 warnings right'], [1, 'clear', '99/100 right · 1 missed · No warnings'], [10, 'clear', '90/100 right · 10 missed · No warnings']]
+  .forEach(([c, r, t]) => { if (whatIf(c, r).txt !== t) console.error('what-if table mismatch', c, r, whatIf(c, r).txt); });
+
+// ---- the world: papers (persistent), payments (separate layer), axis
+const P = {};
+for (let id = 1; id <= 100; id++) {
+  const g = sv('g', { class: 'pp' }, $('pp')); sv('rect', { width: 44, height: 58, rx: 4 }, g);
+  if (id <= 2) sv('text', { x: 22, y: 41, 'text-anchor': 'middle' }, g, id === 1 ? 'A' : 'B');
+  g.style.transitionDelay = id <= 2 ? '0s' : ((id * 37) % 20) * 8 + 'ms'; P[id] = g;
+}
+$('pp').append(P[1], P[2]); // A and B on top of every ghost
+const XS = 512, FL = [XS, 37, 118, 203, 289, 356, 441, 598, 674, 760, 871];
+{ let d = ''; for (let i = 0; i < 1000; i++) if (!FL.includes(i)) d += 'M' + (87 + (i % 50) * 20) + ' ' + (257 + Math.floor(i / 50) * 20) + 'h0'; $('payS').setAttribute('d', d); } // 989 ordinary payments: one static path
+const W = FL.map((i, f) => { const g = sv('g', { class: 'pw' }, $('payW')); sv('circle', { r: 10 }, g); return g; });
+{ const a = $('axg'); sv('line', { x1: AX0 - 20, x2: AX0 + 100 * K + 20, y1: YB, y2: YB, stroke: '#64748B', 'stroke-width': 2 }, a);
+  [0, 25, 50, 75, 100].forEach(v => { sv('line', { x1: AX0 + v * K, x2: AX0 + v * K, y1: YB, y2: YB + 8, stroke: '#64748B', 'stroke-width': 2 }, a); sv('text', { x: AX0 + v * K, y: YB + 34, 'text-anchor': 'middle', 'font-size': 22, 'font-family': 'JetBrains Mono,monospace', fill: '#64748B' }, a, v); });
+  sv('line', { x1: AX0 + 90 * K, x2: AX0 + 90 * K, y1: YB + 8, y2: 658, stroke: '#C2410C', 'stroke-width': 2 }, a);
+  sv('line', { x1: AX0 + 95 * K, x2: AX0 + 95 * K, y1: YB + 8, y2: 714, stroke: '#0C2A36', 'stroke-width': 2 }, a); }
+
+const setS = (e, k, v) => { if (e['_' + k] !== v) { e['_' + k] = v; k === 'class' ? e.setAttribute('class', v) : e.style[k] = v; } };
+function axisStack(wi) {
+  const by = {}; for (let id = 1; id <= 100; id++) (by[score(id, wi)] = by[score(id, wi)] || []).push(id);
+  const out = {}; for (const k in by) { let cum = 0; for (const id of by[k]) { const w = id <= 2 ? 24.2 : 11.9, h = id <= 2 ? 31.9 : 15.7; out[id] = [AX0 + k * K - w / 2, YB - 4 - cum - h]; cum += h + 3; } }
+  return out;
+}
+function renderPapers(i, wi) {
+  const ax = i >= 10, st = ax ? axisStack(wi) : null;
+  for (let id = 1; id <= 100; id++) {
+    const ab = id <= 2; let x = GX(SLOT[id]), y = GY(SLOT[id]), s = 1, o;
+    if (ab) {
+      o = i === 0 ? 0 : i === 1 ? .12 : i === 12 ? 0 : 1;
+      if (i === 4) { x = id === 1 ? 240 : 450; y = 300; s = 120 / 44; }
+      else if (i >= 5 && i <= 7) { x = id === 1 ? 1475 : 1528; y = 560; s = .85; }
+      else if (i === 8) { x = id === 1 ? 880 : 1020; y = 520; s = 1.7; }
+      else if (i === 9) { x = id === 1 ? 620 : 860; y = 130; s = 120 / 44; }
+      else if (ax) { [x, y] = st[id]; s = .55; }
+    } else {
+      o = [0, .12, 1, 1, .07, 0, 0, 0, 0, .06, 1, 1, 0][i];
+      if (ax) { [x, y] = st[id]; s = .27; }
+    }
+    const e = P[id], c = 'pp' + (id === 1 && i >= 3 ? ' ai' : '') + (id === 2 && i >= 3 ? ' own' : '') + (!ab && ax ? ' ax' + (wi && wi.cases === 10 && EX.has(id) ? ' xai' : '') : '');
+    setS(e, 'class', c); setS(e, 'transform', 'translate(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px) scale(' + s.toFixed(3) + ')'); setS(e, 'opacity', o);
+  }
+}
+function renderPay(i) {
+  setS($('pay'), 'opacity', i >= 6 && i <= 8 ? 1 : 0); setS($('payS'), 'opacity', i === 6 ? 1 : .06);
+  W.forEach((g, f) => {
+    const ix = FL[f]; let cx = 87 + (ix % 50) * 20, cy = 257 + Math.floor(ix / 50) * 20, s = 1;
+    if (i === 7) { cx = 149 + f * 80 + 28; cy = 428; s = 2.8; } else if (i === 8) { cx = 100 + f * 60 + 22; cy = 542; s = 2.2; }
+    setS(g, 'transform', 'translate(' + cx + 'px,' + cy + 'px) scale(' + s + ')'); setS(g, 'class', 'pw' + (f === 0 && i >= 7 ? ' on2' : ''));
+  });
+}
+// captions: data-on = phases it shows in, data-at = per-phase position, data-ev = needs that evidence flag, data-wi = 1 only during a what-if / 0 only without
+const CAPS = [...document.querySelectorAll('.c')].map(e => ({ e, on: (e.dataset.on || '').split(' '), at: Object.fromEntries((e.dataset.at || '').split(';').filter(Boolean).map(a => { const [p, xy] = a.split(':'); return [p, xy.split(',')]; })) }));
+function renderCaps(p, wi, ev) {
+  CAPS.forEach(({ e, on, at }) => {
+    const v = on.includes(p) && (e.dataset.wi == null || (e.dataset.wi === '1') === !!wi) && (!e.dataset.ev || ev[e.dataset.ev]);
+    e.classList.toggle('on', !!v);
+    if (at[p]) { setS(e, 'left', at[p][0] + 'px'); setS(e, 'top', at[p][1] + 'px'); }
+  });
+}
+function renderFrame(i) {
+  const f = i === 2 || i === 3 ? [110, 110, 590, 740, 'All 100 papers'] : i === 4 ? [190, 250, 440, 300, 'The 2 flagged papers'] : null, e = $('frame');
+  if (f) { ['left', 'top', 'width', 'height'].forEach((k, j) => setS(e, k, f[j] + 'px')); $('frameL').textContent = f[4]; }
+  setS(e, 'opacity', f ? 1 : 0);
+}
+// ---- room state
+let room = { n: 0, evidence: { A: false, B: false }, thresholds: [], whatIf: null }, ph = null;
+const L = {};
+function renderLines(i, wi) {
+  const ts = room.thresholds || [], cnt = {}; ts.forEach(t => cnt[t] = (cnt[t] || 0) + 1);
+  const keys = Object.keys(cnt).map(Number).sort((a, b) => a - b);
+  for (const k in L) if (!(k in cnt)) { L[k].remove(); delete L[k]; }
+  keys.forEach((t, r) => {
+    const c = cnt[t], g = L[t] || (L[t] = (() => { const g = sv('g', { class: 'tl' }, $('lines')); sv('line', { x1: AX0 + t * K, x2: AX0 + t * K, y1: 340, y2: YB }, g); sv('text', { x: AX0 + t * K }, g, ''); return g; })());
+    const tx = g.lastChild, y = 318 - (r % 3) * 22; if (tx._y !== y) { tx._y = y; tx.setAttribute('y', y); }
+    const lab = c + (c > 1 ? ' pairs' : ' pair'); if (tx.textContent !== lab) tx.textContent = lab;
+    const op = Math.min(.3 + .1 * c, .85).toFixed(2); if (g.firstChild._o !== op) { g.firstChild._o = op; g.firstChild.setAttribute('stroke-opacity', op); }
+  });
+  const inAx = i === 10 || i === 11;
+  setS($('lines'), 'opacity', inAx && !wi ? 1 : 0); setS($('axg'), 'opacity', inAx ? 1 : 0);
+  setS($('wl'), 'opacity', inAx && wi && wi.rule === 'flag80' ? 1 : 0);
+  $('wl').setAttribute('x1', AX0 + 80 * K); $('wl').setAttribute('x2', AX0 + 80 * K);
+  const A = ts.filter(t => t <= 90).length, B = ts.filter(t => t <= 95).length, C = ts.filter(t => t <= 90 && [...Array(99)].every((_, j) => SC(j + 2) < t)).length;
+  [['n', ts.length], ['a', A], ['b', B], ['c', C], ['j', room.n || 0]].forEach(([k, v]) => document.querySelectorAll('.c-' + k).forEach(e => { if (e.textContent != v) e.textContent = v; }));
+}
+function render() {
+  const i = PH.indexOf(ph), wi = ph === '8.0' ? room.whatIf : null, ev = room.evidence || {};
+  renderPapers(i, wi); renderPay(i); renderFrame(i); renderLines(i, wi);
+  if (wi) { const r = whatIf(wi.cases, wi.rule); $('wRes').textContent = r.txt; $('wSet').textContent = (wi.cases === 1 ? '1 paper used AI' : '10 papers used AI') + ' · ' + (wi.rule === 'flag80' ? 'Flag scores of 80 or higher' : 'Clear every paper'); }
+  renderCaps(ph, wi, ev);
+  setS($('cA'), 'opacity', ph === '2.1' && ev.A ? 1 : 0); setS($('cB'), 'opacity', ph === '2.1' && ev.B ? 1 : 0);
+  setS($('foot'), 'opacity', i === 0 || i === 12 ? 0 : 1); $('ctl').style.pointerEvents = PK && ph === 'join' ? 'auto' : 'none'; $('ctl').style.visibility = PK ? '' : 'hidden';
+  $('nav').textContent = i ? ph + ' / 9' : 'join';
+}
+// ---- navigation: self-paced (keys, clicks, #hash), presenter (?k=), screen-follow (?screen=1)
+let PK = null; try { const u = new URL(location.href), q = u.searchParams.get('k'); if (q) { sessionStorage.setItem('pk', q); u.searchParams.delete('k'); try { history.replaceState(null, '', location.pathname + u.search + u.hash); } catch (e) {} } PK = sessionStorage.getItem('pk'); } catch (e) {}
+const SCREEN = new URLSearchParams(location.search).get('screen') === '1';
+const pres = ok => { const p = $('pres'); p.hidden = !PK; p.textContent = ok ? '● live' : '● offline'; };
+function presPost(path, body) { if (!PK) return; fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + PK }, body: JSON.stringify(body || {}) }).then(r => pres(r.ok)).catch(() => pres(false)); }
+if (PK) pres(true);
+const stage = $('stage');
+function go(p, jump) {
+  if (p === ph || !PH.includes(p)) return; ph = p;
+  if (jump) stage.classList.add('nt');
+  render(); if (jump) { void stage.offsetWidth; stage.classList.remove('nt'); }
+  try { history.replaceState(null, '', '#' + p); } catch (e) {}
+  pollSync();
+}
+const step = d => { const j = PH.indexOf(ph) + d; if (j < 0 || j >= PH.length) return; go(PH[j]); presPost('/phase', { phase: ph }); };
+const off = on => document.querySelectorAll('.off').forEach(e => e.hidden = !on);
+let pollT = null, seen = null;
+function poll() { fetch(API, { cache: 'no-store' }).then(r => r.json()).then(d => { room = d; off(false); if (SCREEN && d.phase !== seen) { const first = seen === null; seen = d.phase; stage.style.visibility = ''; go(d.phase, first); } if (ph) render(); }).catch(() => off(true)); }
+function pollSync() { if (SCREEN) return; const on = ['join', '2.1', '2.2', '7.0', '8.0'].includes(ph); if (on && !pollT) { poll(); pollT = setInterval(poll, 1000); } else if (!on && pollT) { clearInterval(pollT); pollT = null; } }
+addEventListener('keydown', e => {
+  if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); step(1); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); step(-1); }
+  else if ((e.key === 'n' || e.key === 'N') && ph === 'join' && PK) presPost('/reset');
+  else if (e.key === 'f' || e.key === 'F') fsToggle();
+});
+function fsToggle() { const e = document.documentElement; try { document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen && e.requestFullscreen(); } catch (x) {} }
+$('startBtn').onclick = e => { e.stopPropagation(); presPost('/reset'); };
+let fsAsked = !SCREEN;
+addEventListener('click', e => { if (e.target.closest('a,button')) return; if (!fsAsked && document.documentElement.requestFullscreen) { fsAsked = true; $('hint').hidden = true; fsToggle(); return; } step(1); });
+if (SCREEN) {
+  const h = $('hint'); h.hidden = !document.documentElement.requestFullscreen; setTimeout(() => { h.hidden = true; }, 5000);
+  let idleT; const wake = () => { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(() => document.body.classList.add('idle'), 3000); };
+  addEventListener('mousemove', wake); addEventListener('keydown', wake); wake();
+}
+function fit() { stage.style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / 1600, innerHeight / 900) + ')'; }
+addEventListener('resize', fit); fit();
+const hm = location.hash.replace('#', '');
+if (SCREEN) { stage.style.visibility = 'hidden'; poll(); setInterval(poll, 500); setTimeout(() => { if (ph === null) { stage.style.visibility = ''; go(PH.includes(hm) ? hm : '1.0', true); } }, 2500); }
+else go(PH.includes(hm) ? hm : '1.0', true);
+</script>
+</body>
+</html>

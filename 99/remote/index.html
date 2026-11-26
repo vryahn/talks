@@ -35,6 +35,12 @@
     #start { height:80px; font-size:30px; }
   }
   #nokey { margin:auto; text-align:center; }
+  #wi { border:2px solid var(--line); border-radius:12px; background:#fff; padding:10px 12px; margin-top:8px; }
+  #wi .lab { font-size:15px; color:var(--muted); margin:6px 0 4px; }
+  .seg, .row { display:flex; gap:8px; } .seg button, .row button { flex:1; height:56px; font-size:18px; border-width:2px; border-radius:12px; background:#fff; color:var(--ink); }
+  .seg button.on { background:var(--ink); color:#fff; } #show { background:var(--accent); border-color:var(--accent); color:#fff; }
+  #pv { font:500 16px/1.35 var(--mono); margin:10px 0; min-height:44px; } .row { margin-top:2px; }
+  body.wi #next { height:18dvh; min-height:110px; font-size:36px; }
 </style>
 </head>
 <body>
@@ -47,6 +53,14 @@
     <h1 id="now">…</h1>
     <div class="tag">After Next, say</div>
     <div class="cue" id="cue"></div>
+  </div>
+  <div id="wi" hidden>
+    <div class="tag">Try a different rule</div>
+    <div class="lab">Papers that used AI:</div>
+    <div class="seg" data-g="cases"><button type="button" data-v="1">1</button><button type="button" data-v="10">10</button></div>
+    <div class="seg" data-g="rule" style="margin-top:8px"><button type="button" data-v="flag80">Flag scores of 80 or higher</button><button type="button" data-v="clear">Clear every paper</button></div>
+    <div id="pv"></div>
+    <div class="row"><button id="show" type="button">Show</button><button id="restore" type="button">Back to class result</button></div>
   </div>
   <button id="start" type="button" hidden>Start class</button>
   <div class="btns"><button id="back" type="button">Back</button><button id="next" type="button">Next</button></div>
@@ -69,6 +83,16 @@ const STEPS = [
   ['8.0', '⑩ Reveal', 'You put those lines on this screen · A used AI, 90 · B honest, 95 · no line catches A and clears B · questions'],
   ['9.0', '⑪ Thank you', 'Thank you again.'],
 ];
+// what-if preview, same maths as story/index.html: flag80 = score >= 80, clear = flag nothing; 10 = nine extra fictional AI papers at 90
+const EX = new Set([11, 24, 37, 50, 63, 76, 89, 32, 45]);
+function res(cases, rule) {
+  let right = 0, fl = 0, tp = 0, missed = 0;
+  for (let id = 1; id <= 100; id++) {
+    const ai = id === 1 || (cases === 10 && EX.has(id)), s = ai ? 90 : id === 2 ? 95 : 20 + (id % 60), f = rule === 'flag80' && s >= 80;
+    if (f === ai) right++; if (f) { fl++; if (ai) tp++; } else if (ai) missed++;
+  }
+  return right + '/100 right · ' + (fl ? tp + '/' + fl + ' warnings right' : missed + ' missed · No warnings');
+}
 let KEY = null;
 try { const u = new URL(location.href), q = u.searchParams.get('k');
   if (q) { try { sessionStorage.setItem('pk', q); } catch (e) {} try { localStorage.setItem('pk', q); } catch (e) {} u.searchParams.delete('k'); try { history.replaceState(null, '', location.pathname + u.search + u.hash); } catch (e) {} }
@@ -77,7 +101,7 @@ try { const u = new URL(location.href), q = u.searchParams.get('k');
 if (!KEY) { $('nokey').hidden = false; }
 else {
   $('ui').hidden = false;
-  let idx = -1, busy = false;
+  let idx = -1, busy = false, wc = 1, wr = 'flag80', live = null;
   const mark = t => { $('sent').textContent = t; };
   const draw = () => {
     const c = STEPS[idx]; $('now').textContent = c ? c[1] : '…';
@@ -85,12 +109,15 @@ else {
     $('start').hidden = !(c && c[0] === 'join');
     $('back').disabled = idx <= 0; $('next').disabled = idx < 0 || idx >= STEPS.length - 1;
     $('next').style.opacity = $('next').disabled ? .4 : 1;
+    const on = c && c[0] === '8.0'; $('wi').hidden = !on; document.body.classList.toggle('wi', !!on);
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.parentNode.dataset.g === 'cases' ? +b.dataset.v === wc : b.dataset.v === wr));
+    $('pv').textContent = 'Only you see this: ' + res(wc, wr) + (live && live.cases === wc && live.rule === wr ? ' · on screen' : '');
   };
   async function poll() {
     try {
       const d = await (await fetch(API, { cache: 'no-store' })).json();
       if (!busy) { const i = STEPS.findIndex(s => s[0] === d.phase); if (i >= 0 && i !== idx) { idx = i; draw(); } }
-      const e = d.evidence || {};
+      const e = d.evidence || {}; const lv = JSON.stringify(d.whatIf); if (lv !== JSON.stringify(live)) { live = d.whatIf; draw(); }
       $('st').textContent = `${d.n} phones · A ${e.A ? '✓' : '–'} · B ${e.B ? '✓' : '–'} · ${(d.thresholds || []).length} lines locked`;
     } catch (e) { $('st').textContent = 'No connection to the room'; }
   }
@@ -104,6 +131,9 @@ else {
   }
   const go = async d => { const j = idx + d; if (j < 0 || j >= STEPS.length) return; if (await send('/phase', { phase: STEPS[j][0] })) { idx = j; draw(); } };
   $('next').onclick = () => go(1); $('back').onclick = () => go(-1);
+  document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { if (b.parentNode.dataset.g === 'cases') wc = +b.dataset.v; else wr = b.dataset.v; draw(); });
+  $('show').onclick = () => send('/whatif', { whatIf: { cases: wc, rule: wr } });
+  $('restore').onclick = () => send('/whatif', { whatIf: null });
   $('start').onclick = async () => { if (await send('/reset')) { await send('/phase', { phase: 'join' }); idx = 0; draw(); } };
   poll(); setInterval(poll, 1000); draw();
   // keep the screen awake while open, where supported
