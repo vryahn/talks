@@ -63,7 +63,8 @@
   .stat .l { font:600 34px/1.2 var(--serif); } .stat .n { font:600 80px var(--serif); } .stat .s { font:italic 400 24px var(--serif); color:var(--muted); margin-top:6px; }
   .cnts { display:flex; gap:40px; align-items:baseline; font-size:32px; white-space:nowrap; } .cnts b { font:500 42px var(--mono); color:var(--accent); } .cnts .off { color:var(--muted); font-size:22px; }
   .al { font-size:26px; font-weight:700; white-space:nowrap; }
-  #foot { position:absolute; left:0; right:0; bottom:0; height:46px; padding:0 40px; display:flex; align-items:center; justify-content:space-between; z-index:20; transition:opacity .5s; }
+  #foot { position:absolute; left:0; right:0; bottom:0; height:46px; padding:0 40px; display:flex; align-items:center; justify-content:space-between; z-index:20; }
+  #foot.number-only > :not(#nav) { visibility:hidden; }
   #foot .br { font-size:34px; line-height:1; } #foot img { height:40px; display:block; } #nav { font:400 15px var(--mono); color:var(--muted); }
   #startBtn { font:600 26px var(--sans); background:var(--ink); color:#fff; border:0; border-radius:12px; padding:14px 28px; cursor:pointer; pointer-events:auto; }
   #pres { position:absolute; right:24px; top:14px; font:500 15px var(--mono); color:var(--muted); z-index:30; }
@@ -195,11 +196,10 @@
   <h1 class="c" data-on="6.0" style="left:150px;top:390px;width:1300px;text-align:center;font-size:80px">How often is the tool right about the papers it <span class="accent">flags</span>?</h1>
 
   <!-- 7.0 game / 8.0 reveal -->
-  <div class="c qr" data-on="7.0" style="left:60px;top:44px;width:170px"><div data-qr="play" style="width:170px;height:170px;padding:10px;margin:0"></div></div>
-  <div class="c tag" data-on="7.0" style="left:260px;top:50px">One quick experiment · Live</div>
-  <h2 class="c" data-on="7.0" style="left:260px;top:90px;font-size:54px;white-space:nowrap">Set a line. Catch A and clear B.</h2>
-  <p class="c muted" data-on="7.0" data-r8 style="left:260px;top:165px;font-size:30px;white-space:nowrap">You are the detector. Catch the cheater. Accuse no one innocent.</p>
-  <p class="c" data-on="7.0" style="left:260px;top:212px;font:500 26px var(--mono)">talks.vryahn.com/99/play/</p>
+  <div class="c tag" data-on="7.0" style="left:80px;top:50px">One quick experiment · Live</div>
+  <h2 class="c" data-on="7.0" style="left:80px;top:90px;font-size:54px;white-space:nowrap">Set a line. Catch A and clear B.</h2>
+  <p class="c muted" data-on="7.0" data-r8 style="left:80px;top:165px;font-size:30px;white-space:nowrap">You are the detector. Catch the cheater. Accuse no one innocent.</p>
+  <p class="c" data-on="7.0" style="left:80px;top:212px;font:500 26px var(--mono)">talks.vryahn.com/99/play/</p>
   <div class="c tag" data-on="8.0" style="left:80px;top:40px">One quick experiment · Reveal</div>
   <h1 class="c" data-on="8.0" data-wi="0" style="left:80px;top:80px;font-size:84px;white-space:nowrap">No line catches A and clears B.</h1>
   <p class="c muted" data-on="8.0" data-wi="0" style="left:80px;top:190px;font-size:40px;white-space:nowrap">The machine flags. A person checks the evidence.</p>
@@ -515,8 +515,9 @@ function render() {
   if (wi) { const r = whatIf(wi.cases, wi.rule); $('wRes').textContent = r.txt; $('wSet').textContent = (wi.cases === 1 ? '1 paper used AI' : '10 papers used AI') + ' · ' + (wi.rule === 'flag80' ? 'Flag scores of 80 or higher' : 'Clear every paper'); }
   renderCaps(ph, wi, ev); renderReview(wi);
   setS($('cA'), 'opacity', ph === '2.1' && ev.A ? 1 : 0); setS($('cB'), 'opacity', ph === '2.1' && ev.B ? 1 : 0);
-  setS($('foot'), 'opacity', i === 0 || i === 12 ? 0 : 1); $('ctl').style.pointerEvents = PK && ph === 'join' ? 'auto' : 'none'; $('ctl').style.visibility = PK ? '' : 'hidden';
-  $('nav').textContent = i ? ph + ' / 9' : 'join';
+  $('foot').classList.toggle('number-only', i === 0 || i === PH.length - 1);
+  $('ctl').style.pointerEvents = PK && ph === 'join' ? 'auto' : 'none'; $('ctl').style.visibility = PK ? '' : 'hidden';
+  $('nav').textContent = (i + 1) + ' / 13';
 }
 // ---- Navigation: presenter fragment, room follow, or local manual.
 const query = new URLSearchParams(location.search);
@@ -571,7 +572,7 @@ function go(p, jump) {
   if (p === ph || !PH.includes(p)) return; ph = p;
   if (jump || PREVIEW) stage.classList.add('nt');
   render(); if (jump && !PREVIEW) { void stage.offsetWidth; stage.classList.remove('nt'); }
-  try { history.replaceState(null, '', PREVIEW ? location.pathname + location.search : '#' + p); } catch (e) {}
+  try { history.replaceState(null, '', PREVIEW ? location.pathname + location.search : '#' + (PH.indexOf(p) + 1)); } catch (e) {}
   pollSync();
 }
 const step = d => {
@@ -625,8 +626,9 @@ if (SCREEN) {
 function fit() { stage.style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / 1600, innerHeight / 900) + ')'; }
 addEventListener('resize', fit); fit();
 const hm = PREVIEW ? query.get('preview') : location.hash.replace('#', '');
-if (SCREEN) { stage.style.visibility = 'hidden'; poll(); setInterval(poll, 500); setTimeout(() => { if (ph === null) { stage.style.visibility = ''; go(PH.includes(hm) ? hm : '1.0', true); } }, 2500); }
-else go(PH.includes(hm) ? hm : '1.0', true);
+const initial = PH.includes(hm) ? hm : (!PREVIEW && PH[Number(hm) - 1]) || '1.0';
+if (SCREEN) { stage.style.visibility = 'hidden'; poll(); setInterval(poll, 500); setTimeout(() => { if (ph === null) { stage.style.visibility = ''; go(initial, true); } }, 2500); }
+else go(initial, true);
 </script>
 </body>
 </html>

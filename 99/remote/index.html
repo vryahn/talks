@@ -135,25 +135,25 @@ const $ = id => document.getElementById(id);
 const STEPS = [
   ['join', 'Join screen'],
   ['1.0', 'Vote'],
-  ['2.0', '① The hundred papers'],
-  ['2.1', '② The tool flagged two'],
-  ['2.2', '③ Accuracy vs precision'],
-  ['3.0', '④ Research'],
-  ['4.0', '⑤ Checkout'],
-  ['4.1', '⑥ Eleven warnings'],
-  ['5.0', '⑦ Ask for evidence'],
-  ['6.0', '⑧ Back to your paper'],
-  ['7.0', '⑨ You are the detector'],
-  ['8.0', '⑩ Reveal'],
-  ['9.0', '⑪ Thank you'],
+  ['2.0', 'The hundred papers'],
+  ['2.1', 'The tool flagged two'],
+  ['2.2', 'Accuracy vs precision'],
+  ['3.0', 'Research'],
+  ['4.0', 'Checkout'],
+  ['4.1', 'Eleven warnings'],
+  ['5.0', 'Ask for evidence'],
+  ['6.0', 'Back to your paper'],
+  ['7.0', 'You are the detector'],
+  ['8.0', 'Reveal'],
+  ['9.0', 'Thank you'],
 ];
 const REVIEW_TITLES = {
   'join': 'Join screen',
   '1.0': 'First decision',
   '2.1': 'Second decision',
   '2.2': 'Accuracy vs precision',
-  '7.0': '⑨ Live: set the line',
-  '8.0': '⑩ Reveal and questions',
+  '7.0': 'Live: set the line',
+  '8.0': 'Reveal and questions',
 };
 // what-if preview, same maths as story/index.html: flag80 = score >= 80, clear = flag nothing; 10 = nine extra fictional AI papers at 90
 const EX = new Set([11, 24, 37, 50, 63, 76, 89, 32, 45]);
@@ -240,7 +240,10 @@ function openRemote() {
   const namedPhases = ['1.0', '2.0', '2.1', '2.2'];
   const mark = t => { $('sent').textContent = t; };
   const panelOpen = () => $('experiment').open || $('roster').open;
-  const titleFor = step => step && (room.review && REVIEW_TITLES[step[0]] || step[1]);
+  const titleFor = index => {
+    const [phase, title] = STEPS[index];
+    return (index + 1) + ' · ' + (room.review && REVIEW_TITLES[phase] || title);
+  };
   const slideButtons = STEPS.map(([phase], index) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -252,7 +255,7 @@ function openRemote() {
   const draw = () => {
     const current = STEPS[idx], phase = current?.[0];
     const review = !!room.review, tools = room.presenter, reveal = phase === '8.0';
-    $('now').textContent = titleFor(current) || '…';
+    $('now').textContent = current ? titleFor(idx) : '…';
     $('setup').hidden = phase !== 'join';
     if (phase && phase !== 'join') $('mode').checked = review;
     const next = idx >= 0 && STEPS[idx + 1]?.[0];
@@ -269,7 +272,7 @@ function openRemote() {
     $('next').disabled = !next || panelOpen();
     $('next').style.opacity = $('next').disabled ? .4 : 1;
     slideButtons.forEach((button, index) => {
-      button.textContent = titleFor(STEPS[index]);
+      button.textContent = titleFor(index);
       button.disabled = idx < 0;
       if (index === idx) button.setAttribute('aria-current', 'step');
       else button.removeAttribute('aria-current');
