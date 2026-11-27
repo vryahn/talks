@@ -168,7 +168,6 @@
   <div class="c stat" data-on="2.2" style="left:800px;top:160px;width:740px"><div class="l">Accuracy · <span class="n">99/100</span> <span data-r8>right overall</span><span data-review>decisions right</span></div><div class="s" data-r8>exactitud</div></div>
   <div class="c stat" data-on="2.2" style="left:800px;top:450px;width:740px"><div class="l">Precision · <span class="n accent">1/2</span> <span data-r8>warnings right.</span><span data-review>flags right</span></div><div class="s" data-r8>precisión</div></div>
 
-  <p class="c muted" id="switchCount" data-on="2.2" data-review style="left:800px;top:640px;width:665px"></p>
 
   <!-- 3.0 research -->
   <h2 class="c" data-on="3.0" style="left:110px;top:90px">Not only a classroom story</h2>
@@ -214,7 +213,7 @@
   <div class="c cnts" data-on="7.0 8.0" data-wi="0" style="left:80px;top:782px;width:1440px"><span><b class="c-n">0</b> <span id="lockLabel">reviewers locked in</span></span><span><span id="caughtLabel">Caught the cheater:</span> <b class="c-a">0</b></span><span><span id="flaggedLabel">Accused an innocent:</span> <b class="c-b">0</b></span><span>Did both right: <b class="c-c">0</b></span><i class="off" hidden>offline</i></div>
 
   <p class="c muted" data-on="7.0" data-review style="left:260px;top:165px;font-size:30px">Move the line on your phone. Then lock it in.</p>
-  <p id="picked" hidden><span id="pickedChip" class="chip"></span><span><span id="pickedMove"></span><span id="pickedOnly" hidden>Only willing reviewer in this lane.</span></span></p>
+  <p id="picked" hidden><span id="pickedChip" class="chip"></span><span><span id="pickedMove"></span><span id="pickedOnly" hidden>Only reviewer in this lane.</span></span></p>
 
   <!-- 9.0 thanks -->
   <div class="c br bigbr" data-on="9.0" style="left:1180px;top:70px">BR<i>.</i></div>
@@ -436,10 +435,6 @@ function renderReview(wi) {
   $('caughtLabel').textContent = review ? 'Flagged A:' : 'Caught the cheater:';
   $('flaggedLabel').textContent = review ? 'Flagged B:' : 'Accused an innocent:';
   document.querySelectorAll('.stat [data-r8], .stat [data-review]').forEach(el => el.hidden = el.hasAttribute('data-r8') === !!review);
-  if (review) {
-    $('switchCount').textContent = review.switched ? review.switched + (review.switched === 1 ? ' reviewer switched.' : ' reviewers switched.')
-      : 'No one switched. What evidence would change your mind?';
-  }
   const roster = on ? room.board?.chips || [] : [];
   const second = ph === '2.1';
   const shown = roster.map(p => ({ ...p, hold: second ? p.moves[1] ?? p.moves[0] : p.moves[0] })).filter(p => p.hold !== null);

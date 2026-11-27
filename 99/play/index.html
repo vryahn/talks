@@ -21,7 +21,6 @@
   button { font-family:inherit; font-weight:700; font-size:19px; width:100%; min-height:56px; padding:12px 18px; border-radius:12px; border:3px solid var(--ink); background:var(--ink); color:#fff; cursor:pointer; margin-top:10px; }
   button:disabled { opacity:.5; cursor:default; }
   #joinReview input[type=text] { width:100%; font:inherit; padding:10px 12px; border:2px solid var(--ink); border-radius:8px; margin:4px 0 14px; }
-  #joinReview input[type=checkbox] { width:20px; height:20px; margin-right:6px; vertical-align:middle; accent-color:var(--accent); }
   #joinReview label { display:block; }
   .choices { display:flex; gap:10px; }
   .choices button { flex:1; }
@@ -59,7 +58,6 @@
   <section id="joinReview" hidden>
     <h1>Your choice:</h1>
     <p>Your decisions will appear on the main screen.</p>
-    <label><input id="willing" type="checkbox"> I can explain my choice</label>
     <button id="firstName" type="button">First name</button>
     <form id="joinForm" autocomplete="off" hidden>
       <label for="givenName">Your first name</label>
@@ -122,7 +120,7 @@
     <h1 id="rv"></h1>
     <p class="muted">No line catches A and clears B.</p>
     <p class="rec" id="finalReceipt" hidden></p>
-    <p class="res" id="speaker" hidden></p>
+    <p class="res" id="speaker" hidden>You're up! 🎤</p>
   </section>
 
   <section id="thanks" hidden>
@@ -218,10 +216,8 @@ function render(p) {
   $('finalReceipt').hidden = !review || !me.receipt?.moves.some(v => v !== null);
   $('finalReceipt').textContent = review ? decisionSummary() : '';
   $('speaker').hidden = !review || !me.receipt?.selected;
-  const held = me.receipt?.moves[1] ?? me.receipt?.moves[0];
-  $('speaker').textContent = me.receipt?.selected ? 'I chose to ' + (held ? 'hold the grade' : 'release the grade') + ' because ___.' : '';
   if (review) {
-    const name = me.receipt?.name;
+    const name = review.closed ? null : me.receipt?.name;
     $('badge').textContent = name ? (me.receipt.chicken ? "You pleaded the Fifth. You're " : '') + name : '';
     $('badge').hidden = !name;
     if (review.closed || p === '9.0') { show('thanks'); return; }
@@ -290,7 +286,6 @@ function applyReview(d, token) {
 }
 function clearJoin() {
   $('givenName').value = '';
-  $('willing').checked = false;
   $('joinForm').hidden = true;
   $('nameError').hidden = true;
   $('joinBtn').disabled = true;
@@ -332,7 +327,7 @@ async function sendJoin(choice) {
       ss.set('reviewToken', reviewToken);
       ss.set('ep', room.epoch);
     }
-    const r = await post('/join', { mode: 'review', token: reviewToken, epoch: room.epoch, willing: $('willing').checked, ...choice });
+    const r = await post('/join', { mode: 'review', token: reviewToken, epoch: room.epoch, ...choice });
     if (r.status === 400 && choice.name != null) { $('nameError').hidden = false; $('givenName').focus(); return; }
     if (!r.ok) throw 0;
     room = await r.json();

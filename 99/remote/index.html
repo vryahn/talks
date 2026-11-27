@@ -277,12 +277,11 @@ function openRemote() {
 
     $('wi').hidden = review || !reveal;
     document.body.classList.toggle('wi', !review && reveal);
-    // Keep the review layout through the last cue, even after names are deleted.
     document.body.classList.toggle('reviewMode', review);
     $('reviewTools').hidden = !tools || !(reveal || namedPhases.includes(phase));
     ['pickYes', 'pickNo', 'tryRule'].forEach(id => $(id).hidden = !reveal);
-    $('pickYes').disabled = !tools?.eligible[0] || !!tools?.picked;
-    $('pickNo').disabled = !tools?.eligible[1] || !!tools?.picked;
+    $('pickYes').disabled = !tools?.eligible[0];
+    $('pickNo').disabled = !tools?.eligible[1];
     $('pickStatus').hidden = !tools?.picked;
     $('pickStatus').textContent = tools?.picked ? tools.picked.name + ' · ' + (tools.picked.hold ? 'Held B’s grade' : 'Released B’s grade') : '';
     if ((!tools || !reveal) && $('experiment').open) $('experiment').close();
