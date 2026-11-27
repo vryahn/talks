@@ -304,6 +304,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .order-art .cup { transform:scale(.58); }
   .order .amount { text-align:left; font-size:35px; }
   .paid { padding:13px 23px; background:var(--ink); color:#fff; border-radius:15px; font:500 37px/1.2 var(--mono); }
+  .contacts {
+    position:absolute; top:283px; right:0; display:grid; grid-template-columns:repeat(2,234px); gap:28px;
+    text-align:center; font-size:32px; font-weight:600;
+  }
+  .contacts figure { margin:0; }
+  .contacts svg { display:block; width:234px; height:234px; margin:0 0 9px; background:#fff; }
   .closing-line { position:absolute; left:0; bottom:112px; font:400 italic 62px/1.14 var(--serif); }
   .questions { position:absolute; left:0; bottom:15px; color:var(--muted); font-size:33px; }
   .building .paid { animation:arrive .42s .2s both; }
@@ -327,11 +333,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .live-chip span { display:block; color:var(--muted); }
   .live-chip.warning span { color:var(--accent); }
   .live-chip.entering { animation:arrive .24s ease both; }
-  .live-chip.chicken.entering { animation:chicken-pop .27s ease both; }
+  .join-wall .live-chip.chicken.entering { animation:chicken-pop .27s ease both; }
   @keyframes chicken-pop {
     from { opacity:0; transform:scale(.96); }
     70% { opacity:1; transform:scale(1.012); }
     to { opacity:1; transform:none; }
+  }
+  .slide .live-chip.chicken.clucking { outline:3px solid var(--accent); animation:cluck-wiggle .28s ease both; }
+  @keyframes cluck-wiggle {
+    0%, 100% { rotate:0deg; }
+    30% { rotate:-2deg; }
+    68% { rotate:2deg; }
   }
   .with-coffee .flow { top:218px; height:330px; }
   .with-coffee .shop-art { min-height:188px; }
@@ -479,6 +491,20 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <p class="amount">Coffee · $45 MXN</p>
         <p class="paid">Paid ✓</p>
       </div>
+      <div class="contacts">
+        <figure>
+          <svg role="img" aria-label="LinkedIn QR code" viewBox="-4 -4 37 37" shape-rendering="crispEdges">
+            <path stroke="#0C2A36" d="M0 0.5h7m1 0h2m1 0h2m4 0h2m3 0h7M0 1.5h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h1m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h3m3 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h1m1 0h3m3 0h2m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m3 0h1m2 0h4M0 8.5h1m3 0h1m1 0h4m2 0h4m1 0h2m1 0h6m2 0h1M0 9.5h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m4 0h2m1 0h1m1 0h7M0 10.5h1m3 0h1m1 0h1m5 0h5m1 0h1m4 0h2m3 0h1M0 11.5h3m1 0h2m1 0h1m1 0h1m3 0h1m3 0h6m1 0h2m1 0h2M2 12.5h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m2 0h2m5 0h1M1 13.5h1m2 0h2m1 0h1m1 0h10m3 0h1m1 0h5M0 14.5h3m1 0h7m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1M4 15.5h2m2 0h1m2 0h2m1 0h5m3 0h1m4 0h2M0 16.5h1m2 0h4m3 0h1m1 0h4m1 0h1m2 0h2m1 0h1m3 0h1M0 17.5h2m2 0h2m1 0h1m1 0h1m1 0h2m2 0h4m3 0h4m1 0h2M2 18.5h3m1 0h2m2 0h2m1 0h3m2 0h1m5 0h1m1 0h1m1 0h1M9 19.5h1m3 0h1m1 0h3m2 0h2m5 0h2M0 20.5h4m2 0h1m3 0h1m1 0h2m3 0h9m2 0h1M8 21.5h1m4 0h8m3 0h1m3 0h1M0 22.5h7m1 0h2m2 0h1m2 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 23.5h1m5 0h1m3 0h1m3 0h7m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h6m1 0h7M0 25.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h2m3 0h2m1 0h1m4 0h1M0 26.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h4m1 0h2m1 0h1m3 0h4M0 27.5h1m5 0h1m2 0h5m2 0h2m2 0h2m2 0h2m1 0h2M0 28.5h7m1 0h2m1 0h1m1 0h2m1 0h2m2 0h5m2 0h1"/>
+          </svg>
+          <figcaption>LinkedIn</figcaption>
+        </figure>
+        <figure>
+          <svg role="img" aria-label="Facebook QR code" viewBox="-4 -4 41 41" shape-rendering="crispEdges">
+            <path stroke="#0C2A36" d="M0 0.5h7m2 0h3m4 0h1m1 0h4m1 0h1m2 0h7M0 1.5h1m5 0h1m2 0h1m5 0h2m1 0h1m2 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h4m2 0h2m3 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h3m4 0h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h5m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h5m2 0h3m1 0h1m4 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h4m4 0h1m2 0h6M0 8.5h1m1 0h5m3 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5M2 9.5h2m5 0h1m1 0h4m1 0h4m3 0h1m2 0h2m1 0h4M0 10.5h2m2 0h1m1 0h1m1 0h2m2 0h6m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2M0 11.5h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1m1 0h3M1 12.5h2m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m2 0h7m2 0h2m1 0h1M0 13.5h1m1 0h2m1 0h1m1 0h1m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1m2 0h1m3 0h3M0 14.5h1m1 0h1m2 0h2m1 0h2m5 0h3m2 0h1m3 0h3m4 0h1M0 15.5h1m1 0h2m3 0h2m1 0h1m1 0h4m5 0h6m2 0h2M0 16.5h1m1 0h3m1 0h1m4 0h2m2 0h3m4 0h1m1 0h2m1 0h2m3 0h1M0 17.5h1m3 0h1m7 0h1m1 0h1m1 0h1m1 0h4m1 0h5m1 0h2m1 0h1M3 18.5h1m1 0h4m1 0h1m2 0h3m2 0h1m1 0h2m5 0h2m1 0h2M0 19.5h2m5 0h2m4 0h2m4 0h5m1 0h1m1 0h6M0 20.5h2m2 0h4m2 0h3m1 0h2m2 0h2m1 0h1m3 0h1m1 0h3m1 0h2M0 21.5h1m1 0h1m2 0h1m2 0h1m2 0h1m2 0h4m2 0h4m2 0h1m5 0h1M0 22.5h1m1 0h2m1 0h2m3 0h1m1 0h1m6 0h1m1 0h2m2 0h1m3 0h3M0 23.5h1m2 0h1m1 0h1m1 0h2m1 0h5m1 0h1m2 0h4m1 0h3m2 0h3M0 24.5h1m1 0h5m2 0h2m2 0h2m1 0h4m2 0h1m1 0h5m2 0h2M8 25.5h1m2 0h1m4 0h5m2 0h2m3 0h1m1 0h1m1 0h1M0 26.5h7m2 0h4m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2M0 27.5h1m5 0h1m1 0h7m2 0h4m2 0h2m3 0h3m1 0h1M0 28.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m2 0h4m1 0h6M0 29.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h1m2 0h3m1 0h1M0 30.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h5m2 0h1m2 0h5m1 0h1M0 31.5h1m5 0h1m2 0h2m1 0h1m1 0h2m5 0h1m6 0h3M0 32.5h7m1 0h2m3 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m1 0h1"/>
+          </svg>
+          <figcaption>Facebook</figcaption>
+        </figure>
+      </div>
       <p class="closing-line">AI can raise the floor. It can never be the floor.</p>
       <p class="questions">Questions?</p>
     </div>
@@ -529,7 +555,7 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
   });
 
   let current = -1;
-  let syncClassroom;
+  let classroomDisplay;
   const fit = () => stage.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
   function fromHash() {
     const fragment = location.hash.slice(1);
@@ -548,14 +574,14 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
       slide.setAttribute('aria-hidden', String(i !== index));
     });
     current = index;
-    syncClassroom?.();
+    classroomDisplay?.poll();
   }
 
   function classroom() {
     const local = ['localhost', '127.0.0.1'].includes(location.hostname);
     const endpoint = (local ? location.origin : 'https://talks-api.vryahn.com') + '/twice/rooms';
     const storageKey = 'twice.classroom';
-    let credentials, timer, pending = false, expired = false;
+    let credentials, audio, pending = false, expired = false;
     try { credentials = JSON.parse(sessionStorage.getItem(storageKey)); } catch {}
     const qr = document.querySelector('.join-qr');
     const wall = document.querySelector('.join-wall');
@@ -564,6 +590,41 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
     const coffeeLabels = {
       sending: 'Sending…', noReply: 'No reply', retry: 'Retry 42', charged: '2 requests · 1 charge ✓',
     };
+
+    function remember() {
+      try { sessionStorage.setItem(storageKey, JSON.stringify(credentials)); } catch {}
+    }
+
+    function prime() {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      try {
+        audio ??= new Context();
+        audio.resume().catch(() => {});
+      } catch {}
+    }
+
+    function cluck() {
+      document.querySelectorAll('.slide.active .live-chip.chicken').forEach(chip => {
+        chip.classList.add('clucking');
+        setTimeout(() => chip.classList.remove('clucking'), 280);
+      });
+      if (audio?.state !== 'running') return;
+      for (const [offset, duration, from, to] of [[0,.14,430,175],[.16,.23,525,155]]) {
+        const start = audio.currentTime + offset;
+        const voice = audio.createOscillator();
+        const gain = audio.createGain();
+        voice.type = 'triangle';
+        voice.frequency.setValueAtTime(from, start);
+        voice.frequency.exponentialRampToValueAtTime(to, start + duration);
+        gain.gain.setValueAtTime(.001, start);
+        gain.gain.exponentialRampToValueAtTime(.13, start + .025);
+        gain.gain.exponentialRampToValueAtTime(.001, start + duration);
+        voice.connect(gain).connect(audio.destination);
+        voice.start(start);
+        voice.stop(start + duration);
+      }
+    }
 
     function drawQR() {
       if (!qr.hidden) return;
@@ -598,7 +659,7 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
           const next = document.createElement('div');
           next.className = 'live-chip entering';
           next.addEventListener('animationend', () => next.classList.remove('entering'), { once:true });
-          next.classList.toggle('chicken', !!entry.chicken && host === wall);
+          next.classList.toggle('chicken', !!entry.chicken);
           next.classList.toggle('warning', !!entry.warning);
           next.dataset.id = entry.id;
           next.dataset.eventId = entry.eventId;
@@ -651,11 +712,9 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
           if (!response.ok) return;
           credentials = await response.json();
           expired = false;
-          try { sessionStorage.setItem(storageKey, JSON.stringify(credentials)); } catch {}
+          remember();
         }
-        const index = current;
-        if (![0, 3, 5].includes(index)) return;
-        if (index === 0) drawQR();
+        if (current === 0) drawQR();
         const response = await fetch(endpoint + '/' + credentials.room + '/board', {
           cache:'no-store', headers:{ Authorization:'Bearer ' + credentials.boardToken },
         });
@@ -666,22 +725,36 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
           qr.hidden = true;
           slides[0].classList.remove('class-room');
           for (const slide of [0, 3, 5]) render({ joins:[], coffee:[], rule:[], retries:0, checks:0 }, slide);
-        } else if (response.ok && index === current) render(await response.json(), index);
+        } else if (response.ok) {
+          const board = await response.json();
+          if (Number.isInteger(board.revision) && board.revision !== (credentials.revision ?? 0)) {
+            credentials.revision = board.revision;
+            remember();
+            show(board.slide - 1);
+          }
+          if (current === 0) drawQR();
+          render(board, current);
+          if (board.cluck && board.cluck !== credentials.lastCluck) {
+            credentials.lastCluck = board.cluck;
+            remember();
+            cluck();
+          }
+        }
       } catch {
         // The authored slides stay available if the classroom cannot connect.
       } finally { pending = false; }
     }
 
-    return () => {
-      clearInterval(timer);
-      poll();
-      if ([0, 3, 5].includes(current)) timer = setInterval(poll, 1000);
-    };
+    setInterval(poll, 600);
+    return { poll, prime };
   }
 
   addEventListener('resize', fit);
   addEventListener('hashchange', () => show(fromHash()));
-  addEventListener('click', () => show(current + 1));
+  addEventListener('click', () => {
+    if (classroomDisplay) classroomDisplay.prime();
+    else show(current + 1);
+  });
   addEventListener('keydown', event => {
     const key = event.key;
     if (!['ArrowRight', ' ', 'PageDown', 'Enter', 'ArrowLeft', 'PageUp', 'Backspace', 'Home', 'f', 'F'].includes(key)) return;
@@ -695,7 +768,7 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
   });
   fit();
   if (/^https?:$/.test(location.protocol) && new URLSearchParams(location.search).get('class') === '1') {
-    syncClassroom = classroom();
+    classroomDisplay = classroom();
   }
   show(fromHash());
 </script>

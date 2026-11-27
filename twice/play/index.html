@@ -66,7 +66,7 @@
     color: var(--ink);
     background: #fff;
   }
-  button {
+  button, .actions a {
     min-height: 3rem;
     width: 100%;
     padding: .55rem .8rem;
@@ -78,7 +78,9 @@
     cursor: pointer;
     touch-action: manipulation;
   }
+  .actions a { display: grid; place-items: center; text-decoration: none; }
   button.secondary { color: var(--ink); background: transparent; }
+  #facebook { color: var(--ink); background: transparent; }
   button:disabled { opacity: .60; cursor: default; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
   fieldset { margin: 0; padding: 0; border: 0; }
@@ -88,6 +90,18 @@
   .cards button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
   #blueCard { color: #1e40af; background: #eff6ff; border-color: #1e40af; }
   #greenCard { color: #166534; background: #f0fdf4; border-color: #166534; }
+  #cluckBanner {
+    position: fixed;
+    z-index: 1;
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    padding: .6rem 1rem;
+    border-radius: .55rem;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 700;
+    pointer-events: none;
+  }
   </style>
 </head>
 <body>
@@ -153,8 +167,13 @@
 
     <section id="finished" hidden>
       <h1 id="thanks" tabindex="-1">Thanks! Look up.</h1>
+      <div class="actions">
+        <a id="linkedin" href="https://www.linkedin.com/in/vryahn" target="_blank" rel="noopener">Connect on LinkedIn</a>
+        <a id="facebook" href="https://www.facebook.com/bryanrodriguezabarca" target="_blank" rel="noopener">Facebook</a>
+      </div>
     </section>
     <p id="error" class="error" role="alert"></p>
+    <div role="status"><span id="cluckBanner" hidden></span></div>
   </main>
   <script>
   const el = id => document.getElementById(id);
@@ -170,6 +189,9 @@
   let busy = false;
   let connectionFailed = false;
   let revealTimer;
+  let cluckTimer;
+  let cluckPollTimer;
+  let audioContext;
 
   function persist(changes) {
     const updated = { ...saved, ...changes };
@@ -195,6 +217,64 @@
     } finally {
       clearTimeout(timeout);
     }
+  }
+
+  function primeCluckAudio() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      audioContext ||= new AudioContext();
+      if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
+    } catch {
+      // The visual cue also works when audio is unavailable.
+    }
+  }
+
+  function playCluck() {
+    if (audioContext?.state !== 'running') return;
+    const time = audioContext.currentTime;
+    for (const [offset, duration, from, to] of [[0, .14, 430, 175], [.16, .23, 525, 155]]) {
+      const at = time + offset;
+      const tone = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      tone.type = 'triangle';
+      tone.frequency.setValueAtTime(from, at);
+      tone.frequency.exponentialRampToValueAtTime(to, at + duration);
+      volume.gain.setValueAtTime(.001, at);
+      volume.gain.exponentialRampToValueAtTime(.13, at + .025);
+      volume.gain.exponentialRampToValueAtTime(.001, at + duration);
+      tone.connect(volume);
+      volume.connect(audioContext.destination);
+      tone.start(at);
+      tone.stop(at + duration);
+    }
+  }
+
+  async function pollCluck() {
+    try {
+      const { cluck } = await request('/student');
+      if (typeof cluck === 'string' && cluck && cluck !== saved.lastCluck) {
+        persist({ lastCluck: cluck });
+        const banner = el('cluckBanner');
+        banner.hidden = false;
+        banner.textContent = '🐔 Bawk!';
+        clearTimeout(cluckTimer);
+        cluckTimer = setTimeout(() => {
+          banner.textContent = '';
+          banner.hidden = true;
+        }, 1200);
+        playCluck();
+      }
+    } catch (error) {
+      if ([401, 403, 404, 410].includes(error.status)) return;
+    }
+    scheduleCluckPoll();
+  }
+
+  function scheduleCluckPoll() {
+    if (!student?.chicken) return;
+    clearTimeout(cluckPollTimer);
+    cluckPollTimer = setTimeout(pollCluck, 650);
   }
 
   function showError(message) {
@@ -294,9 +374,10 @@
     try {
       if (!saved.clientNonce) persist({ clientNonce: crypto.randomUUID() });
       const result = await request('/join', { joinCode: link[2], clientNonce: saved.clientNonce, ...choice });
-      persist({ studentToken: result.studentToken });
+      persist({ studentToken: result.studentToken, lastCluck: null });
       student = result;
       progress = result.progress || blankProgress;
+      scheduleCluckPoll();
     } catch (error) {
       showError(error.status === 429 ? 'This room is busy or full. Try joining again.' : 'Could not join. Check the classroom link and try again.');
     } finally {
@@ -358,7 +439,13 @@
     el('nameError').hidden = true;
     el('givenName').removeAttribute('aria-invalid');
   });
-  el('joinAnon').addEventListener('click', () => join({ anon: true, clue: deviceClue() }));
+  el('joinAnon').addEventListener('click', () => {
+    primeCluckAudio();
+    join({ anon: true, clue: deviceClue() });
+  });
+  document.addEventListener('click', () => {
+    if (student?.chicken && audioContext?.state !== 'running') primeCluckAudio();
+  });
   el('pay').addEventListener('click', () => {
     if (el('pay').disabled || el('pay').hidden) return;
     pay(progress.coffee ? 'retry' : 'first');
@@ -388,11 +475,12 @@
       if (saved.studentToken) {
         student = await request('/student');
         progress = student.progress || blankProgress;
+        scheduleCluckPoll();
       }
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
         try {
-          persist({ studentToken: null, clientNonce: null, pending: null, revealAt: 0, stage: null, card: null });
+          persist({ studentToken: null, clientNonce: null, pending: null, revealAt: 0, stage: null, card: null, lastCluck: null });
         } catch {
           connectionFailed = true;
           showError('Could not reset this tab. Allow tab storage and try again.');
