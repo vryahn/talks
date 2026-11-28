@@ -145,13 +145,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
   /* The same coffee anchors the opening, checkout, and receipt. */
   .cover .body { grid-template-columns:55fr 45fr; gap:64px; }
-  .cover .receipt-stack { justify-self:center; }
+  .cover .receipt-stack { justify-self:center; top:-50px; }
+  .live-stub {
+    position:absolute; left:50%; bottom:-150px; transform:translateX(-50%) rotate(-2deg);
+    display:none; align-items:center; gap:18px; padding:20px 30px; white-space:nowrap;
+    background:var(--accent); color:#fff; border-radius:6px; border-left:3px dashed #FFFFFF99;
+    box-shadow:0 12px 24px #0C2A362E; font:650 30px/1 var(--sans); text-decoration:none;
+  }
+  .live-stub small { font:500 22px/1 var(--mono); opacity:.85; }
   .cover .footer-nav { grid-column:2; }
   .cover-identity { display:flex; align-items:center; gap:28px; margin-top:36px; }
   .cover-identity .monogram { font-size:76px; }
   .cover-identity img { width:235px; height:78px; object-fit:contain; object-position:left center; }
   .cover-identity .divider { width:2px; height:57px; background:var(--line); }
   .subtitle { font-size:40px; margin-top:38px; }
+  .cover-question { font-size:80px; margin-bottom:18px; }
+  .cover-answer { font-size:138px; }
+  .cover-mark { background:linear-gradient(transparent 66%, var(--warm) 66%); padding:0 6px; margin-left:-6px; }
   .byline { font-size:26px; color:var(--muted); margin-top:64px; }
   .receipt-stack { position:relative; width:544px; height:450px; }
   .receipt-paper {
@@ -304,10 +314,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .source { position:absolute; left:0; right:0; bottom:6px; color:var(--muted); font-size:25px; }
 
   .rule-slide .body {
-    bottom:130px; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:30px;
+    bottom:160px; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:30px;
   }
   .rule-slide h1 { font-size:90px; }
-  .rule-metric { margin-top:31px; font:650 45px/1.12 var(--sans); letter-spacing:-.027em; }
+  .rule-metric { margin-top:31px; font:500 34px/1.12 var(--sans); letter-spacing:-.027em; color:var(--muted); }
   .rule-range, .rule-axis, .rule-example {
     display:grid; grid-template-columns:255px minmax(0,1fr) 255px; column-gap:28px;
     align-items:center; text-align:center;
@@ -384,10 +394,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .statement-title { font:650 43px/1.15 var(--serif); margin-bottom:32px; }
   .statement-row {
     display:grid; grid-template-columns:1fr 190px 300px; align-items:center;
-    gap:24px; min-height:99px; border-top:2px solid var(--line); font-weight:650;
+    gap:24px; min-height:99px; border-top:2px solid var(--line); font-weight:650; font-size:42px;
   }
-  .statement-row span:nth-child(2) { text-align:right; font:500 52px/1.2 var(--mono); }
-  .statement-status { justify-self:end; padding:7px 15px; background:#F0F4F4; border-radius:8px; font-size:66px; line-height:1.05; }
+  .statement-row span:nth-child(2) { text-align:right; font:500 42px/1.2 var(--mono); }
+  .statement-status { justify-self:end; padding:7px 15px; background:#F0F4F4; border-radius:8px; font-size:42px; line-height:1.05; }
   .statement-status.pending { color:var(--accent); background:var(--warm); }
   .statement-detail { border-top:2px solid var(--line); padding-top:30px; color:var(--muted); font-size:36px; }
   .quiz-timer { text-align:center; }
@@ -400,6 +410,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .result-lane .count { display:block; margin:23px 0 29px; font:700 68px/1 var(--sans); }
   .result-lane.yes { background:#F0F4F4; }
   .result-lane.no { background:#fff; }
+  .hand-vote { display:none; }
+  .hand-vote-title { margin-bottom:26px; font:650 53px/1.1 var(--serif); text-align:center; }
+  .hand-vote .result-lane { margin-top:20px; font:600 36px/1.2 var(--sans); }
+  .hand-vote .result-lane b { display:block; margin-bottom:6px; font:650 53px/1.1 var(--serif); }
   .result-lane.no .vote-dot { background:var(--accent); }
   .vote-dot.chicken { background:var(--warm); font-size:31px; }
   .result-lane.no .vote-dot.chicken { background:var(--warm); }
@@ -408,14 +422,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .result-abstentions .vote-dot { width:25px; height:25px; background:var(--line); font-size:22px; }
 
   .closing-grid {
-    display:grid; grid-template-columns:60fr 40fr; gap:55px; align-items:center; height:calc(100% - 72px);
+    display:grid; grid-template-columns:minmax(0,1fr) auto; gap:55px; align-items:center; height:calc(100% - 72px);
   }
   .closing-line { margin-top:58px; max-width:880px; font:400 italic 62px/1.14 var(--serif); }
   .questions { margin-top:32px; color:var(--muted); font-size:33px; }
+  .thanks { font-size:168px; }
+  .closing-takeaway { margin-top:44px; font:600 54px/1.1 var(--serif); letter-spacing:-.015em; }
+  .closing .closing-line { margin-top:22px; max-width:none; color:var(--muted); font-size:38px; }
+  .closing .questions { margin-top:40px; }
   .contacts { display:grid; justify-items:center; gap:22px; text-align:center; font-size:30px; font-weight:600; }
-  .contact-codes { display:grid; grid-template-columns:repeat(2,234px); gap:28px; }
+  .contact-codes { display:grid; grid-template-columns:repeat(2,340px); gap:100px; }
   .contacts figure { margin:0; }
-  .contacts svg { display:block; width:234px; height:234px; margin:0 0 9px; background:#fff; }
+  .contacts svg { display:block; width:340px; height:340px; margin:0 0 9px; background:#fff; }
   .credits {
     position:absolute; inset:auto 0 3px; display:flex; gap:10px; justify-content:flex-end; align-items:center;
     color:var(--muted); font:400 23px/1.35 var(--sans);
@@ -438,10 +456,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     }
     .slide:last-child { break-after:auto; }
     .projector-nav { display:none !important; }
+    .live-stub { display:flex; } /* backup PDF only: invites to the live web deck */
+    .hand-vote { display:block; } /* backup PDF only: the live vote becomes a show of hands */
     .class-display { display:none !important; }
-    .activity .activity-example, .activity .activity-example[hidden] {
-      display:grid !important; grid-template-columns:minmax(0,1fr); width:min(100%,1180px); justify-self:center;
-    }
+    .activity .activity-example, .activity .activity-example[hidden] { display:grid !important; }
+    .activity-example, .activity-example:has(.quiz-timer[hidden]) { grid-template-columns:minmax(0,1fr) 440px; width:100%; }
     .activity .question-title[hidden] { display:inline !important; }
   }
 </style>
@@ -452,8 +471,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="body split">
       <div class="cover-copy">
         <div>
-          <h1><span class="line">Did I just pay</span> <span class="line accent">twice?</span></h1>
-          <p class="subtitle">Idempotency, explained with one coffee</p>
+          <h1><span class="line cover-question">Did I just pay twice?</span><span class="line cover-answer"><span class="accent cover-mark">Idempotency</span></span><span class="line cover-answer">says no.</span></h1>
+          <p class="subtitle">Once or ten times, the result is the same.</p>
           <p class="byline">Bryan Rodríguez Abarca · Advanced English · ENALLT–UNAM</p>
           <div class="cover-identity"><span class="divider" aria-hidden="true"></span></div>
         </div>
@@ -461,6 +480,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <div class="receipt-stack">
         <p class="receipt-paper back">Coffee · $45 MXN <span class="receipt-stamp">?</span></p>
         <p class="receipt-paper">Coffee · $45 MXN</p>
+        <a class="live-stub" href="https://talks.vryahn.com/twice/?class=1">▶ Play along live <small>talks.vryahn.com/twice</small></a>
       </div>
     </div>
   </section>
@@ -483,7 +503,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <div class="control-card">
           <header>
             <p class="control-location">On the server</p>
-            <h2>Idempotency</h2>
+            <h2 class="accent">Idempotency</h2>
           </header>
           <div class="elevator" aria-hidden="true"><div class="elevator-button"></div></div>
           <p class="control-result">Same payment number. One charge.
@@ -564,7 +584,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </section>
   <section class="slide activity">
     <div class="body">
-      <h1><span class="question-title">Is this idempotency?</span><span class="class-display join-title" hidden>Scan for an imaginary coffee.</span></h1>
+      <h1><span class="question-title">Is this <span class="accent">idempotency</span>?</span><span class="class-display join-title" hidden>Scan for an imaginary coffee.</span></h1>
       <div class="class-display activity-join" hidden>
         <a class="join-qr qr-address" target="_blank" rel="noopener" aria-label="Join the coffee vote">
           <canvas aria-hidden="true"></canvas>
@@ -576,7 +596,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <p class="statement-title">Account statement</p>
           <p class="statement-row"><span>Coffee</span><span>MXN 45</span><span class="statement-status">Paid</span></p>
           <p class="statement-row"><span>Coffee</span><span>MXN 45</span><span class="statement-status pending">Pending</span></p>
-          <p class="statement-detail">The server got the same payment request twice and returned the same receipt.</p>
+          <p class="statement-detail">The server got the same payment request twice<br>and returned the same receipt.</p>
+        </div>
+        <div class="hand-vote">
+          <p class="hand-vote-title">Hands up!</p>
+          <p class="result-lane yes"><b>Yes</b> Idempotency</p>
+          <p class="result-lane no"><b>No</b> UI control</p>
         </div>
         <div class="class-display quiz-timer" hidden>
           <output aria-label="Seconds remaining">12</output>
@@ -596,7 +621,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <div class="body">
       <div class="closing-grid">
         <div>
-          <h1><span class="line">Check the order</span> <span class="line accent">before paying again.</span></h1>
+          <h1 class="thanks">Thank you!</h1>
+          <p class="closing-takeaway">Check the order <span class="accent">before paying again.</span></p>
           <p class="closing-line">AI can raise the floor. It can never be the floor.</p>
           <p class="questions">Questions?</p>
         </div>
