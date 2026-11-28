@@ -698,6 +698,7 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
       slide.setAttribute('aria-hidden', String(i !== index));
     });
     current = index;
+    classroomDisplay?.report();
     classroomDisplay?.poll();
   }
 
@@ -826,6 +827,15 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
       render();
     }
 
+    // Keyboard and click navigation tell the server, so the remote's Next continues from here.
+    function report() {
+      if (!credentials) return;
+      fetch(endpoint + '/' + credentials.room + '/board', {
+        method:'POST', headers:{ Authorization:'Bearer ' + credentials.boardToken, 'Content-Type':'application/json' },
+        body:JSON.stringify({ slide:current + 1 }),
+      }).catch(() => {});
+    }
+
     async function poll() {
       if (pending || (expired && slides[current] !== activity)) return;
       pending = true;
@@ -836,6 +846,7 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
           credentials = await response.json();
           expired = false;
           remember();
+          report();
         }
         const response = await fetch(endpoint + '/' + credentials.room + '/board', {
           cache:'no-store', headers:{ Authorization:'Bearer ' + credentials.boardToken },
@@ -857,7 +868,7 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
 
     setInterval(tick, 100);
     setInterval(poll, 600);
-    return { poll };
+    return { poll, report };
   }
 
   addEventListener('resize', fit);
