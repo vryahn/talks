@@ -121,6 +121,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .slide-button { display:flex; align-items:center; gap:12px; padding:10px 12px; text-align:left; }
   .slide-button[aria-current="step"] { color:#fff; border-color:var(--accent); background:var(--accent); }
   .number { width:27px; font:500 16px/1 var(--mono); }
+  .vote-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  #start-vote { background:var(--accent); border-color:var(--accent); color:#fff; }
   #cluck { border-color:var(--ink); }
   button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 </style>
@@ -131,11 +133,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   <div id="controls" hidden>
     <button id="next" type="button">Next</button>
     <nav id="slides" aria-label="Slides"></nav>
-    <button id="cluck" type="button">🐔 Cluck</button>
+    <div class="vote-controls">
+      <button id="start-vote" type="button">Start vote</button>
+      <button id="cluck" type="button">🐔 Cluck</button>
+    </div>
   </div>
 </main>
 <script>
-  const titles = ['Join', 'Did I just pay twice?', 'Elevator button', 'Payment 42', 'New number', 'Fixed rules and AI', 'Questions'];
+  const titles = ['Title', 'The app froze', 'Payment 42', 'New number', 'Rules and AI', 'Coffee vote', 'Questions'];
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const endpoint = (local ? location.origin : 'https://talks-api.vryahn.com') + '/twice/presenter';
   const storageKey = 'twice.presenterKey';
@@ -148,6 +153,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const controls = document.querySelector('#controls');
   const status = document.querySelector('#status');
   const next = document.querySelector('#next');
+  const startVote = document.querySelector('#start-vote');
   const cluck = document.querySelector('#cluck');
   const list = document.querySelector('#slides');
   let state = { room:null, slide:1, revision:0 };
@@ -175,6 +181,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const inactive = busy || !state.room;
     next.textContent = state.slide === 7 ? 'End' : 'Next';
     next.disabled = inactive || state.slide === 7;
+    startVote.disabled = inactive || state.poll?.phase !== 'join';
+    startVote.textContent = {vote:'Vote open',results:'Vote closed'}[state.poll?.phase] ?? 'Start vote';
     cluck.disabled = inactive;
     rows.forEach((row, i) => {
       row.disabled = inactive;
@@ -243,12 +251,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       if (!response.ok) throw new Error();
       state = await response.json();
-      note(path === '/cluck' ? 'Cluck sent.' : 'Connected');
+      note({ '/cluck':'Cluck sent.', '/start-vote':'Vote started.' }[path] ?? 'Connected');
     } catch { note('Could not send. Try again.', true); }
     finally { busy = false; draw(); poll(); }
   }
 
   next.onclick = () => send('/slide', { slide:state.slide + 1 });
+  startVote.onclick = () => send('/start-vote');
   cluck.onclick = () => send('/cluck');
   poll();
   setInterval(() => { if (key || authorized) poll(); }, 750);

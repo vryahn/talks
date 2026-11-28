@@ -39,61 +39,26 @@
   }
   .monogram { font: 600 1.75rem/1 var(--serif); letter-spacing: -.045em; }
   .monogram span { color: var(--accent); }
-  .room-note, .hint { color: var(--muted-text); font-size: .875rem; }
+  .room-note { color: var(--muted-text); font-size: .875rem; }
   h1 { margin: 1.7rem 0 .55rem; font: 600 clamp(2rem, 9vw, 3.1rem)/1.06 var(--serif); letter-spacing: -.035em; }
   p { margin: .6rem 0 1rem; }
-  .person { margin: 1.25rem 0 -.65rem; color: var(--muted-text); overflow-wrap: anywhere; }
-  .person + .hint { margin-bottom: -.65rem; }
-  .status { font-size: 1.08rem; font-weight: 700; }
-  .error { color: #9a3412; margin-bottom: .5rem; }
-  .teaching { padding: .75rem 1rem; border-left: 3px solid var(--accent); background: var(--warm); }
-  .receipt {
-    padding: .75rem 1rem;
-    border: 1px dashed var(--line);
-    border-radius: .55rem;
-    background: #fff;
-    font: 500 .875rem/1.65 var(--mono);
-    overflow-wrap: anywhere;
-  }
-  #nameForm, .actions { display: grid; gap: .65rem; margin-top: .85rem; }
-  input, button { font: inherit; }
-  input {
-    min-width: 0;
-    min-height: 3rem;
-    padding: .55rem .75rem;
-    border: 1px solid var(--muted);
-    border-radius: .55rem;
-    color: var(--ink);
-    background: #fff;
-  }
+  .status { font-size:1.08rem; font-weight:700; }
+  .error { color:#9a3412; margin-bottom:.5rem; }
+  .actions { display:grid; gap:.65rem; margin-top:.85rem; }
   button, .actions a {
-    min-height: 3rem;
-    width: 100%;
-    padding: .55rem .8rem;
-    border: 1px solid var(--ink);
-    border-radius: .55rem;
-    background: var(--ink);
-    color: #fff;
-    font-weight: 700;
-    cursor: pointer;
-    touch-action: manipulation;
+    min-height:3rem; width:100%; padding:.55rem .8rem; border:1px solid var(--ink);
+    border-radius:.55rem; background:var(--ink); color:#fff; font:700 1rem/1.3 var(--sans);
+    cursor:pointer; touch-action:manipulation;
   }
   .actions a { display: grid; place-items: center; text-decoration: none; }
   button.secondary { color: var(--ink); background: transparent; }
   #facebook { color: var(--ink); background: transparent; }
   .credits { margin-top:20px; color:var(--muted); font:400 14px/1.5 var(--sans); }
-  .credits strong { display:block; font-weight:600; }
-  .credits span { white-space:nowrap; }
-  .credits img { width:1em; height:1em; vertical-align:-.12em; }
+  .credits { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:4px; }
+  .credits img { width:1em; height:1em; }
+  .credits span:last-child { white-space:nowrap; }
   button:disabled { opacity: .60; cursor: default; }
   :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-  fieldset { margin: 0; padding: 0; border: 0; }
-  legend { padding: 0; margin-bottom: .35rem; font-weight: 700; }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
-  .cards button { background: #fff; color: var(--ink); }
-  .cards button[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
-  #blueCard { color: #1e40af; background: #eff6ff; border-color: #1e40af; }
-  #greenCard { color: #166534; background: #f0fdf4; border-color: #166534; }
   #cluckBanner {
     position: fixed;
     z-index: 1;
@@ -116,59 +81,27 @@
     </header>
 
     <section id="welcome">
-      <h1>Join the coffee demo</h1>
-      <p id="loading" role="status">Opening room…</p>
+      <h1>Join the coffee vote</h1>
+      <p id="loading" role="status" hidden>Opening room…</p>
       <p id="missingLink" hidden>Scan the classroom QR code to join.</p>
-      <button id="reconnect" type="button" hidden>Reconnect</button>
-      <div id="join" hidden>
-        <p>Your display name will appear in class.</p>
-        <form id="nameForm" novalidate>
-          <label for="givenName">Your first name</label>
-          <input id="givenName" name="given-name" autocomplete="given-name" autocapitalize="words" maxlength="32" aria-describedby="nameError">
-          <p id="nameError" class="error" hidden>Use up to 16 letters, spaces or hyphens.</p>
-          <button id="joinBtn" type="submit">Join</button>
-        </form>
-        <div class="actions"><button id="joinAnon" class="secondary" type="button">I plead the Fifth 🤐</button></div>
+      <div id="join" class="actions" hidden>
+        <button id="joinBtn" type="button">Join anonymously</button>
+        <button id="joinAnon" class="secondary" type="button">I plead the Fifth 🤐</button>
       </div>
     </section>
-
-    <section id="coffee" hidden>
-      <p id="player" class="person"></p>
-      <p id="clue" class="hint" hidden></p>
-      <h1>One pretend coffee</h1>
-      <p class="room-note">MXN 45</p>
-      <p id="coffeeStatus" class="status" role="status"></p>
-      <p id="buttonLesson" class="teaching" hidden>The button stops a second tap while you wait.</p>
-      <p id="sameKeyLesson" class="teaching" hidden>The shop received payment 42 twice. It charged you once.</p>
-      <div id="coffeeReceipt" class="receipt" hidden>
-        <strong>2 requests · 1 charge.</strong>
-        <div id="coffeeReceiptDetails"></div>
-      </div>
-      <div class="actions">
-        <button id="pay" type="button">Pay</button>
-        <button id="tryRule" type="button" hidden>Try the card rule</button>
-      </div>
+    <section id="waiting" hidden>
+      <h1>You’re in.</h1>
+      <p>Look up. The vote will open on your phone.</p>
+      <p id="chickenHint" class="room-note" hidden>Your phone may cluck.</p>
     </section>
-
-    <section id="rule" hidden>
-      <h1>Try the card rule</h1>
-      <p>Choose a pretend card. Each coffee costs MXN 45.</p>
-      <fieldset id="cards">
-        <legend>Card</legend>
-        <div class="cards">
-          <button id="blueCard" type="button" aria-pressed="true">Blue card</button>
-          <button id="greenCard" type="button" aria-pressed="false">Green card</button>
-        </div>
-      </fieldset>
-      <p id="ruleStatus" class="status" role="status"></p>
-      <p id="ruleLesson" class="teaching" hidden>Two similar purchases can both be real. This rule asks for a check.</p>
-      <p id="ruleReceipt" class="receipt" hidden></p>
-      <div class="actions">
-        <button id="rulePay" type="button">Pay for another coffee</button>
-        <button id="done" class="secondary" type="button" hidden>Done</button>
+    <section id="vote" hidden>
+      <h1>Is this idempotency?</h1>
+      <div class="actions" id="choices">
+        <button id="voteYes" type="button">Yes · Idempotency</button>
+        <button id="voteNo" type="button" class="secondary">No · UI control</button>
       </div>
+      <p id="voteStatus" class="status" role="status"></p>
     </section>
-
     <section id="finished" hidden>
       <h1 id="thanks" tabindex="-1">Thanks! Look up.</h1>
       <div class="actions">
@@ -176,8 +109,10 @@
         <a id="facebook" href="https://www.facebook.com/bryanrodriguezabarca" target="_blank" rel="noopener">Facebook</a>
       </div>
       <div class="credits">
-        <strong>Made with AI, decided by a person.</strong>
-        <div>Built with <span><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNjQ3NDhCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q2xhdWRlPC90aXRsZT48cGF0aCBkPSJtNC43MTQ0IDE1Ljk1NTUgNC43MTc0LTIuNjQ3MS4wNzktLjIzMDctLjA3OS0uMTI3NWgtLjIzMDdsLS43ODkzLS4wNDg2LTIuNjk1Ni0uMDcyOS0yLjMzNzUtLjA5NzEtMi4yNjQ2LS4xMjE0LS41NzA3LS4xMjE1LS41MzQzLS43MDQyLjA1NDYtLjM1MjIuNDc5Ny0uMzIxOC42ODYuMDYwOCAxLjUxNzkuMTAzMiAyLjI3NjcuMTU3OCAxLjY1MTQuMDk3MiAyLjQ0NjguMjU1aC4zODg2bC4wNTQ2LS4xNTc5LS4xMzM2LS4wOTcxLS4xMDMyLS4wOTcyTDYuOTczIDkuODM1NmwtMi41NS0xLjY4NzktMS4zMzU2LS45NzE0LS43MjI1LS40OTE4LS4zNjQzLS40NjE0LS4xNTc4LTEuMDA3OC42NTU3LS43MjI1Ljg4MDMuMDYwNy4yMjQ2LjA2MDcuODkyNS42ODYgMS45MDY0IDEuNDc1NCAyLjQ4OTMgMS44MzM2LjM2NDMuMzAzNS4xNDU3LS4xMDMyLjAxODItLjA3MjgtLjE2NC0uMjczMy0xLjM1MzktMi40NDY3LTEuNDQ1LTIuNDg5My0uNjQzNS0xLjAzMi0uMTctLjYxOTRjLS4wNjA3LS4yNTUtLjEwMzItLjQ2NzQtLjEwMzItLjcyODVMNi4yODcuMTMzNSA2LjY5OTcgMGwuOTk1Ny4xMzM2LjQxOS4zNjQyLjYxOTIgMS40MTQ3IDEuMDAxOCAyLjIyODIgMS41NTQzIDMuMDI5Ni40NTUzLjg5ODUuMjQyOS44MzE4LjA5MS4yNTVoLjE1Nzl2LS4xNDU3bC4xMjc1LTEuNzA2LjIzNjgtMi4wOTQ3LjIzMDctMi42OTU3LjA3ODktLjc1ODkuMzc2NC0uOTEwNy43NDY4LS40OTE4LjU4MjguMjc5My40Nzk3LjY4Ni0uMDY2OC40NDMzLS4yODUzIDEuODUxNy0uNTU4NiAyLjkwMjEtLjM2NDMgMS45NDI5aC4yMTI1bC4yNDI5LS4yNDI5Ljk4MzUtMS4zMDUzIDEuNjUxNC0yLjA2NDMuNzI4Ni0uODE5Ni44NS0uOTA0Ni41NDY0LS40MzExaDEuMDMyMWwuNzU5IDEuMTI5My0uMzQgMS4xNjU3LTEuMDYyNSAxLjM0NzgtLjg4MDQgMS4xNDE0LTEuMjYyOCAxLjctLjc4OTMgMS4zNi4wNzI5LjEwOTMuMTg4Mi0uMDE4MyAyLjg1MzUtLjYwNyAxLjU0MjEtLjI3OTQgMS44Mzk2LS4zMTU3LjgzMTguMzg4Ni4wOTEuMzk0Ni0uMzI3OC44MDc1LTEuOTY3LjQ4NTctMi4zMDcyLjQ2MTQtMy40MzY0LjgxMzYtLjA0MjUuMDMwNC4wNDg2LjA2MDcgMS41NDgyLjE0NTcuNjYxOC4wMzY0aDEuNjIxbDMuMDE3NS4yMjQ3Ljc4OTIuNTIyLjQ3MzYuNjM3Ni0uMDc5LjQ4NTctMS4yMTQyLjYxOTMtMS42MzkzLS4zODg2LTMuODI1LS45MTA3LTEuMzExMy0uMzI3OWgtLjE4MjJ2LjEwOTNsMS4wOTI5IDEuMDY4NiAyLjAwMzUgMS44MDkyIDIuNTA3NSAyLjMzMTQuMTI3NS41NzY4LS4zMjE4LjQ1NTQtLjM0LS4wNDg2LTIuMjAzOS0xLjY1NzUtLjg1LS43NDY4LTEuOTI0Ni0xLjYyMWgtLjEyNzV2LjE3bC40NDMyLjY0OTYgMi4zNDM2IDMuNTIxNC4xMjE0IDEuMDgwNy0uMTcuMzUyMS0uNjA3MS4yMTI1LS42Njc5LS4xMjE0LTEuMzcyMS0xLjkyNDZMMTQuMzggMTcuOTU5bC0xLjE0MTQtMS45NDI4LS4xMzk3LjA3OS0uNjc0IDcuMjU1Mi0uMzE1Ni4zNzAzLS43Mjg2LjI3OTMtLjYwNzEtLjQ2MTQtLjMyMTgtLjc0NjguMzIxOC0xLjQ3NTMuMzg4Ni0xLjkyNDYuMzE1Ny0xLjUzLjI4NTMtMS45MDA0LjE3LS42MzE0LS4wMTIxLS4wNDI1LS4xMzk3LjAxODItMS40MzI4IDEuOTY3Mi0yLjE3OTYgMi45NDQ2LTEuNzI0MyAxLjg0NTYtLjQxMjguMTY0LS43MTY0LS4zNzA0LjA2NjctLjY2MTguNDAwOC0uNTg4OSAyLjM4Ni0zLjAzNTcgMS40Mzg5LTEuODgyLjkyOS0xLjA4NjgtLjAwNjItLjE1NzloLS4wNTQ2bC02LjMzODUgNC4xMTY0LTEuMTI5My4xNDU3LS40ODU3LS40NTU0LjA2MDgtLjc0NjcuMjMwNy0uMjQyOSAxLjkwNjQtMS4zMTE0WiIvPjwvc3ZnPg==" alt=""> Claude Code</span> (Claude Opus 5.5, Anthropic) and <span><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNjQ3NDhCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+T3BlbkFJPC90aXRsZT48cGF0aCBkPSJNMjIuMjgxOSA5LjgyMTFhNS45ODQ3IDUuOTg0NyAwIDAgMC0uNTE1Ny00LjkxMDggNi4wNDYyIDYuMDQ2MiAwIDAgMC02LjUwOTgtMi45QTYuMDY1MSA2LjA2NTEgMCAwIDAgNC45ODA3IDQuMTgxOGE1Ljk4NDcgNS45ODQ3IDAgMCAwLTMuOTk3NyAyLjkgNi4wNDYyIDYuMDQ2MiAwIDAgMCAuNzQyNyA3LjA5NjYgNS45OCA1Ljk4IDAgMCAwIC41MTEgNC45MTA3IDYuMDUxIDYuMDUxIDAgMCAwIDYuNTE0NiAyLjkwMDFBNS45ODQ3IDUuOTg0NyAwIDAgMCAxMy4yNTk5IDI0YTYuMDU1NyA2LjA1NTcgMCAwIDAgNS43NzE4LTQuMjA1OCA1Ljk4OTQgNS45ODk0IDAgMCAwIDMuOTk3Ny0yLjkwMDEgNi4wNTU3IDYuMDU1NyAwIDAgMC0uNzQ3NS03LjA3Mjl6bS05LjAyMiAxMi42MDgxYTQuNDc1NSA0LjQ3NTUgMCAwIDEtMi44NzY0LTEuMDQwOGwuMTQxOS0uMDgwNCA0Ljc3ODMtMi43NTgyYS43OTQ4Ljc5NDggMCAwIDAgLjM5MjctLjY4MTN2LTYuNzM2OWwyLjAyIDEuMTY4NmEuMDcxLjA3MSAwIDAgMSAuMDM4LjA1MnY1LjU4MjZhNC41MDQgNC41MDQgMCAwIDEtNC40OTQ1IDQuNDk0NHptLTkuNjYwNy00LjEyNTRhNC40NzA4IDQuNDcwOCAwIDAgMS0uNTM0Ni0zLjAxMzdsLjE0Mi4wODUyIDQuNzgzIDIuNzU4MmEuNzcxMi43NzEyIDAgMCAwIC43ODA2IDBsNS44NDI4LTMuMzY4NXYyLjMzMjRhLjA4MDQuMDgwNCAwIDAgMS0uMDMzMi4wNjE1TDkuNzQgMTkuOTUwMmE0LjQ5OTIgNC40OTkyIDAgMCAxLTYuMTQwOC0xLjY0NjR6TTIuMzQwOCA3Ljg5NTZhNC40ODUgNC40ODUgMCAwIDEgMi4zNjU1LTEuOTcyOFYxMS42YS43NjY0Ljc2NjQgMCAwIDAgLjM4NzkuNjc2NWw1LjgxNDQgMy4zNTQzLTIuMDIwMSAxLjE2ODVhLjA3NTcuMDc1NyAwIDAgMS0uMDcxIDBsLTQuODMwMy0yLjc4NjVBNC41MDQgNC41MDQgMCAwIDEgMi4zNDA4IDcuODcyem0xNi41OTYzIDMuODU1OEwxMy4xMDM4IDguMzY0IDE1LjExOTIgNy4yYS4wNzU3LjA3NTcgMCAwIDEgLjA3MSAwbDQuODMwMyAyLjc5MTNhNC40OTQ0IDQuNDk0NCAwIDAgMS0uNjc2NSA4LjEwNDJ2LTUuNjc3MmEuNzkuNzkgMCAwIDAtLjQwNy0uNjY3em0yLjAxMDctMy4wMjMxbC0uMTQyLS4wODUyLTQuNzczNS0yLjc4MThhLjc3NTkuNzc1OSAwIDAgMC0uNzg1NCAwTDkuNDA5IDkuMjI5N1Y2Ljg5NzRhLjA2NjIuMDY2MiAwIDAgMSAuMDI4NC0uMDYxNWw0LjgzMDMtMi43ODY2YTQuNDk5MiA0LjQ5OTIgMCAwIDEgNi42ODAyIDQuNjZ6TTguMzA2NSAxMi44NjNsLTIuMDItMS4xNjM4YS4wODA0LjA4MDQgMCAwIDEtLjAzOC0uMDU2N1Y2LjA3NDJhNC40OTkyIDQuNDk5MiAwIDAgMSA3LjM3NTctMy40NTM3bC0uMTQyLjA4MDVMOC43MDQgNS40NTlhLjc5NDguNzk0OCAwIDAgMC0uMzkyNy42ODEzem0xLjA5NzYtMi4zNjU0bDIuNjAyLTEuNDk5OCAyLjYwNjkgMS40OTk4djIuOTk5NGwtMi41OTc0IDEuNDk5Ny0yLjYwNjctMS40OTk3WiIvPjwvc3ZnPg==" alt=""> Codex</span> (GPT-6.2 Astra and Sol, OpenAI). Script, choices and final checks: Bryan.</div>
+        <span>Made with AI, decided by a person.</span>
+        <img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNjQ3NDhCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q2xhdWRlPC90aXRsZT48cGF0aCBkPSJtNC43MTQ0IDE1Ljk1NTUgNC43MTc0LTIuNjQ3MS4wNzktLjIzMDctLjA3OS0uMTI3NWgtLjIzMDdsLS43ODkzLS4wNDg2LTIuNjk1Ni0uMDcyOS0yLjMzNzUtLjA5NzEtMi4yNjQ2LS4xMjE0LS41NzA3LS4xMjE1LS41MzQzLS43MDQyLjA1NDYtLjM1MjIuNDc5Ny0uMzIxOC42ODYuMDYwOCAxLjUxNzkuMTAzMiAyLjI3NjcuMTU3OCAxLjY1MTQuMDk3MiAyLjQ0NjguMjU1aC4zODg2bC4wNTQ2LS4xNTc5LS4xMzM2LS4wOTcxLS4xMDMyLS4wOTcyTDYuOTczIDkuODM1NmwtMi41NS0xLjY4NzktMS4zMzU2LS45NzE0LS43MjI1LS40OTE4LS4zNjQzLS40NjE0LS4xNTc4LTEuMDA3OC42NTU3LS43MjI1Ljg4MDMuMDYwNy4yMjQ2LjA2MDcuODkyNS42ODYgMS45MDY0IDEuNDc1NCAyLjQ4OTMgMS44MzM2LjM2NDMuMzAzNS4xNDU3LS4xMDMyLjAxODItLjA3MjgtLjE2NC0uMjczMy0xLjM1MzktMi40NDY3LTEuNDQ1LTIuNDg5My0uNjQzNS0xLjAzMi0uMTctLjYxOTRjLS4wNjA3LS4yNTUtLjEwMzItLjQ2NzQtLjEwMzItLjcyODVMNi4yODcuMTMzNSA2LjY5OTcgMGwuOTk1Ny4xMzM2LjQxOS4zNjQyLjYxOTIgMS40MTQ3IDEuMDAxOCAyLjIyODIgMS41NTQzIDMuMDI5Ni40NTUzLjg5ODUuMjQyOS44MzE4LjA5MS4yNTVoLjE1Nzl2LS4xNDU3bC4xMjc1LTEuNzA2LjIzNjgtMi4wOTQ3LjIzMDctMi42OTU3LjA3ODktLjc1ODkuMzc2NC0uOTEwNy43NDY4LS40OTE4LjU4MjguMjc5My40Nzk3LjY4Ni0uMDY2OC40NDMzLS4yODUzIDEuODUxNy0uNTU4NiAyLjkwMjEtLjM2NDMgMS45NDI5aC4yMTI1bC4yNDI5LS4yNDI5Ljk4MzUtMS4zMDUzIDEuNjUxNC0yLjA2NDMuNzI4Ni0uODE5Ni44NS0uOTA0Ni41NDY0LS40MzExaDEuMDMyMWwuNzU5IDEuMTI5My0uMzQgMS4xNjU3LTEuMDYyNSAxLjM0NzgtLjg4MDQgMS4xNDE0LTEuMjYyOCAxLjctLjc4OTMgMS4zNi4wNzI5LjEwOTMuMTg4Mi0uMDE4MyAyLjg1MzUtLjYwNyAxLjU0MjEtLjI3OTQgMS44Mzk2LS4zMTU3LjgzMTguMzg4Ni4wOTEuMzk0Ni0uMzI3OC44MDc1LTEuOTY3LjQ4NTctMi4zMDcyLjQ2MTQtMy40MzY0LjgxMzYtLjA0MjUuMDMwNC4wNDg2LjA2MDcgMS41NDgyLjE0NTcuNjYxOC4wMzY0aDEuNjIxbDMuMDE3NS4yMjQ3Ljc4OTIuNTIyLjQ3MzYuNjM3Ni0uMDc5LjQ4NTctMS4yMTQyLjYxOTMtMS42MzkzLS4zODg2LTMuODI1LS45MTA3LTEuMzExMy0uMzI3OWgtLjE4MjJ2LjEwOTNsMS4wOTI5IDEuMDY4NiAyLjAwMzUgMS44MDkyIDIuNTA3NSAyLjMzMTQuMTI3NS41NzY4LS4zMjE4LjQ1NTQtLjM0LS4wNDg2LTIuMjAzOS0xLjY1NzUtLjg1LS43NDY4LTEuOTI0Ni0xLjYyMWgtLjEyNzV2LjE3bC40NDMyLjY0OTYgMi4zNDM2IDMuNTIxNC4xMjE0IDEuMDgwNy0uMTcuMzUyMS0uNjA3MS4yMTI1LS42Njc5LS4xMjE0LTEuMzcyMS0xLjkyNDZMMTQuMzggMTcuOTU5bC0xLjE0MTQtMS45NDI4LS4xMzk3LjA3OS0uNjc0IDcuMjU1Mi0uMzE1Ni4zNzAzLS43Mjg2LjI3OTMtLjYwNzEtLjQ2MTQtLjMyMTgtLjc0NjguMzIxOC0xLjQ3NTMuMzg4Ni0xLjkyNDYuMzE1Ny0xLjUzLjI4NTMtMS45MDA0LjE3LS42MzE0LS4wMTIxLS4wNDI1LS4xMzk3LjAxODItMS40MzI4IDEuOTY3Mi0yLjE3OTYgMi45NDQ2LTEuNzI0MyAxLjg0NTYtLjQxMjguMTY0LS43MTY0LS4zNzA0LjA2NjctLjY2MTguNDAwOC0uNTg4OSAyLjM4Ni0zLjAzNTcgMS40Mzg5LTEuODgyLjkyOS0xLjA4NjgtLjAwNjItLjE1NzloLS4wNTQ2bC02LjMzODUgNC4xMTY0LTEuMTI5My4xNDU3LS40ODU3LS40NTU0LjA2MDgtLjc0NjcuMjMwNy0uMjQyOSAxLjkwNjQtMS4zMTE0WiIvPjwvc3ZnPg==" alt="">
+        <img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNjQ3NDhCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+T3BlbkFJPC90aXRsZT48cGF0aCBkPSJNMjIuMjgxOSA5LjgyMTFhNS45ODQ3IDUuOTg0NyAwIDAgMC0uNTE1Ny00LjkxMDggNi4wNDYyIDYuMDQ2MiAwIDAgMC02LjUwOTgtMi45QTYuMDY1MSA2LjA2NTEgMCAwIDAgNC45ODA3IDQuMTgxOGE1Ljk4NDcgNS45ODQ3IDAgMCAwLTMuOTk3NyAyLjkgNi4wNDYyIDYuMDQ2MiAwIDAgMCAuNzQyNyA3LjA5NjYgNS45OCA1Ljk4IDAgMCAwIC41MTEgNC45MTA3IDYuMDUxIDYuMDUxIDAgMCAwIDYuNTE0NiAyLjkwMDFBNS45ODQ3IDUuOTg0NyAwIDAgMCAxMy4yNTk5IDI0YTYuMDU1NyA2LjA1NTcgMCAwIDAgNS43NzE4LTQuMjA1OCA1Ljk4OTQgNS45ODk0IDAgMCAwIDMuOTk3Ny0yLjkwMDEgNi4wNTU3IDYuMDU1NyAwIDAgMC0uNzQ3NS03LjA3Mjl6bS05LjAyMiAxMi42MDgxYTQuNDc1NSA0LjQ3NTUgMCAwIDEtMi44NzY0LTEuMDQwOGwuMTQxOS0uMDgwNCA0Ljc3ODMtMi43NTgyYS43OTQ4Ljc5NDggMCAwIDAgLjM5MjctLjY4MTN2LTYuNzM2OWwyLjAyIDEuMTY4NmEuMDcxLjA3MSAwIDAgMSAuMDM4LjA1MnY1LjU4MjZhNC41MDQgNC41MDQgMCAwIDEtNC40OTQ1IDQuNDk0NHptLTkuNjYwNy00LjEyNTRhNC40NzA4IDQuNDcwOCAwIDAgMS0uNTM0Ni0zLjAxMzdsLjE0Mi4wODUyIDQuNzgzIDIuNzU4MmEuNzcxMi43NzEyIDAgMCAwIC43ODA2IDBsNS44NDI4LTMuMzY4NXYyLjMzMjRhLjA4MDQuMDgwNCAwIDAgMS0uMDMzMi4wNjE1TDkuNzQgMTkuOTUwMmE0LjQ5OTIgNC40OTkyIDAgMCAxLTYuMTQwOC0xLjY0NjR6TTIuMzQwOCA3Ljg5NTZhNC40ODUgNC40ODUgMCAwIDEgMi4zNjU1LTEuOTcyOFYxMS42YS43NjY0Ljc2NjQgMCAwIDAgLjM4NzkuNjc2NWw1LjgxNDQgMy4zNTQzLTIuMDIwMSAxLjE2ODVhLjA3NTcuMDc1NyAwIDAgMS0uMDcxIDBsLTQuODMwMy0yLjc4NjVBNC41MDQgNC41MDQgMCAwIDEgMi4zNDA4IDcuODcyem0xNi41OTYzIDMuODU1OEwxMy4xMDM4IDguMzY0IDE1LjExOTIgNy4yYS4wNzU3LjA3NTcgMCAwIDEgLjA3MSAwbDQuODMwMyAyLjc5MTNhNC40OTQ0IDQuNDk0NCAwIDAgMS0uNjc2NSA4LjEwNDJ2LTUuNjc3MmEuNzkuNzkgMCAwIDAtLjQwNy0uNjY3em0yLjAxMDctMy4wMjMxbC0uMTQyLS4wODUyLTQuNzczNS0yLjc4MThhLjc3NTkuNzc1OSAwIDAgMC0uNzg1NCAwTDkuNDA5IDkuMjI5N1Y2Ljg5NzRhLjA2NjIuMDY2MiAwIDAgMSAuMDI4NC0uMDYxNWw0LjgzMDMtMi43ODY2YTQuNDk5MiA0LjQ5OTIgMCAwIDEgNi42ODAyIDQuNjZ6TTguMzA2NSAxMi44NjNsLTIuMDItMS4xNjM4YS4wODA0LjA4MDQgMCAwIDEtLjAzOC0uMDU2N1Y2LjA3NDJhNC40OTkyIDQuNDk5MiAwIDAgMSA3LjM3NTctMy40NTM3bC0uMTQyLjA4MDVMOC43MDQgNS40NTlhLjc5NDguNzk0OCAwIDAgMC0uMzkyNy42ODEzem0xLjA5NzYtMi4zNjU0bDIuNjAyLTEuNDk5OCAyLjYwNjkgMS40OTk4djIuOTk5NGwtMi41OTc0IDEuNDk5Ny0yLjYwNjctMS40OTk3WiIvPjwvc3ZnPg==" alt="">
+        <span>Claude Code · Codex</span>
       </div>
     </section>
     <p id="error" class="error" role="alert"></p>
@@ -190,320 +125,163 @@
     ? location.origin
     : 'https://talks-api.vryahn.com';
   const storageKey = link && 'twice-student:' + link[1];
-  const blankProgress = { coffee: null, rule: null };
   let saved = {};
-  let progress = blankProgress;
-  let student = null;
-  let busy = false;
-  let connectionFailed = false;
-  let revealTimer;
+  let student, audioContext;
+  let busy = false, reading = false, roomClosed = false;
+  let voteRevision = 0;
   let cluckTimer;
-  let cluckPollTimer;
-  let audioContext;
 
   function persist(changes) {
-    const updated = { ...saved, ...changes };
-    sessionStorage.setItem(storageKey, JSON.stringify(updated));
-    saved = updated;
+    saved = { ...saved, ...changes };
+    try { sessionStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
   }
 
   async function request(path, payload) {
     const headers = {};
-    if (payload) headers['Content-Type'] = 'application/json';
     if (saved.studentToken && path !== '/join') headers.Authorization = 'Bearer ' + saved.studentToken;
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 7000);
-    try {
-      const response = await fetch(api + '/twice/rooms/' + link[1] + path, {
-        method: payload ? 'POST' : 'GET',
-        headers,
-        body: payload ? JSON.stringify(payload) : undefined,
-        signal: controller.signal
-      });
-      if (!response.ok) throw Object.assign(new Error('Request failed'), { status: response.status });
-      return await response.json();
-    } finally {
-      clearTimeout(timeout);
-    }
+    if (payload) headers['Content-Type'] = 'application/json';
+    const response = await fetch(api + '/twice/rooms/' + link[1] + path, {
+      method:payload ? 'POST' : 'GET', headers, cache:'no-store',
+      body:payload ? JSON.stringify(payload) : undefined,
+      signal:AbortSignal.timeout(5000),
+    });
+    if (!response.ok) throw Object.assign(new Error('Request failed'), { status:response.status });
+    return response.json();
   }
 
   function primeCluckAudio() {
     try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      audioContext ||= new AudioContext();
-      if (audioContext.state !== 'running') audioContext.resume().catch(() => {});
-    } catch {
-      // The visual cue also works when audio is unavailable.
-    }
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      audioContext ??= new Context();
+      audioContext.resume().catch(() => {});
+    } catch {}
   }
 
   function playCluck() {
+    const banner = el('cluckBanner');
+    banner.textContent = '🐔 Bawk!';
+    banner.hidden = false;
+    clearTimeout(cluckTimer);
+    cluckTimer = setTimeout(() => { banner.hidden = true; }, 1200);
     if (audioContext?.state !== 'running') return;
     const time = audioContext.currentTime;
-    for (const [offset, duration, from, to] of [[0, .14, 430, 175], [.16, .23, 525, 155]]) {
-      const at = time + offset;
+    for (const [offset, duration, from, to] of [[0,.10,560,245],[.13,.12,495,205],[.28,.24,635,175]]) {
+      const start = time + offset;
       const tone = audioContext.createOscillator();
-      const volume = audioContext.createGain();
+      const gain = audioContext.createGain();
       tone.type = 'triangle';
-      tone.frequency.setValueAtTime(from, at);
-      tone.frequency.exponentialRampToValueAtTime(to, at + duration);
-      volume.gain.setValueAtTime(.001, at);
-      volume.gain.exponentialRampToValueAtTime(.13, at + .025);
-      volume.gain.exponentialRampToValueAtTime(.001, at + duration);
-      tone.connect(volume);
-      volume.connect(audioContext.destination);
-      tone.start(at);
-      tone.stop(at + duration);
+      tone.frequency.setValueAtTime(from, start);
+      tone.frequency.exponentialRampToValueAtTime(to, start + duration);
+      gain.gain.setValueAtTime(.001, start);
+      gain.gain.exponentialRampToValueAtTime(.91, start + .015);
+      gain.gain.exponentialRampToValueAtTime(.001, start + duration);
+      tone.connect(gain).connect(audioContext.destination);
+      tone.start(start);
+      tone.stop(start + duration);
     }
-  }
-
-  async function pollCluck() {
-    try {
-      const { cluck } = await request('/student');
-      if (typeof cluck === 'string' && cluck && cluck !== saved.lastCluck) {
-        persist({ lastCluck: cluck });
-        const banner = el('cluckBanner');
-        banner.hidden = false;
-        banner.textContent = '🐔 Bawk!';
-        clearTimeout(cluckTimer);
-        cluckTimer = setTimeout(() => {
-          banner.textContent = '';
-          banner.hidden = true;
-        }, 1200);
-        playCluck();
-      }
-    } catch (error) {
-      if ([401, 403, 404, 410].includes(error.status)) return;
-    }
-    scheduleCluckPoll();
-  }
-
-  function scheduleCluckPoll() {
-    if (!student?.chicken) return;
-    clearTimeout(cluckPollTimer);
-    cluckPollTimer = setTimeout(pollCluck, 650);
-  }
-
-  function showError(message) {
-    el('error').textContent = message;
   }
 
   function render() {
-    clearTimeout(revealTimer);
-    const rule = student && saved.stage === 'rule';
-    const finished = student && saved.stage === 'done';
-    el('welcome').hidden = Boolean(student);
-    el('loading').hidden = Boolean(student) || !busy;
-    el('missingLink').hidden = Boolean(link) && !connectionFailed;
-    el('reconnect').hidden = !connectionFailed;
-    el('reconnect').disabled = busy;
-    el('join').hidden = !link || connectionFailed || Boolean(saved.studentToken);
-    el('givenName').disabled = busy;
-    el('joinBtn').disabled = busy;
-    el('joinAnon').disabled = busy;
-    el('coffee').hidden = !student || Boolean(rule || finished);
-    el('rule').hidden = !rule;
-    el('finished').hidden = !finished;
-    if (!student) return;
+    const phase = student?.poll?.phase ?? 'join';
+    const choice = student?.poll?.choice;
+    el('welcome').hidden = !!student;
+    el('loading').hidden = !busy;
+    el('missingLink').hidden = !!link && !roomClosed;
+    el('join').hidden = !link || roomClosed || !!saved.studentToken || busy;
+    el('waiting').hidden = !student || phase !== 'join';
+    el('chickenHint').hidden = !student?.chicken;
+    el('vote').hidden = !student || phase !== 'vote';
+    el('choices').hidden = !!choice;
+    el('voteYes').disabled = el('voteNo').disabled = busy;
+    el('voteStatus').textContent = choice ? 'Vote recorded. Look up.' : '';
+    el('finished').hidden = !student || phase !== 'results';
+  }
 
-    el('player').textContent = (student.chicken ? "You pleaded the Fifth. You're " : '') + student.displayName;
-    el('clue').hidden = !student.chicken || !student.clue;
-    el('clue').textContent = el('clue').hidden ? '' : student.clue.platform + ' · ' + student.clue.browser;
-    const pending = saved.pending;
-    if (rule) {
-      const result = progress.rule;
-      el('cards').disabled = busy || Boolean(pending);
-      el('blueCard').setAttribute('aria-pressed', String(saved.card !== 'green'));
-      el('greenCard').setAttribute('aria-pressed', String(saved.card === 'green'));
-      el('rulePay').disabled = busy;
-      el('rulePay').textContent = busy ? 'Sending…' : pending ? 'Retry this purchase' : 'Pay for another coffee';
-      el('ruleStatus').textContent = result ? (result.warning ? 'Check this purchase' : 'No warning.') : '';
-      el('ruleLesson').hidden = !result;
-      el('ruleReceipt').hidden = !result;
-      el('ruleReceipt').textContent = result ? receiptText(result.receipt) : '';
-      el('done').hidden = !result || Boolean(pending);
-      el('done').disabled = busy;
-      return;
+  function receive(data) {
+    student = data;
+    let sounds = 0;
+    if (student.chicken) {
+      for (const [key, event] of [['lastCluck', data.cluck], ['lastRevealCluck', data.poll?.revealCluck]]) {
+        if (!event || event === saved[key]) continue;
+        persist({ [key]:event });
+        if (!sounds++) playCluck();
+        else setTimeout(playCluck, 560);
+      }
     }
-
-    const coffee = progress.coffee;
-    const complete = coffee?.requests >= 2 && !pending;
-    const wait = !busy && !pending && coffee?.requests === 1
-      ? Math.max(0, (saved.revealAt || 0) - Date.now())
-      : 0;
-    if (wait) revealTimer = setTimeout(render, wait);
-    const retry = coffee?.requests >= 1 && !complete && !wait && !pending;
-    el('coffeeStatus').textContent = complete ? 'Keep your receipt. Look up.'
-      : retry || pending?.kind === 'retry' ? 'No reply. Did it go through?'
-      : busy || wait || pending ? '' : 'Ready. Look up.';
-    el('buttonLesson').hidden = !busy && !wait && !retry && !pending;
-    el('sameKeyLesson').hidden = !complete;
-    el('coffeeReceipt').hidden = !complete;
-    el('coffeeReceiptDetails').textContent = complete ? receiptText(coffee.receipt) : '';
-    el('tryRule').hidden = !complete;
-    el('pay').hidden = complete;
-    el('pay').disabled = busy || Boolean(wait);
-    el('pay').textContent = busy || wait ? 'Sending…'
-      : retry || pending?.kind === 'retry' ? 'Retry payment 42'
-      : pending ? 'Try sending again' : 'Pay';
+    el('error').textContent = '';
+    render();
   }
 
-  function receiptText(receipt) {
-    return 'Receipt ' + receipt.id.split(':').at(-1) + ' · ' + receipt.currency + ' ' + receipt.amount;
-  }
-
-  // Share only the existing coarse platform and browser categories.
-  function deviceClue() {
-    const ua = navigator.userAgent || '';
-    const data = navigator.userAgentData;
-    const os = /Android|Macintosh|Mac OS|Windows/i.exec(ua)?.[0] || data?.platform || '';
-    const platform = /iPhone/.test(ua) ? 'iPhone'
-      : /iPad/.test(ua) || (/Mac/.test(os) && navigator.maxTouchPoints > 1) ? 'iPad'
-      : /Android/i.test(os) ? 'Android'
-      : /Mac/i.test(os) ? 'Mac' : /Windows/i.test(os) ? 'Windows' : 'other';
-    const brands = (data?.brands || []).map(brand => brand.brand).join(' ');
-    const browserOf = agent => /Edg(?:e|A|iOS)?\/|Microsoft Edge/.test(agent) ? 'Edge'
-      : /SamsungBrowser\/|Samsung Internet/.test(agent) ? 'Samsung Internet' : /OPR\/|OPiOS\/|Opera/.test(agent) ? 'Opera'
-      : /Firefox\/|FxiOS\//.test(agent) ? 'Firefox' : /Chrome|CriOS\//.test(agent) ? 'Chrome'
-      : /Safari\//.test(agent) ? 'Safari' : null;
-    return { platform, browser: browserOf(ua) || browserOf(brands) || 'other' };
-  }
-
-  function nameIsValid(name) {
-    return [...name].length <= 16 && /^\p{L}[\p{L}\p{M}]*(?:[ -]+\p{L}[\p{L}\p{M}]*)*$/u.test(name);
-  }
-
-  async function join(choice) {
-    if (busy || student || connectionFailed) return;
+  async function join(chicken) {
+    if (!link || busy || student || roomClosed) return;
+    if (chicken) primeCluckAudio();
     busy = true;
-    showError('');
+    el('error').textContent = '';
     render();
     try {
-      if (!saved.clientNonce) persist({ clientNonce: crypto.randomUUID() });
-      const result = await request('/join', { joinCode: link[2], clientNonce: saved.clientNonce, ...choice });
-      persist({ studentToken: result.studentToken, lastCluck: null });
-      student = result;
-      progress = result.progress || blankProgress;
-      scheduleCluckPoll();
-    } catch (error) {
-      showError(error.status === 429 ? 'This room is busy or full. Try joining again.' : 'Could not join. Check the classroom link and try again.');
+      if (!saved.clientNonce) persist({clientNonce:crypto.randomUUID()});
+      const data = await request('/join', {
+        joinCode:link[2], clientNonce:saved.clientNonce, ...(chicken ? {anon:true} : {name:'Guest'}),
+      });
+      persist({studentToken:data.studentToken});
+      receive(data);
+    } catch(error) {
+      roomClosed = [403,404,409].includes(error.status);
+      el('error').textContent = error.status === 409 ? 'Voting has started. Look up.'
+        : 'Could not join. Check the classroom QR code and try again.';
     } finally {
       busy = false;
       render();
-      if (student) el('pay').focus();
     }
   }
 
-  async function pay(kind) {
-    if (busy) return;
+  async function vote(choice) {
+    if (busy || student?.poll?.phase !== 'vote' || student.poll.choice) return;
+    if (student.chicken) primeCluckAudio();
     busy = true;
-    showError('');
+    voteRevision++;
     render();
     try {
-      const pending = saved.pending || {
-        kind,
-        key: kind === 'rule' ? crypto.randomUUID() : '42',
-        attemptId: crypto.randomUUID(),
-        card: kind === 'rule' ? (saved.card || 'blue') : 'blue'
-      };
-      const { key, attemptId, card } = pending;
-      // Keep the attempt stable across uncertain delivery and reload.
-      persist({ pending });
-      const result = await request('/pay', { key, attemptId, card });
-      persist({ pending: null, revealAt: pending.kind === 'first' ? Date.now() + 1000 : 0 });
-      progress = result.progress;
+      receive(await request('/vote', {choice}));
     } catch (error) {
-      showError([404, 409, 410].includes(error.status) ? 'This classroom room is no longer available. Ask for the current QR code.'
-        : error.status === 429 ? 'Wait a moment and try again.'
-        : 'Could not confirm delivery. Try again.');
-    } finally {
-      busy = false;
-      render();
-      if (kind === 'retry' && !el('tryRule').hidden) el('tryRule').focus();
-    }
-  }
-
-  function updateChoice(changes) {
-    try {
-      persist(changes);
-      showError('');
-      render();
-    } catch {
-      showError('Could not save this step. Allow tab storage and try again.');
-    }
-  }
-
-  el('nameForm').addEventListener('submit', event => {
-    event.preventDefault();
-    const name = el('givenName').value.trim().normalize('NFC');
-    el('nameError').hidden = nameIsValid(name);
-    el('givenName').setAttribute('aria-invalid', String(!el('nameError').hidden));
-    if (el('nameError').hidden) join({ name });
-    else el('givenName').focus();
-  });
-  el('givenName').addEventListener('input', () => {
-    if (el('nameError').hidden || !nameIsValid(el('givenName').value.trim().normalize('NFC'))) return;
-    el('nameError').hidden = true;
-    el('givenName').removeAttribute('aria-invalid');
-  });
-  el('joinAnon').addEventListener('click', () => {
-    primeCluckAudio();
-    join({ anon: true, clue: deviceClue() });
-  });
-  document.addEventListener('click', () => {
-    if (student?.chicken && audioContext?.state !== 'running') primeCluckAudio();
-  });
-  el('pay').addEventListener('click', () => {
-    if (el('pay').disabled || el('pay').hidden) return;
-    pay(progress.coffee ? 'retry' : 'first');
-  });
-  el('tryRule').addEventListener('click', () => {
-    updateChoice({ stage: 'rule' });
-    if (!el('rule').hidden) el('blueCard').focus();
-  });
-  el('blueCard').addEventListener('click', () => updateChoice({ card: 'blue' }));
-  el('greenCard').addEventListener('click', () => updateChoice({ card: 'green' }));
-  el('rulePay').addEventListener('click', () => pay('rule'));
-  el('done').addEventListener('click', () => {
-    updateChoice({ stage: 'done' });
-    if (!el('finished').hidden) el('thanks').focus();
-  });
-  el('reconnect').addEventListener('click', connect);
-  window.addEventListener('hashchange', () => location.reload());
-
-  async function connect() {
-    if (!link || busy) return render();
-    busy = true;
-    connectionFailed = false;
-    showError('');
-    try {
-      saved = JSON.parse(sessionStorage.getItem(storageKey)) || {};
-      render();
-      if (saved.studentToken) {
-        student = await request('/student');
-        progress = student.progress || blankProgress;
-        scheduleCluckPoll();
-      }
-    } catch (error) {
-      if (error.status === 401 || error.status === 403) {
-        try {
-          persist({ studentToken: null, clientNonce: null, pending: null, revealAt: 0, stage: null, card: null, lastCluck: null });
-        } catch {
-          connectionFailed = true;
-          showError('Could not reset this tab. Allow tab storage and try again.');
-        }
-      } else {
-        connectionFailed = true;
-        showError('Could not open this room. Try reconnecting or scan the current QR code.');
-      }
+      el('error').textContent = error.status === 409 ? 'This vote is closed or already recorded.'
+        : 'Could not confirm your vote. Try again.';
     } finally {
       busy = false;
       render();
     }
   }
 
-  connect();
+  async function poll() {
+    if (!saved.studentToken || busy || reading) return;
+    reading = true;
+    const revision = voteRevision;
+    try {
+      const data = await request('/student');
+      if (revision === voteRevision) receive(data);
+    } catch(error) {
+      if (revision === voteRevision && [401,403,404,410].includes(error.status)) {
+        persist({studentToken:null,clientNonce:null,lastCluck:null,lastRevealCluck:null});
+        student = null;
+        roomClosed = error.status === 404 || error.status === 410;
+        render();
+      }
+    } finally { reading = false; }
+  }
+
+  el('joinBtn').onclick = () => join(false);
+  el('joinAnon').onclick = () => join(true);
+  el('voteYes').onclick = () => vote('yes');
+  el('voteNo').onclick = () => vote('no');
+  addEventListener('pointerdown', () => { if (student?.chicken) primeCluckAudio(); });
+  addEventListener('hashchange', () => location.reload());
+  if (storageKey) {
+    try { saved = JSON.parse(sessionStorage.getItem(storageKey)) || {}; } catch {}
+  }
+  render();
+  poll();
+  setInterval(poll, 500);
   </script>
 </body>
 </html>

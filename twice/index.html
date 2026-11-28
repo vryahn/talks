@@ -140,7 +140,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .projector-nav:disabled { opacity:.36; cursor:default; }
 
   /* The same coffee anchors the opening, checkout, and receipt. */
-  .cover h1 { font-size:150px; }
+  .cover .body { grid-template-columns:55fr 45fr; gap:64px; }
+  .cover .receipt-stack { justify-self:center; }
+  .cover .footer-nav { grid-column:2; }
+  .cover-identity { display:flex; align-items:center; gap:28px; margin-top:36px; }
+  .cover-identity .monogram { font-size:76px; }
+  .cover-identity img { width:235px; height:78px; object-fit:contain; object-position:left center; }
+  .cover-identity .divider { width:2px; height:57px; background:var(--line); }
   .subtitle { font-size:40px; margin-top:38px; }
   .byline { font-size:26px; color:var(--muted); margin-top:64px; }
   .receipt-stack { position:relative; width:544px; height:450px; }
@@ -178,6 +184,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     content:""; position:absolute; height:6px; left:-20px; right:-40px; bottom:-23px;
     background:currentColor; border-radius:8px;
   }
+  .control-comparison {
+    margin-top:54px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:34px;
+  }
+  .control-card {
+    display:grid; grid-template-rows:auto 376px 116px; align-items:center; gap:20px;
+    padding:32px 42px; border:2px solid var(--line); border-radius:24px; background:#fff;
+  }
+  .control-card h2 { margin:0; font:700 39px/1.2 var(--sans); }
+  .control-location { color:var(--muted); font:500 26px/1.2 var(--mono); margin-bottom:8px; }
+  .control-result { align-self:start; text-align:center; font-size:36px; font-weight:700; }
+  .control-result small { display:block; margin-top:9px; color:var(--muted); font:400 27px/1.3 var(--sans); }
+  .control-card .phone { zoom:.48; }
+  .control-card .elevator { zoom:.51; }
   .phone {
     justify-self:center; width:460px; min-height:700px; padding:62px 32px 34px;
     display:flex; flex-direction:column; justify-content:center; gap:36px; position:relative;
@@ -198,11 +217,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     width:39px; height:39px; position:absolute; right:25px; border-radius:50%;
     border:5px solid #FFFFFF61; border-top-color:#fff;
   }
-  .building .spinner { animation:spin .9s linear 3; }
-  @keyframes spin { to { transform:rotate(1turn); } }
-
   /* The lamp remains lit during all three press pulses. */
-  .definition { font-size:38px; color:var(--muted); margin-top:52px; max-width:860px; }
   .elevator {
     justify-self:center; display:grid; place-items:center; width:364px; height:592px;
     border:5px solid #A39B91; border-radius:56px; background:linear-gradient(145deg,#FBF9F6,#D8D0C5);
@@ -284,89 +299,125 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   @keyframes new-key { from { opacity:0; transform:translateY(17px); } to { opacity:1; transform:none; } }
   .source { position:absolute; left:0; right:0; bottom:6px; color:var(--muted); font-size:25px; }
 
-  .layers { position:absolute; left:0; right:0; top:267px; height:420px; display:grid; align-content:end; justify-items:center; }
-  .base {
-    width:100%; min-height:233px; padding:36px 45px; color:#fff; background:var(--ink);
-    border-radius:17px; border-bottom:18px solid #061C25;
+  .rule-slide .body {
+    bottom:130px; display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; gap:30px;
   }
-  .base p, .top-layer { font:600 50px/1.2 var(--serif); }
-  .base .rule { margin-top:20px; font:500 34px/1.35 var(--mono); }
-  .top-layer {
-    width:81%; min-height:118px; padding:24px 45px; border-radius:16px 16px 0 0;
-    color:#fff; background:var(--accent); border-bottom:9px solid #9C3109;
+  .rule-slide h1 { font-size:90px; }
+  .rule-metric { margin-top:31px; font:650 45px/1.12 var(--sans); letter-spacing:-.027em; }
+  .rule-range, .rule-axis, .rule-example {
+    display:grid; grid-template-columns:255px minmax(0,1fr) 255px; column-gap:28px;
+    align-items:center; text-align:center;
   }
-  .building .base { animation:arrive .62s .20s both; }
-  .building .top-layer { animation:drop .65s 1.05s both; }
-  .lesson { position:absolute; left:0; bottom:32px; font-size:43px; font-weight:600; }
-  .building .lesson { animation:arrive .4s 1.8s both; }
+  .rule-range { position:relative; isolation:isolate; margin-top:36px; }
+  .rule-range::before {
+    content:""; position:absolute; inset:-8px 0; z-index:-1; border-radius:7px;
+    background:color-mix(in srgb, var(--warm) 48%, var(--paper));
+  }
+  .rule-floor, .rule-limit { display:grid; gap:6px; padding:10px 0; }
+  .rule-floor strong, .rule-limit strong { font:700 54px/1 var(--sans); letter-spacing:-.055em; }
+  .rule-floor span, .rule-limit span, .rule-ticks {
+    color:var(--muted); font:500 23px/1.2 var(--mono);
+  }
+  .rule-room { color:var(--accent); font-size:32px; font-weight:700; }
+  .rule-room::after {
+    content:""; display:block; margin-top:10px; height:18px;
+    border:3px solid var(--accent); border-top:0;
+  }
+  .rule-examples {
+    margin:0; display:grid; grid-template-rows:auto auto repeat(3,minmax(0,1fr));
+  }
+  .rule-examples figcaption {
+    display:flex; justify-content:space-between; gap:24px; align-items:baseline;
+    margin-bottom:26px; font:650 29px/1.16 var(--sans);
+  }
+  .rule-examples figcaption small { color:var(--muted); font:500 21px/1.2 var(--mono); }
+  .rule-ticks {
+    grid-column:2; position:relative; height:36px; border-bottom:1px solid var(--line);
+  }
+  .rule-ticks span { position:absolute; top:0; transform:translateX(-50%); }
+  .rule-ticks span:first-child { left:0; }
+  .rule-ticks span:nth-child(2) { left:50%; }
+  .rule-ticks span:last-child { left:100%; }
+  .rule-example {
+    border-bottom:1px solid var(--line); font:700 41px/1 var(--sans);
+    letter-spacing:-.035em; font-variant-numeric:tabular-nums;
+  }
+  .rule-example strong { color:var(--accent); }
+  .rule-interval { position:relative; height:35px; border-right:2px solid var(--accent); }
+  .rule-interval::before {
+    content:""; position:absolute; left:var(--start); right:0; top:50%;
+    border-top:4px solid var(--accent); transform:translateY(-50%);
+  }
+  .rule-interval::after {
+    content:""; position:absolute; left:var(--start); top:50%; width:14px; height:14px;
+    background:var(--ink); border-radius:50%; transform:translate(-50%,-50%);
+  }
+  .rule-slide .lesson { margin-top:21px; color:var(--muted); font:400 italic 43px/1.14 var(--serif); }
   @keyframes arrive { from { opacity:0; transform:translateY(18px); } to { opacity:1; transform:none; } }
-  @keyframes drop { from { opacity:0; transform:translateY(-82px); } to { opacity:1; transform:none; } }
 
-  .closing h1 { font-size:100px; }
-  .order {
-    position:absolute; top:283px; left:0; width:1100px; min-height:198px;
-    display:grid; grid-template-columns:140px 1fr auto; align-items:center; gap:35px;
-    padding:30px 35px; border:3px solid var(--line); border-radius:28px; background:#fff;
+  .activity .body { display:grid; grid-template-rows:auto minmax(0,1fr); gap:42px; }
+  .activity.phase-join h1 { text-align:center; }
+  .activity-join { display:grid; justify-items:center; align-content:center; gap:34px; }
+  .join-qr { display:block; padding:22px; background:#fff; }
+  .join-qr canvas { display:block; width:432px; height:432px; image-rendering:pixelated; }
+  .participant-dots, .result-dots {
+    display:grid; grid-template-columns:repeat(10, 36px); gap:15px; justify-content:center; min-height:36px;
   }
-  .order-art { display:grid; place-items:center; width:140px; height:128px; background:var(--warm); border-radius:17px; color:var(--accent); }
-  .order-art .cup { transform:scale(.58); }
-  .order .amount { text-align:left; font-size:35px; }
-  .paid { padding:13px 23px; background:var(--ink); color:#fff; border-radius:15px; font:500 37px/1.2 var(--mono); }
-  .contacts {
-    position:absolute; top:283px; right:0; display:grid; grid-template-columns:repeat(2,234px); gap:28px;
-    text-align:center; font-size:32px; font-weight:600;
+  .participant-dot, .vote-dot {
+    width:36px; height:36px; border-radius:50%; background:var(--ink);
+    display:grid; place-items:center;
   }
+  .participant-dots { display:flex; flex-wrap:wrap; max-width:495px; }
+  .participant-dot { background:var(--accent); animation:arrive .28s ease both; }
+  .activity-example { align-self:center; display:grid; grid-template-columns:minmax(0,1fr) 440px; gap:86px; align-items:center; }
+  .activity-example:has(.quiz-timer[hidden]) {
+    grid-template-columns:minmax(0,1fr); width:min(100%,1180px); justify-self:center;
+  }
+  .account-statement {
+    padding:40px 44px; border:2px solid var(--line); border-radius:20px; background:#fff;
+  }
+  .statement-title { font:650 43px/1.15 var(--serif); margin-bottom:32px; }
+  .statement-row {
+    display:grid; grid-template-columns:1fr 170px 180px; align-items:center;
+    gap:24px; min-height:99px; border-top:2px solid var(--line); font-weight:650;
+  }
+  .statement-row span:nth-child(2) { text-align:right; font:500 32px/1.2 var(--mono); }
+  .statement-status { justify-self:end; padding:7px 15px; background:#F0F4F4; border-radius:8px; font-size:26px; }
+  .statement-status.pending { color:var(--accent); background:var(--warm); }
+  .statement-detail { border-top:2px solid var(--line); padding-top:30px; color:var(--muted); font-size:28px; }
+  .quiz-timer { text-align:center; }
+  .quiz-timer output { display:block; font:700 132px/.95 var(--sans); color:var(--accent); font-variant-numeric:tabular-nums; }
+  .quiz-timer p { margin-top:26px; font-size:30px; }
+  .activity-results { display:grid; grid-template-rows:1fr auto; gap:26px; }
+  .result-lanes { display:grid; grid-template-columns:1fr 1fr; gap:42px; }
+  .result-lane { padding:28px; border:2px solid var(--line); border-radius:18px; text-align:center; }
+  .result-lane h2 { margin:0; font:650 53px/1.1 var(--serif); }
+  .result-lane .count { display:block; margin:23px 0 29px; font:700 68px/1 var(--sans); }
+  .result-lane.yes { background:#F0F4F4; }
+  .result-lane.no { background:#fff; }
+  .result-lane.no .vote-dot { background:var(--accent); }
+  .vote-dot.chicken { background:var(--warm); font-size:31px; }
+  .result-lane.no .vote-dot.chicken { background:var(--warm); }
+  .result-abstentions { display:flex; justify-content:center; align-items:center; gap:20px; color:var(--muted); font-size:24px; }
+  .result-abstentions .result-dots { display:flex; flex-wrap:wrap; max-width:1040px; min-height:0; }
+  .result-abstentions .vote-dot { width:25px; height:25px; background:var(--line); font-size:22px; }
+
+  .closing-grid {
+    display:grid; grid-template-columns:60fr 40fr; gap:55px; align-items:center; height:calc(100% - 72px);
+  }
+  .closing-line { margin-top:58px; max-width:880px; font:400 italic 62px/1.14 var(--serif); }
+  .questions { margin-top:32px; color:var(--muted); font-size:33px; }
+  .contacts { display:grid; justify-items:center; gap:22px; text-align:center; font-size:30px; font-weight:600; }
+  .contact-codes { display:grid; grid-template-columns:repeat(2,234px); gap:28px; }
   .contacts figure { margin:0; }
   .contacts svg { display:block; width:234px; height:234px; margin:0 0 9px; background:#fff; }
-  .closing-line { position:absolute; left:0; top:600px; font:400 italic 62px/1.14 var(--serif); }
-  .questions { position:absolute; left:0; top:680px; color:var(--muted); font-size:33px; }
   .credits {
-    position:absolute; left:0; right:0; bottom:0; padding-top:10px; border-top:1px solid var(--line);
-    color:var(--muted); text-align:center; font:400 32px/1.35 var(--sans);
+    position:absolute; inset:auto 0 3px; display:flex; gap:10px; justify-content:flex-end; align-items:center;
+    color:var(--muted); font:400 23px/1.35 var(--sans);
   }
-  .credits strong { display:block; font-weight:600; }
-  .credits span { white-space:nowrap; }
-  .credits img { width:1em; height:1em; vertical-align:-.12em; }
-  .building .paid { animation:arrive .42s .2s both; }
+  .credits img { display:block; width:23px; height:23px; }
 
   [hidden] { display:none !important; }
-  .class-room .body { bottom:465px; }
-  .class-room .receipt-stack { scale:.57; transform-origin:left center; }
-  .join-qr { position:absolute; right:120px; top:177px; width:248px; text-align:center; font-size:32px; }
-  .join-qr canvas { display:block; width:248px; height:248px; margin-bottom:14px; image-rendering:pixelated; }
-  .join-wall, .live-strip { position:absolute; left:120px; right:120px; }
-  .join-wall { bottom:94px; }
-  .live-strip { top:696px; }
-  #rule-strip { top:689px; }
-  .live-count { margin-bottom:6px; font:500 32px/1.1 var(--mono); }
-  .live-chips { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
-  .live-chip {
-    padding:5px 12px; border:2px solid var(--line); border-radius:10px; background:#fff;
-    font-size:32px; line-height:1.12; overflow-wrap:anywhere;
-  }
-  .live-chip strong { display:block; font-weight:700; }
-  .live-chip span { display:block; color:var(--muted); }
-  .live-chip.warning span { color:var(--accent); }
-  .live-chip.entering { animation:arrive .24s ease both; }
-  .join-wall .live-chip.chicken.entering { animation:chicken-pop .27s ease both; }
-  @keyframes chicken-pop {
-    from { opacity:0; transform:scale(.96); }
-    70% { opacity:1; transform:scale(1.012); }
-    to { opacity:1; transform:none; }
-  }
-  .slide .live-chip.chicken.clucking { outline:3px solid var(--accent); animation:cluck-wiggle .28s ease both; }
-  @keyframes cluck-wiggle {
-    0%, 100% { rotate:0deg; }
-    30% { rotate:-2deg; }
-    68% { rotate:2deg; }
-  }
-  .with-coffee .flow { top:218px; height:330px; }
-  .with-coffee .shop-art { min-height:188px; }
-  .with-coffee .source { top:559px; bottom:auto; }
-  .with-rule .layers { top:218px; height:293px; }
-  .with-rule .base { min-height:187px; padding:20px 45px; }
-  .with-rule .top-layer { min-height:100px; padding:15px 45px; }
-  .with-rule .lesson { top:529px; bottom:auto; }
 
   @media (prefers-reduced-motion:reduce), print {
     *, *::before, *::after { animation:none !important; transition:none !important; }
@@ -383,15 +434,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     .slide:last-child { break-after:auto; }
     .projector-nav { display:none !important; }
     .class-display { display:none !important; }
-    .class-room .body { bottom:112px; }
-    .class-room .receipt-stack { scale:1; }
-    .with-coffee .flow { top:276px; height:468px; }
-    .with-coffee .shop-art { min-height:300px; }
-    .with-coffee .source { top:auto; bottom:6px; }
-    .with-rule .layers { top:267px; height:420px; }
-    .with-rule .base { min-height:233px; padding:36px 45px; }
-    .with-rule .top-layer { min-height:118px; padding:24px 45px; }
-    .with-rule .lesson { top:auto; bottom:32px; }
+    .activity .activity-example, .activity .activity-example[hidden] {
+      display:grid !important; grid-template-columns:minmax(0,1fr); width:min(100%,1180px); justify-self:center;
+    }
+    .activity .question-title[hidden] { display:inline !important; }
   }
 </style>
 </head>
@@ -399,39 +445,47 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <main id="stage">
   <section class="slide cover active">
     <div class="body split">
-      <div>
-        <h1><span class="line">Did I just pay</span> <span class="line accent">twice?</span></h1>
-        <p class="subtitle">Idempotency, explained with one coffee</p>
-        <p class="byline">Bryan Rodríguez Abarca · Advanced English · ENALLT–UNAM</p>
+      <div class="cover-copy">
+        <div>
+          <h1><span class="line">Did I just pay</span> <span class="line accent">twice?</span></h1>
+          <p class="subtitle">Idempotency, explained with one coffee</p>
+          <p class="byline">Bryan Rodríguez Abarca · Advanced English · ENALLT–UNAM</p>
+          <div class="cover-identity"><span class="divider" aria-hidden="true"></span></div>
+        </div>
       </div>
       <div class="receipt-stack">
         <p class="receipt-paper back">Coffee · $45 MXN <span class="receipt-stamp">?</span></p>
         <p class="receipt-paper">Coffee · $45 MXN</p>
       </div>
     </div>
-    <div class="class-display join-qr" hidden>
-      <canvas aria-label="Scan to join the coffee demo" role="img"></canvas>
-      <p>Join the coffee demo. No real money.</p>
-    </div>
-    <div class="class-display join-wall live-chips" hidden></div>
   </section>
   <section class="slide">
-    <div class="body split">
-      <h1><span class="line">Did I just pay</span> <span class="line accent">twice?</span></h1>
-      <div class="phone">
-        <div class="phone-art" aria-hidden="true"><div class="cup"></div></div>
-        <p class="amount">Coffee · $45 MXN</p>
-        <p class="pay">Pay<span class="spinner" aria-hidden="true"></span></p>
+    <div class="body">
+      <h1>You pressed Pay. <span class="accent">The app froze.</span></h1>
+      <div class="control-comparison">
+        <div class="control-card">
+          <header>
+            <p class="control-location">In the app</p>
+            <h2>Button lock</h2>
+          </header>
+          <div class="phone" aria-hidden="true">
+            <div class="phone-art"><div class="cup"></div></div>
+            <p class="amount">Coffee · $45 MXN</p>
+            <p class="pay">Pay<span class="spinner"></span></p>
+          </div>
+          <p class="control-result">Blocks extra taps while sending.</p>
+        </div>
+        <div class="control-card">
+          <header>
+            <p class="control-location">On the server</p>
+            <h2>Idempotency</h2>
+          </header>
+          <div class="elevator" aria-hidden="true"><div class="elevator-button"></div></div>
+          <p class="control-result">Same payment number. One charge.
+            <small>Like pressing a lit elevator button again. One call.</small>
+          </p>
+        </div>
       </div>
-    </div>
-  </section>
-  <section class="slide">
-    <div class="body split">
-      <div>
-        <h1><span class="line">Press again.</span> <span class="line">Nothing new</span> <span class="line">happens.</span></h1>
-        <p class="definition">Idempotency: repeat the action, same effect.</p>
-      </div>
-      <div class="elevator" aria-hidden="true"><div class="elevator-button"></div></div>
     </div>
   </section>
   <section class="slide flow-slide">
@@ -454,9 +508,6 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
       </div>
       <p class="source">Stripe keeps the key for at least 24 hours · docs.stripe.com</p>
-    </div>
-    <div class="class-display live-strip" id="coffee-strip" hidden>
-      <p class="live-count"></p><div class="live-chips"></div>
     </div>
   </section>
   <section class="slide flow-slide">
@@ -483,49 +534,90 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <p class="source">Mercado Pago, 2023: more duplicate payments and refunds · key now required</p>
     </div>
   </section>
-  <section class="slide">
+  <section class="slide rule-slide">
     <div class="body">
-      <h1><span class="line">Fixed rules first.</span> <span class="line">AI adds a check.</span></h1>
-      <div class="layers">
-        <p class="top-layer">AI · on top</p>
-        <div class="base">
-          <p>Fixed rules · measured</p>
-          <p class="rule">same card · same amount · same shop · 10 s → check</p>
-        </div>
+      <header>
+        <h1>Fixed rules first. <span class="accent">AI adds a check.</span></h1>
+        <p class="rule-metric">Share of duplicate payment attempts stopped</p>
+      </header>
+      <div class="rule-range">
+        <p class="rule-floor"><strong>X%</strong> <span>Protected floor</span></p>
+        <p class="rule-room">Room for AI to help</p>
+        <p class="rule-limit"><strong>100%</strong> <span>Theoretical limit</span></p>
       </div>
+      <figure class="rule-examples">
+        <figcaption>Illustrative examples <small>pp = percentage points</small></figcaption>
+        <div class="rule-axis" aria-hidden="true">
+          <p class="rule-ticks"><span>60%</span><span>80%</span><span>100%</span></p>
+        </div>
+        <p class="rule-example"><b>60%</b><span class="rule-interval" style="--start:0%" aria-hidden="true"></span><strong>40 pp left</strong></p>
+        <p class="rule-example"><b>80%</b><span class="rule-interval" style="--start:50%" aria-hidden="true"></span><strong>20 pp left</strong></p>
+        <p class="rule-example"><b>99.7%</b><span class="rule-interval" style="--start:99.25%" aria-hidden="true"></span><strong>0.3 pp left</strong></p>
+      </figure>
       <p class="lesson">AI can add a check. It can never remove one.</p>
     </div>
-    <div class="class-display live-strip" id="rule-strip" hidden>
-      <p class="live-count"></p><div class="live-chips"></div>
+  </section>
+  <section class="slide activity">
+    <div class="body">
+      <h1><span class="question-title">Is this idempotency?</span><span class="class-display join-title" hidden>Scan for an imaginary coffee.</span></h1>
+      <div class="class-display activity-join" hidden>
+        <a class="join-qr qr-address" target="_blank" rel="noopener" aria-label="Join the coffee vote">
+          <canvas aria-hidden="true"></canvas>
+        </a>
+        <div class="participant-dots" role="img" aria-label="0 participants"></div>
+      </div>
+      <div class="activity-example">
+        <div class="account-statement">
+          <p class="statement-title">Account statement</p>
+          <p class="statement-row"><span>Coffee</span><span>MXN 45</span><span class="statement-status">Paid</span></p>
+          <p class="statement-row"><span>Coffee</span><span>MXN 45</span><span class="statement-status pending">Pending</span></p>
+          <p class="statement-detail">The server got the same payment request twice and returned the same receipt.</p>
+        </div>
+        <div class="class-display quiz-timer" hidden>
+          <output aria-label="Seconds remaining">12</output>
+          <p>Vote on your phone.</p>
+        </div>
+      </div>
+      <div class="class-display activity-results" hidden>
+        <div class="result-lanes">
+          <div class="result-lane yes" data-choice="yes"><h2>Yes · Idempotency</h2><b class="count">0</b><div class="result-dots"></div></div>
+          <div class="result-lane no" data-choice="no"><h2>No · UI control</h2><b class="count">0</b><div class="result-dots"></div></div>
+        </div>
+        <div class="result-abstentions" data-choice="unanswered" hidden><p>Didn’t vote</p><div class="result-dots"></div></div>
+      </div>
     </div>
   </section>
   <section class="slide closing">
     <div class="body">
-      <h1><span class="line">Check the order</span> <span class="line accent">before paying again.</span></h1>
-      <div class="order">
-        <div class="order-art" aria-hidden="true"><div class="cup"></div></div>
-        <p class="amount">Coffee · $45 MXN</p>
-        <p class="paid">Paid ✓</p>
+      <div class="closing-grid">
+        <div>
+          <h1><span class="line">Check the order</span> <span class="line accent">before paying again.</span></h1>
+          <p class="closing-line">AI can raise the floor. It can never be the floor.</p>
+          <p class="questions">Questions?</p>
+        </div>
+        <div class="contacts">
+          <p>Let's keep in touch</p>
+          <div class="contact-codes">
+            <figure>
+              <svg role="img" aria-label="LinkedIn QR code" viewBox="-4 -4 37 37" shape-rendering="crispEdges">
+                <path stroke="#0C2A36" d="M0 0.5h7m1 0h2m1 0h2m4 0h2m3 0h7M0 1.5h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h1m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h3m3 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h1m1 0h3m3 0h2m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m3 0h1m2 0h4M0 8.5h1m3 0h1m1 0h4m2 0h4m1 0h2m1 0h6m2 0h1M0 9.5h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m4 0h2m1 0h1m1 0h7M0 10.5h1m3 0h1m1 0h1m5 0h5m1 0h1m4 0h2m3 0h1M0 11.5h3m1 0h2m1 0h1m1 0h1m3 0h1m3 0h6m1 0h2m1 0h2M2 12.5h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m2 0h2m5 0h1M1 13.5h1m2 0h2m1 0h1m1 0h10m3 0h1m1 0h5M0 14.5h3m1 0h7m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1M4 15.5h2m2 0h1m2 0h2m1 0h5m3 0h1m4 0h2M0 16.5h1m2 0h4m3 0h1m1 0h4m1 0h1m2 0h2m1 0h1m3 0h1M0 17.5h2m2 0h2m1 0h1m1 0h1m1 0h2m2 0h4m3 0h4m1 0h2M2 18.5h3m1 0h2m2 0h2m1 0h3m2 0h1m5 0h1m1 0h1m1 0h1M9 19.5h1m3 0h1m1 0h3m2 0h2m5 0h2M0 20.5h4m2 0h1m3 0h1m1 0h2m3 0h9m2 0h1M8 21.5h1m4 0h8m3 0h1m3 0h1M0 22.5h7m1 0h2m2 0h1m2 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 23.5h1m5 0h1m3 0h1m3 0h7m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h6m1 0h7M0 25.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h2m3 0h2m1 0h1m4 0h1M0 26.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h4m1 0h2m1 0h1m3 0h4M0 27.5h1m5 0h1m2 0h5m2 0h2m2 0h2m2 0h2m1 0h2M0 28.5h7m1 0h2m1 0h1m1 0h2m1 0h2m2 0h5m2 0h1"/>
+              </svg>
+              <figcaption>LinkedIn</figcaption>
+            </figure>
+            <figure>
+              <svg role="img" aria-label="Facebook QR code" viewBox="-4 -4 41 41" shape-rendering="crispEdges">
+                <path stroke="#0C2A36" d="M0 0.5h7m2 0h3m4 0h1m1 0h4m1 0h1m2 0h7M0 1.5h1m5 0h1m2 0h1m5 0h2m1 0h1m2 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h4m2 0h2m3 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h3m4 0h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h5m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h5m2 0h3m1 0h1m4 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h4m4 0h1m2 0h6M0 8.5h1m1 0h5m3 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5M2 9.5h2m5 0h1m1 0h4m1 0h4m3 0h1m2 0h2m1 0h4M0 10.5h2m2 0h1m1 0h1m1 0h2m2 0h6m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2M0 11.5h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1m1 0h3M1 12.5h2m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m2 0h7m2 0h2m1 0h1M0 13.5h1m1 0h2m1 0h1m1 0h1m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1m2 0h1m3 0h3M0 14.5h1m1 0h1m2 0h2m1 0h2m5 0h3m2 0h1m3 0h3m4 0h1M0 15.5h1m1 0h2m3 0h2m1 0h1m1 0h4m5 0h6m2 0h2M0 16.5h1m1 0h3m1 0h1m4 0h2m2 0h3m4 0h1m1 0h2m1 0h2m3 0h1M0 17.5h1m3 0h1m7 0h1m1 0h1m1 0h1m1 0h4m1 0h5m1 0h2m1 0h1M3 18.5h1m1 0h4m1 0h1m2 0h3m2 0h1m1 0h2m5 0h2m1 0h2M0 19.5h2m5 0h2m4 0h2m4 0h5m1 0h1m1 0h6M0 20.5h2m2 0h4m2 0h3m1 0h2m2 0h2m1 0h1m3 0h1m1 0h3m1 0h2M0 21.5h1m1 0h1m2 0h1m2 0h1m2 0h1m2 0h4m2 0h4m2 0h1m5 0h1M0 22.5h1m1 0h2m1 0h2m3 0h1m1 0h1m6 0h1m1 0h2m2 0h1m3 0h3M0 23.5h1m2 0h1m1 0h1m1 0h2m1 0h5m1 0h1m2 0h4m1 0h3m2 0h3M0 24.5h1m1 0h5m2 0h2m2 0h2m1 0h4m2 0h1m1 0h5m2 0h2M8 25.5h1m2 0h1m4 0h5m2 0h2m3 0h1m1 0h1m1 0h1M0 26.5h7m2 0h4m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2M0 27.5h1m5 0h1m1 0h7m2 0h4m2 0h2m3 0h3m1 0h1M0 28.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m2 0h4m1 0h6M0 29.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h1m2 0h3m1 0h1M0 30.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h5m2 0h1m2 0h5m1 0h1M0 31.5h1m5 0h1m2 0h2m1 0h1m1 0h2m5 0h1m6 0h3M0 32.5h7m1 0h2m3 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m1 0h1"/>
+              </svg>
+              <figcaption>Facebook</figcaption>
+            </figure>
+          </div>
+        </div>
       </div>
-      <div class="contacts">
-        <figure>
-          <svg role="img" aria-label="LinkedIn QR code" viewBox="-4 -4 37 37" shape-rendering="crispEdges">
-            <path stroke="#0C2A36" d="M0 0.5h7m1 0h2m1 0h2m4 0h2m3 0h7M0 1.5h1m5 0h1m2 0h2m1 0h1m3 0h2m1 0h1m2 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m3 0h2m1 0h1m1 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h3m1 0h1m3 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h3m1 0h3m3 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h2m1 0h1m1 0h3m3 0h2m1 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m3 0h1m2 0h4M0 8.5h1m3 0h1m1 0h4m2 0h4m1 0h2m1 0h6m2 0h1M0 9.5h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m4 0h2m1 0h1m1 0h7M0 10.5h1m3 0h1m1 0h1m5 0h5m1 0h1m4 0h2m3 0h1M0 11.5h3m1 0h2m1 0h1m1 0h1m3 0h1m3 0h6m1 0h2m1 0h2M2 12.5h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m2 0h2m5 0h1M1 13.5h1m2 0h2m1 0h1m1 0h10m3 0h1m1 0h5M0 14.5h3m1 0h7m1 0h1m2 0h3m2 0h2m2 0h3m1 0h1M4 15.5h2m2 0h1m2 0h2m1 0h5m3 0h1m4 0h2M0 16.5h1m2 0h4m3 0h1m1 0h4m1 0h1m2 0h2m1 0h1m3 0h1M0 17.5h2m2 0h2m1 0h1m1 0h1m1 0h2m2 0h4m3 0h4m1 0h2M2 18.5h3m1 0h2m2 0h2m1 0h3m2 0h1m5 0h1m1 0h1m1 0h1M9 19.5h1m3 0h1m1 0h3m2 0h2m5 0h2M0 20.5h4m2 0h1m3 0h1m1 0h2m3 0h9m2 0h1M8 21.5h1m4 0h8m3 0h1m3 0h1M0 22.5h7m1 0h2m2 0h1m2 0h1m2 0h3m1 0h1m1 0h3m1 0h1M0 23.5h1m5 0h1m3 0h1m3 0h7m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h2m2 0h6m1 0h7M0 25.5h1m1 0h3m1 0h1m2 0h1m1 0h1m3 0h2m3 0h2m1 0h1m4 0h1M0 26.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h4m1 0h2m1 0h1m3 0h4M0 27.5h1m5 0h1m2 0h5m2 0h2m2 0h2m2 0h2m1 0h2M0 28.5h7m1 0h2m1 0h1m1 0h2m1 0h2m2 0h5m2 0h1"/>
-          </svg>
-          <figcaption>LinkedIn</figcaption>
-        </figure>
-        <figure>
-          <svg role="img" aria-label="Facebook QR code" viewBox="-4 -4 41 41" shape-rendering="crispEdges">
-            <path stroke="#0C2A36" d="M0 0.5h7m2 0h3m4 0h1m1 0h4m1 0h1m2 0h7M0 1.5h1m5 0h1m2 0h1m5 0h2m1 0h1m2 0h1m2 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h4m2 0h2m3 0h5m2 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h3m4 0h1m2 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m3 0h5m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m1 0h5m2 0h3m1 0h1m4 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h4m4 0h1m2 0h6M0 8.5h1m1 0h5m3 0h2m1 0h2m2 0h1m1 0h1m2 0h1m1 0h1m1 0h5M2 9.5h2m5 0h1m1 0h4m1 0h4m3 0h1m2 0h2m1 0h4M0 10.5h2m2 0h1m1 0h1m1 0h2m2 0h6m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2M0 11.5h2m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1m1 0h3M1 12.5h2m1 0h3m1 0h1m3 0h1m1 0h1m1 0h1m2 0h7m2 0h2m1 0h1M0 13.5h1m1 0h2m1 0h1m1 0h1m2 0h1m4 0h1m1 0h2m2 0h1m1 0h1m2 0h1m3 0h3M0 14.5h1m1 0h1m2 0h2m1 0h2m5 0h3m2 0h1m3 0h3m4 0h1M0 15.5h1m1 0h2m3 0h2m1 0h1m1 0h4m5 0h6m2 0h2M0 16.5h1m1 0h3m1 0h1m4 0h2m2 0h3m4 0h1m1 0h2m1 0h2m3 0h1M0 17.5h1m3 0h1m7 0h1m1 0h1m1 0h1m1 0h4m1 0h5m1 0h2m1 0h1M3 18.5h1m1 0h4m1 0h1m2 0h3m2 0h1m1 0h2m5 0h2m1 0h2M0 19.5h2m5 0h2m4 0h2m4 0h5m1 0h1m1 0h6M0 20.5h2m2 0h4m2 0h3m1 0h2m2 0h2m1 0h1m3 0h1m1 0h3m1 0h2M0 21.5h1m1 0h1m2 0h1m2 0h1m2 0h1m2 0h4m2 0h4m2 0h1m5 0h1M0 22.5h1m1 0h2m1 0h2m3 0h1m1 0h1m6 0h1m1 0h2m2 0h1m3 0h3M0 23.5h1m2 0h1m1 0h1m1 0h2m1 0h5m1 0h1m2 0h4m1 0h3m2 0h3M0 24.5h1m1 0h5m2 0h2m2 0h2m1 0h4m2 0h1m1 0h5m2 0h2M8 25.5h1m2 0h1m4 0h5m2 0h2m3 0h1m1 0h1m1 0h1M0 26.5h7m2 0h4m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2M0 27.5h1m5 0h1m1 0h7m2 0h4m2 0h2m3 0h3m1 0h1M0 28.5h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h4m2 0h4m1 0h6M0 29.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h2m1 0h2m2 0h1m1 0h1m1 0h1m2 0h3m1 0h1M0 30.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h5m2 0h1m2 0h5m1 0h1M0 31.5h1m5 0h1m2 0h2m1 0h1m1 0h2m5 0h1m6 0h3M0 32.5h7m1 0h2m3 0h1m1 0h1m1 0h1m4 0h3m1 0h2m1 0h1m1 0h1"/>
-          </svg>
-          <figcaption>Facebook</figcaption>
-        </figure>
-      </div>
-      <p class="closing-line">AI can raise the floor. It can never be the floor.</p>
-      <p class="questions">Questions?</p>
       <div class="credits">
-        <strong>Made with AI, decided by a person.</strong>
-        <div>Built with <span><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNjQ3NDhCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q2xhdWRlPC90aXRsZT48cGF0aCBkPSJtNC43MTQ0IDE1Ljk1NTUgNC43MTc0LTIuNjQ3MS4wNzktLjIzMDctLjA3OS0uMTI3NWgtLjIzMDdsLS43ODkzLS4wNDg2LTIuNjk1Ni0uMDcyOS0yLjMzNzUtLjA5NzEtMi4yNjQ2LS4xMjE0LS41NzA3LS4xMjE1LS41MzQzLS43MDQyLjA1NDYtLjM1MjIuNDc5Ny0uMzIxOC42ODYuMDYwOCAxLjUxNzkuMTAzMiAyLjI3NjcuMTU3OCAxLjY1MTQuMDk3MiAyLjQ0NjguMjU1aC4zODg2bC4wNTQ2LS4xNTc5LS4xMzM2LS4wOTcxLS4xMDMyLS4wOTcyTDYuOTczIDkuODM1NmwtMi41NS0xLjY4NzktMS4zMzU2LS45NzE0LS43MjI1LS40OTE4LS4zNjQzLS40NjE0LS4xNTc4LTEuMDA3OC42NTU3LS43MjI1Ljg4MDMuMDYwNy4yMjQ2LjA2MDcuODkyNS42ODYgMS45MDY0IDEuNDc1NCAyLjQ4OTMgMS44MzM2LjM2NDMuMzAzNS4xNDU3LS4xMDMyLjAxODItLjA3MjgtLjE2NC0uMjczMy0xLjM1MzktMi40NDY3LTEuNDQ1LTIuNDg5My0uNjQzNS0xLjAzMi0uMTctLjYxOTRjLS4wNjA3LS4yNTUtLjEwMzItLjQ2NzQtLjEwMzItLjcyODVMNi4yODcuMTMzNSA2LjY5OTcgMGwuOTk1Ny4xMzM2LjQxOS4zNjQyLjYxOTIgMS40MTQ3IDEuMDAxOCAyLjIyODIgMS41NTQzIDMuMDI5Ni40NTUzLjg5ODUuMjQyOS44MzE4LjA5MS4yNTVoLjE1Nzl2LS4xNDU3bC4xMjc1LTEuNzA2LjIzNjgtMi4wOTQ3LjIzMDctMi42OTU3LjA3ODktLjc1ODkuMzc2NC0uOTEwNy43NDY4LS40OTE4LjU4MjguMjc5My40Nzk3LjY4Ni0uMDY2OC40NDMzLS4yODUzIDEuODUxNy0uNTU4NiAyLjkwMjEtLjM2NDMgMS45NDI5aC4yMTI1bC4yNDI5LS4yNDI5Ljk4MzUtMS4zMDUzIDEuNjUxNC0yLjA2NDMuNzI4Ni0uODE5Ni44NS0uOTA0Ni41NDY0LS40MzExaDEuMDMyMWwuNzU5IDEuMTI5My0uMzQgMS4xNjU3LTEuMDYyNSAxLjM0NzgtLjg4MDQgMS4xNDE0LTEuMjYyOCAxLjctLjc4OTMgMS4zNi4wNzI5LjEwOTMuMTg4Mi0uMDE4MyAyLjg1MzUtLjYwNyAxLjU0MjEtLjI3OTQgMS44Mzk2LS4zMTU3LjgzMTguMzg4Ni4wOTEuMzk0Ni0uMzI3OC44MDc1LTEuOTY3LjQ4NTctMi4zMDcyLjQ2MTQtMy40MzY0LjgxMzYtLjA0MjUuMDMwNC4wNDg2LjA2MDcgMS41NDgyLjE0NTcuNjYxOC4wMzY0aDEuNjIxbDMuMDE3NS4yMjQ3Ljc4OTIuNTIyLjQ3MzYuNjM3Ni0uMDc5LjQ4NTctMS4yMTQyLjYxOTMtMS42MzkzLS4zODg2LTMuODI1LS45MTA3LTEuMzExMy0uMzI3OWgtLjE4MjJ2LjEwOTNsMS4wOTI5IDEuMDY4NiAyLjAwMzUgMS44MDkyIDIuNTA3NSAyLjMzMTQuMTI3NS41NzY4LS4zMjE4LjQ1NTQtLjM0LS4wNDg2LTIuMjAzOS0xLjY1NzUtLjg1LS43NDY4LTEuOTI0Ni0xLjYyMWgtLjEyNzV2LjE3bC40NDMyLjY0OTYgMi4zNDM2IDMuNTIxNC4xMjE0IDEuMDgwNy0uMTcuMzUyMS0uNjA3MS4yMTI1LS42Njc5LS4xMjE0LTEuMzcyMS0xLjkyNDZMMTQuMzggMTcuOTU5bC0xLjE0MTQtMS45NDI4LS4xMzk3LjA3OS0uNjc0IDcuMjU1Mi0uMzE1Ni4zNzAzLS43Mjg2LjI3OTMtLjYwNzEtLjQ2MTQtLjMyMTgtLjc0NjguMzIxOC0xLjQ3NTMuMzg4Ni0xLjkyNDYuMzE1Ny0xLjUzLjI4NTMtMS45MDA0LjE3LS42MzE0LS4wMTIxLS4wNDI1LS4xMzk3LjAxODItMS40MzI4IDEuOTY3Mi0yLjE3OTYgMi45NDQ2LTEuNzI0MyAxLjg0NTYtLjQxMjguMTY0LS43MTY0LS4zNzA0LjA2NjctLjY2MTguNDAwOC0uNTg4OSAyLjM4Ni0zLjAzNTcgMS40Mzg5LTEuODgyLjkyOS0xLjA4NjgtLjAwNjItLjE1NzloLS4wNTQ2bC02LjMzODUgNC4xMTY0LTEuMTI5My4xNDU3LS40ODU3LS40NTU0LjA2MDgtLjc0NjcuMjMwNy0uMjQyOSAxLjkwNjQtMS4zMTE0WiIvPjwvc3ZnPg==" alt=""> Claude Code</span> (Claude Opus 5.5, Anthropic) and <span><img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNjQ3NDhCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+T3BlbkFJPC90aXRsZT48cGF0aCBkPSJNMjIuMjgxOSA5LjgyMTFhNS45ODQ3IDUuOTg0NyAwIDAgMC0uNTE1Ny00LjkxMDggNi4wNDYyIDYuMDQ2MiAwIDAgMC02LjUwOTgtMi45QTYuMDY1MSA2LjA2NTEgMCAwIDAgNC45ODA3IDQuMTgxOGE1Ljk4NDcgNS45ODQ3IDAgMCAwLTMuOTk3NyAyLjkgNi4wNDYyIDYuMDQ2MiAwIDAgMCAuNzQyNyA3LjA5NjYgNS45OCA1Ljk4IDAgMCAwIC41MTEgNC45MTA3IDYuMDUxIDYuMDUxIDAgMCAwIDYuNTE0NiAyLjkwMDFBNS45ODQ3IDUuOTg0NyAwIDAgMCAxMy4yNTk5IDI0YTYuMDU1NyA2LjA1NTcgMCAwIDAgNS43NzE4LTQuMjA1OCA1Ljk4OTQgNS45ODk0IDAgMCAwIDMuOTk3Ny0yLjkwMDEgNi4wNTU3IDYuMDU1NyAwIDAgMC0uNzQ3NS03LjA3Mjl6bS05LjAyMiAxMi42MDgxYTQuNDc1NSA0LjQ3NTUgMCAwIDEtMi44NzY0LTEuMDQwOGwuMTQxOS0uMDgwNCA0Ljc3ODMtMi43NTgyYS43OTQ4Ljc5NDggMCAwIDAgLjM5MjctLjY4MTN2LTYuNzM2OWwyLjAyIDEuMTY4NmEuMDcxLjA3MSAwIDAgMSAuMDM4LjA1MnY1LjU4MjZhNC41MDQgNC41MDQgMCAwIDEtNC40OTQ1IDQuNDk0NHptLTkuNjYwNy00LjEyNTRhNC40NzA4IDQuNDcwOCAwIDAgMS0uNTM0Ni0zLjAxMzdsLjE0Mi4wODUyIDQuNzgzIDIuNzU4MmEuNzcxMi43NzEyIDAgMCAwIC43ODA2IDBsNS44NDI4LTMuMzY4NXYyLjMzMjRhLjA4MDQuMDgwNCAwIDAgMS0uMDMzMi4wNjE1TDkuNzQgMTkuOTUwMmE0LjQ5OTIgNC40OTkyIDAgMCAxLTYuMTQwOC0xLjY0NjR6TTIuMzQwOCA3Ljg5NTZhNC40ODUgNC40ODUgMCAwIDEgMi4zNjU1LTEuOTcyOFYxMS42YS43NjY0Ljc2NjQgMCAwIDAgLjM4NzkuNjc2NWw1LjgxNDQgMy4zNTQzLTIuMDIwMSAxLjE2ODVhLjA3NTcuMDc1NyAwIDAgMS0uMDcxIDBsLTQuODMwMy0yLjc4NjVBNC41MDQgNC41MDQgMCAwIDEgMi4zNDA4IDcuODcyem0xNi41OTYzIDMuODU1OEwxMy4xMDM4IDguMzY0IDE1LjExOTIgNy4yYS4wNzU3LjA3NTcgMCAwIDEgLjA3MSAwbDQuODMwMyAyLjc5MTNhNC40OTQ0IDQuNDk0NCAwIDAgMS0uNjc2NSA4LjEwNDJ2LTUuNjc3MmEuNzkuNzkgMCAwIDAtLjQwNy0uNjY3em0yLjAxMDctMy4wMjMxbC0uMTQyLS4wODUyLTQuNzczNS0yLjc4MThhLjc3NTkuNzc1OSAwIDAgMC0uNzg1NCAwTDkuNDA5IDkuMjI5N1Y2Ljg5NzRhLjA2NjIuMDY2MiAwIDAgMSAuMDI4NC0uMDYxNWw0LjgzMDMtMi43ODY2YTQuNDk5MiA0LjQ5OTIgMCAwIDEgNi42ODAyIDQuNjZ6TTguMzA2NSAxMi44NjNsLTIuMDItMS4xNjM4YS4wODA0LjA4MDQgMCAwIDEtLjAzOC0uMDU2N1Y2LjA3NDJhNC40OTkyIDQuNDk5MiAwIDAgMSA3LjM3NTctMy40NTM3bC0uMTQyLjA4MDVMOC43MDQgNS40NTlhLjc5NDguNzk0OCAwIDAgMC0uMzkyNy42ODEzem0xLjA5NzYtMi4zNjU0bDIuNjAyLTEuNDk5OCAyLjYwNjkgMS40OTk4djIuOTk5NGwtMi41OTc0IDEuNDk5Ny0yLjYwNjctMS40OTk3WiIvPjwvc3ZnPg==" alt=""> Codex</span> (GPT-6.2 Astra and Sol, OpenAI). Script, choices and final checks: Bryan.</div>
+        <span>Made with AI, decided by a person.</span>
+        <img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNjQ3NDhCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q2xhdWRlPC90aXRsZT48cGF0aCBkPSJtNC43MTQ0IDE1Ljk1NTUgNC43MTc0LTIuNjQ3MS4wNzktLjIzMDctLjA3OS0uMTI3NWgtLjIzMDdsLS43ODkzLS4wNDg2LTIuNjk1Ni0uMDcyOS0yLjMzNzUtLjA5NzEtMi4yNjQ2LS4xMjE0LS41NzA3LS4xMjE1LS41MzQzLS43MDQyLjA1NDYtLjM1MjIuNDc5Ny0uMzIxOC42ODYuMDYwOCAxLjUxNzkuMTAzMiAyLjI3NjcuMTU3OCAxLjY1MTQuMDk3MiAyLjQ0NjguMjU1aC4zODg2bC4wNTQ2LS4xNTc5LS4xMzM2LS4wOTcxLS4xMDMyLS4wOTcyTDYuOTczIDkuODM1NmwtMi41NS0xLjY4NzktMS4zMzU2LS45NzE0LS43MjI1LS40OTE4LS4zNjQzLS40NjE0LS4xNTc4LTEuMDA3OC42NTU3LS43MjI1Ljg4MDMuMDYwNy4yMjQ2LjA2MDcuODkyNS42ODYgMS45MDY0IDEuNDc1NCAyLjQ4OTMgMS44MzM2LjM2NDMuMzAzNS4xNDU3LS4xMDMyLjAxODItLjA3MjgtLjE2NC0uMjczMy0xLjM1MzktMi40NDY3LTEuNDQ1LTIuNDg5My0uNjQzNS0xLjAzMi0uMTctLjYxOTRjLS4wNjA3LS4yNTUtLjEwMzItLjQ2NzQtLjEwMzItLjcyODVMNi4yODcuMTMzNSA2LjY5OTcgMGwuOTk1Ny4xMzM2LjQxOS4zNjQyLjYxOTIgMS40MTQ3IDEuMDAxOCAyLjIyODIgMS41NTQzIDMuMDI5Ni40NTUzLjg5ODUuMjQyOS44MzE4LjA5MS4yNTVoLjE1Nzl2LS4xNDU3bC4xMjc1LTEuNzA2LjIzNjgtMi4wOTQ3LjIzMDctMi42OTU3LjA3ODktLjc1ODkuMzc2NC0uOTEwNy43NDY4LS40OTE4LjU4MjguMjc5My40Nzk3LjY4Ni0uMDY2OC40NDMzLS4yODUzIDEuODUxNy0uNTU4NiAyLjkwMjEtLjM2NDMgMS45NDI5aC4yMTI1bC4yNDI5LS4yNDI5Ljk4MzUtMS4zMDUzIDEuNjUxNC0yLjA2NDMuNzI4Ni0uODE5Ni44NS0uOTA0Ni41NDY0LS40MzExaDEuMDMyMWwuNzU5IDEuMTI5My0uMzQgMS4xNjU3LTEuMDYyNSAxLjM0NzgtLjg4MDQgMS4xNDE0LTEuMjYyOCAxLjctLjc4OTMgMS4zNi4wNzI5LjEwOTMuMTg4Mi0uMDE4MyAyLjg1MzUtLjYwNyAxLjU0MjEtLjI3OTQgMS44Mzk2LS4zMTU3LjgzMTguMzg4Ni4wOTEuMzk0Ni0uMzI3OC44MDc1LTEuOTY3LjQ4NTctMi4zMDcyLjQ2MTQtMy40MzY0LjgxMzYtLjA0MjUuMDMwNC4wNDg2LjA2MDcgMS41NDgyLjE0NTcuNjYxOC4wMzY0aDEuNjIxbDMuMDE3NS4yMjQ3Ljc4OTIuNTIyLjQ3MzYuNjM3Ni0uMDc5LjQ4NTctMS4yMTQyLjYxOTMtMS42MzkzLS4zODg2LTMuODI1LS45MTA3LTEuMzExMy0uMzI3OWgtLjE4MjJ2LjEwOTNsMS4wOTI5IDEuMDY4NiAyLjAwMzUgMS44MDkyIDIuNTA3NSAyLjMzMTQuMTI3NS41NzY4LS4zMjE4LjQ1NTQtLjM0LS4wNDg2LTIuMjAzOS0xLjY1NzUtLjg1LS43NDY4LTEuOTI0Ni0xLjYyMWgtLjEyNzV2LjE3bC40NDMyLjY0OTYgMi4zNDM2IDMuNTIxNC4xMjE0IDEuMDgwNy0uMTcuMzUyMS0uNjA3MS4yMTI1LS42Njc5LS4xMjE0LTEuMzcyMS0xLjkyNDZMMTQuMzggMTcuOTU5bC0xLjE0MTQtMS45NDI4LS4xMzk3LjA3OS0uNjc0IDcuMjU1Mi0uMzE1Ni4zNzAzLS43Mjg2LjI3OTMtLjYwNzEtLjQ2MTQtLjMyMTgtLjc0NjguMzIxOC0xLjQ3NTMuMzg4Ni0xLjkyNDYuMzE1Ny0xLjUzLjI4NTMtMS45MDA0LjE3LS42MzE0LS4wMTIxLS4wNDI1LS4xMzk3LjAxODItMS40MzI4IDEuOTY3Mi0yLjE3OTYgMi45NDQ2LTEuNzI0MyAxLjg0NTYtLjQxMjguMTY0LS43MTY0LS4zNzA0LjA2NjctLjY2MTguNDAwOC0uNTg4OSAyLjM4Ni0zLjAzNTcgMS40Mzg5LTEuODgyLjkyOS0xLjA4NjgtLjAwNjItLjE1NzloLS4wNTQ2bC02LjMzODUgNC4xMTY0LTEuMTI5My4xNDU3LS40ODU3LS40NTU0LjA2MDgtLjc0NjcuMjMwNy0uMjQyOSAxLjkwNjQtMS4zMTE0WiIvPjwvc3ZnPg==" alt="">
+        <img src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjNjQ3NDhCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+T3BlbkFJPC90aXRsZT48cGF0aCBkPSJNMjIuMjgxOSA5LjgyMTFhNS45ODQ3IDUuOTg0NyAwIDAgMC0uNTE1Ny00LjkxMDggNi4wNDYyIDYuMDQ2MiAwIDAgMC02LjUwOTgtMi45QTYuMDY1MSA2LjA2NTEgMCAwIDAgNC45ODA3IDQuMTgxOGE1Ljk4NDcgNS45ODQ3IDAgMCAwLTMuOTk3NyAyLjkgNi4wNDYyIDYuMDQ2MiAwIDAgMCAuNzQyNyA3LjA5NjYgNS45OCA1Ljk4IDAgMCAwIC41MTEgNC45MTA3IDYuMDUxIDYuMDUxIDAgMCAwIDYuNTE0NiAyLjkwMDFBNS45ODQ3IDUuOTg0NyAwIDAgMCAxMy4yNTk5IDI0YTYuMDU1NyA2LjA1NTcgMCAwIDAgNS43NzE4LTQuMjA1OCA1Ljk4OTQgNS45ODk0IDAgMCAwIDMuOTk3Ny0yLjkwMDEgNi4wNTU3IDYuMDU1NyAwIDAgMC0uNzQ3NS03LjA3Mjl6bS05LjAyMiAxMi42MDgxYTQuNDc1NSA0LjQ3NTUgMCAwIDEtMi44NzY0LTEuMDQwOGwuMTQxOS0uMDgwNCA0Ljc3ODMtMi43NTgyYS43OTQ4Ljc5NDggMCAwIDAgLjM5MjctLjY4MTN2LTYuNzM2OWwyLjAyIDEuMTY4NmEuMDcxLjA3MSAwIDAgMSAuMDM4LjA1MnY1LjU4MjZhNC41MDQgNC41MDQgMCAwIDEtNC40OTQ1IDQuNDk0NHptLTkuNjYwNy00LjEyNTRhNC40NzA4IDQuNDcwOCAwIDAgMS0uNTM0Ni0zLjAxMzdsLjE0Mi4wODUyIDQuNzgzIDIuNzU4MmEuNzcxMi43NzEyIDAgMCAwIC43ODA2IDBsNS44NDI4LTMuMzY4NXYyLjMzMjRhLjA4MDQuMDgwNCAwIDAgMS0uMDMzMi4wNjE1TDkuNzQgMTkuOTUwMmE0LjQ5OTIgNC40OTkyIDAgMCAxLTYuMTQwOC0xLjY0NjR6TTIuMzQwOCA3Ljg5NTZhNC40ODUgNC40ODUgMCAwIDEgMi4zNjU1LTEuOTcyOFYxMS42YS43NjY0Ljc2NjQgMCAwIDAgLjM4NzkuNjc2NWw1LjgxNDQgMy4zNTQzLTIuMDIwMSAxLjE2ODVhLjA3NTcuMDc1NyAwIDAgMS0uMDcxIDBsLTQuODMwMy0yLjc4NjVBNC41MDQgNC41MDQgMCAwIDEgMi4zNDA4IDcuODcyem0xNi41OTYzIDMuODU1OEwxMy4xMDM4IDguMzY0IDE1LjExOTIgNy4yYS4wNzU3LjA3NTcgMCAwIDEgLjA3MSAwbDQuODMwMyAyLjc5MTNhNC40OTQ0IDQuNDk0NCAwIDAgMS0uNjc2NSA4LjEwNDJ2LTUuNjc3MmEuNzkuNzkgMCAwIDAtLjQwNy0uNjY3em0yLjAxMDctMy4wMjMxbC0uMTQyLS4wODUyLTQuNzczNS0yLjc4MThhLjc3NTkuNzc1OSAwIDAgMC0uNzg1NCAwTDkuNDA5IDkuMjI5N1Y2Ljg5NzRhLjA2NjIuMDY2MiAwIDAgMSAuMDI4NC0uMDYxNWw0LjgzMDMtMi43ODY2YTQuNDk5MiA0LjQ5OTIgMCAwIDEgNi42ODAyIDQuNjZ6TTguMzA2NSAxMi44NjNsLTIuMDItMS4xNjM4YS4wODA0LjA4MDQgMCAwIDEtLjAzOC0uMDU2N1Y2LjA3NDJhNC40OTkyIDQuNDk5MiAwIDAgMSA3LjM3NTctMy40NTM3bC0uMTQyLjA4MDVMOC43MDQgNS40NTlhLjc5NDguNzk0OCAwIDAgMC0uMzkyNy42ODEzem0xLjA5NzYtMi4zNjU0bDIuNjAyLTEuNDk5OCAyLjYwNjkgMS40OTk4djIuOTk5NGwtMi41OTc0IDEuNDk5Ny0yLjYwNjctMS40OTk3WiIvPjwvc3ZnPg==" alt="">
+        <span>Claude Code · Codex</span>
       </div>
     </div>
   </section>
@@ -578,6 +670,11 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
     copy.querySelector('.number').textContent = (i + 1) + ' / ' + slides.length;
     copy.querySelector('[data-nav="-1"]').disabled = i === 0;
     copy.querySelector('[data-nav="1"]').disabled = i === slides.length - 1;
+    if (slide.classList.contains('cover')) {
+      const identity = slide.querySelector('.cover-identity');
+      identity.prepend(copy.querySelector('.monogram'));
+      identity.append(copy.querySelector('img'));
+    }
     slide.append(copy);
   });
 
@@ -608,55 +705,31 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
     const local = ['localhost', '127.0.0.1'].includes(location.hostname);
     const endpoint = (local ? location.origin : 'https://talks-api.vryahn.com') + '/twice/rooms';
     const storageKey = 'twice.classroom';
-    let credentials, audio, pending = false, expired = false;
+    let credentials, pending = false, expired = false, drawnRoom;
+    let deadline = 0;
     try { credentials = JSON.parse(sessionStorage.getItem(storageKey)); } catch {}
-    const qr = document.querySelector('.join-qr');
-    const wall = document.querySelector('.join-wall');
-    const coffee = document.querySelector('#coffee-strip');
-    const rule = document.querySelector('#rule-strip');
-    const coffeeLabels = {
-      sending: 'Sending…', noReply: 'No reply', retry: 'Retry 42', charged: '2 requests · 1 charge ✓',
-    };
+    const activity = document.querySelector('.activity');
+    const entry = activity.querySelector('.activity-join');
+    const qr = entry.querySelector('.join-qr');
+    const dots = entry.querySelector('.participant-dots');
+    const joinTitle = activity.querySelector('.join-title');
+    const questionTitle = activity.querySelector('.question-title');
+    const example = activity.querySelector('.activity-example');
+    const timer = example.querySelector('.quiz-timer');
+    const countdown = timer.querySelector('output');
+    const results = activity.querySelector('.activity-results');
+    const lanes = Object.fromEntries([...results.querySelectorAll('[data-choice]')].map(lane => [lane.dataset.choice, lane]));
+    const revealed = new Set();
 
     function remember() {
       try { sessionStorage.setItem(storageKey, JSON.stringify(credentials)); } catch {}
     }
 
-    function prime() {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) return;
-      try {
-        audio ??= new Context();
-        audio.resume().catch(() => {});
-      } catch {}
-    }
-
-    function cluck() {
-      document.querySelectorAll('.slide.active .live-chip.chicken').forEach(chip => {
-        chip.classList.add('clucking');
-        setTimeout(() => chip.classList.remove('clucking'), 280);
-      });
-      if (audio?.state !== 'running') return;
-      for (const [offset, duration, from, to] of [[0,.14,430,175],[.16,.23,525,155]]) {
-        const start = audio.currentTime + offset;
-        const voice = audio.createOscillator();
-        const gain = audio.createGain();
-        voice.type = 'triangle';
-        voice.frequency.setValueAtTime(from, start);
-        voice.frequency.exponentialRampToValueAtTime(to, start + duration);
-        gain.gain.setValueAtTime(.001, start);
-        gain.gain.exponentialRampToValueAtTime(.13, start + .025);
-        gain.gain.exponentialRampToValueAtTime(.001, start + duration);
-        voice.connect(gain).connect(audio.destination);
-        voice.start(start);
-        voice.stop(start + duration);
-      }
-    }
-
     function drawQR() {
-      if (!qr.hidden) return;
+      if (drawnRoom === credentials.room) return;
       const link = new URL('/twice/play/', location.origin);
       link.hash = credentials.room + '.' + credentials.joinCode;
+      qr.href = link.href;
       const code = qrcode(0, 'M');
       code.addData(link.href);
       code.make();
@@ -673,107 +746,118 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
           if (code.isDark(row, column)) ctx.fillRect((column + 4) * unit, (row + 4) * unit, unit, unit);
         }
       }
-      qr.hidden = false;
-      slides[0].classList.add('class-room');
+      drawnRoom = credentials.room;
     }
 
-    function chips(host, entries, label) {
-      const existing = new Map([...host.children].map(chip => [chip.dataset.id, chip]));
-      entries.forEach((entry, i) => {
-        let chip = existing.get(entry.id);
-        existing.delete(entry.id);
-        if (chip?.dataset.eventId !== String(entry.eventId)) {
-          const next = document.createElement('div');
-          next.className = 'live-chip entering';
-          next.addEventListener('animationend', () => next.classList.remove('entering'), { once:true });
-          next.classList.toggle('chicken', !!entry.chicken);
-          next.classList.toggle('warning', !!entry.warning);
-          next.dataset.id = entry.id;
-          next.dataset.eventId = entry.eventId;
-          const name = document.createElement('strong');
-          name.textContent = entry.name;
-          next.append(name);
-          const state = label(entry);
-          if (state) {
-            const line = document.createElement('span');
-            line.textContent = state;
-            next.append(line);
-          }
-          if (chip) chip.replaceWith(next);
-          chip = next;
-        }
-        if (host.children[i] !== chip) host.insertBefore(chip, host.children[i] ?? null);
-      });
-      for (const chip of existing.values()) chip.remove();
+    function renderDots(count) {
+      while (dots.children.length > count) dots.lastElementChild.remove();
+      while (dots.children.length < count) {
+        const dot = document.createElement('span');
+        dot.className = 'participant-dot';
+        dots.append(dot);
+      }
+      dots.setAttribute('aria-label', count + (count === 1 ? ' participant' : ' participants'));
     }
 
-    function strip(host, entries, count, label, slide, activeClass) {
-      host.hidden = !entries.length;
-      slide.classList.toggle(activeClass, !!entries.length);
-      host.querySelector('.live-count').textContent = count;
-      chips(host.querySelector('.live-chips'), entries, label);
-    }
-
-    function render(board, index) {
-      if (index === 0) {
-        wall.hidden = !board.joins.length;
-        chips(wall, board.joins.slice(0, 12), entry => entry.clue && entry.clue.platform + ' · ' + entry.clue.browser);
-      } else if (index === 3) {
-        strip(coffee, board.coffee.slice(0, 8), board.retries + (board.retries === 1 ? ' retry kept one charge' : ' retries kept one charge'),
-          entry => coffeeLabels[entry.state], slides[3], 'with-coffee');
-      } else if (index === 5) {
-        strip(rule, board.rule.slice(0, 8), board.checks + (board.checks === 1 ? ' check asked' : ' checks asked'),
-          entry => {
-            const card = entry.card === 'green' ? 'Green' : 'Blue';
-            return card + (entry.warning ? ' again · Check purchase ⚠' : card === 'Green' ? ' ✓ · no warning' : ' ✓');
-          }, slides[5], 'with-rule');
+    function reveal(participant) {
+      if (!Object.hasOwn(participant, 'choice') || revealed.has(participant.id)) return;
+      revealed.add(participant.id);
+      const lane = lanes[participant.choice ?? 'unanswered'];
+      lane.hidden = false;
+      const group = lane.querySelector('.result-dots');
+      const dot = document.createElement('span');
+      dot.className = 'vote-dot';
+      if (participant.chicken) {
+        dot.classList.add('chicken');
+        dot.textContent = '🐔';
+        dot.setAttribute('aria-label', 'Anonymous Chicken');
+      }
+      group.append(dot);
+      const count = lane.querySelector('.count');
+      if (count) count.textContent = group.children.length;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const area = stage.getBoundingClientRect();
+        const box = dot.getBoundingClientRect();
+        const scale = area.width / 1920;
+        const dx = (area.left + area.width / 2 - box.left - box.width / 2) / scale;
+        const dy = (area.top + area.height / 2 - box.top - box.height / 2) / scale;
+        dot.animate([{ transform:'translate(' + dx + 'px,' + dy + 'px)', opacity:.55 }, { transform:'none', opacity:1 }],
+          { duration:participant.chicken ? 650 : 480, easing:'ease-out' });
       }
     }
 
+    function tick() {
+      if (timer.hidden) return;
+      countdown.value = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+    }
+
+    function render(poll) {
+      const phase = poll?.phase;
+      joinTitle.hidden = entry.hidden = phase !== 'join';
+      questionTitle.hidden = phase === 'join';
+      example.hidden = phase === 'join' || phase === 'results';
+      timer.hidden = phase !== 'vote';
+      results.hidden = phase !== 'results';
+      activity.classList.toggle('phase-join', phase === 'join');
+      if (phase === 'join') {
+        drawQR();
+        renderDots(poll.participants.length);
+      } else if (phase === 'vote') {
+        deadline = performance.now() + poll.closesAt - poll.serverNow;
+        tick();
+      } else if (phase === 'results') {
+        poll.participants.forEach(reveal);
+      }
+    }
+
+    function clearRoom() {
+      credentials = null;
+      expired = true;
+      drawnRoom = null;
+      revealed.clear();
+      try { sessionStorage.removeItem(storageKey); } catch {}
+      renderDots(0);
+      for (const lane of Object.values(lanes)) {
+        lane.querySelector('.result-dots').replaceChildren();
+        const count = lane.querySelector('.count');
+        if (count) count.textContent = '0';
+        else lane.hidden = true;
+      }
+      render();
+    }
+
     async function poll() {
-      if (pending || (expired && current !== 0)) return;
+      if (pending || (expired && slides[current] !== activity)) return;
       pending = true;
       try {
         if (!credentials) {
-          const response = await fetch(endpoint, { method: 'POST' });
+          const response = await fetch(endpoint, { method:'POST' });
           if (!response.ok) return;
           credentials = await response.json();
           expired = false;
           remember();
         }
-        if (current === 0) drawQR();
         const response = await fetch(endpoint + '/' + credentials.room + '/board', {
           cache:'no-store', headers:{ Authorization:'Bearer ' + credentials.boardToken },
         });
-        if (response.status === 404 || response.status === 403) {
-          credentials = null;
-          expired = true;
-          try { sessionStorage.removeItem(storageKey); } catch {}
-          qr.hidden = true;
-          slides[0].classList.remove('class-room');
-          for (const slide of [0, 3, 5]) render({ joins:[], coffee:[], rule:[], retries:0, checks:0 }, slide);
-        } else if (response.ok) {
+        if (response.status === 404 || response.status === 403) clearRoom();
+        else if (response.ok) {
           const board = await response.json();
           if (Number.isInteger(board.revision) && board.revision !== (credentials.revision ?? 0)) {
             credentials.revision = board.revision;
             remember();
             show(board.slide - 1);
           }
-          if (current === 0) drawQR();
-          render(board, current);
-          if (board.cluck && board.cluck !== credentials.lastCluck) {
-            credentials.lastCluck = board.cluck;
-            remember();
-            cluck();
-          }
+          if (slides[current] === activity) render(board.poll);
         }
       } catch {
         // The authored slides stay available if the classroom cannot connect.
       } finally { pending = false; }
     }
 
+    setInterval(tick, 100);
     setInterval(poll, 600);
-    return { poll, prime };
+    return { poll };
   }
 
   addEventListener('resize', fit);
@@ -793,13 +877,14 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
   stage.addEventListener('pointermove', revealNavigation);
   stage.addEventListener('pointerleave', hideNavigation);
   addEventListener('click', event => {
-    classroomDisplay?.prime();
+    if (event.target.closest('.qr-address')) return;
     const button = event.target.closest('.projector-nav');
     if (!button?.disabled) show(current + Number(button?.dataset.nav ?? 1));
   });
   addEventListener('keydown', event => {
     const key = event.key;
     if (!['ArrowRight', ' ', 'PageDown', 'Enter', 'ArrowLeft', 'PageUp', 'Backspace', 'Home', 'f', 'F'].includes(key)) return;
+    if (key === 'Enter' && event.target.closest('.qr-address')) return;
     if ((key === 'Enter' || key === ' ') && stage.classList.contains('pointer-active') &&
         event.target.closest('.slide.active .projector-nav')) return;
     event.preventDefault();
