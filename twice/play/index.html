@@ -95,7 +95,7 @@
       <p id="chickenHint" class="room-note" hidden>Your phone may cluck.</p>
     </section>
     <section id="vote" hidden>
-      <h1>Is this idempotency?</h1>
+      <h1 id="voteTitle">Is this idempotency?</h1>
       <div class="actions" id="choices">
         <button id="voteYes" type="button">Yes · Idempotency</button>
         <button id="voteNo" type="button" class="secondary">No · UI control</button>
@@ -127,7 +127,7 @@
   const storageKey = link && 'twice-student:' + link[1];
   let saved = {};
   let student, audioContext;
-  let busy = false, reading = false, roomClosed = false;
+  let busy = false, reading = false, roomClosed = false, voteClosed = false;
   let voteRevision = 0;
   let cluckTimer;
 
@@ -140,13 +140,20 @@
     const headers = {};
     if (saved.studentToken && path !== '/join') headers.Authorization = 'Bearer ' + saved.studentToken;
     if (payload) headers['Content-Type'] = 'application/json';
-    const response = await fetch(api + '/twice/rooms/' + link[1] + path, {
-      method:payload ? 'POST' : 'GET', headers, cache:'no-store',
-      body:payload ? JSON.stringify(payload) : undefined,
-      signal:AbortSignal.timeout(5000),
-    });
-    if (!response.ok) throw Object.assign(new Error('Request failed'), { status:response.status });
-    return response.json();
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch(api + '/twice/rooms/' + link[1] + path, {
+        method:payload ? 'POST' : 'GET', headers, cache:'no-store',
+        body:payload ? JSON.stringify(payload) : undefined,
+        signal:controller.signal,
+      });
+      if (!response.ok) {
+        const message = path === '/vote' && response.status === 409 ? await response.text() : 'Request failed';
+        throw Object.assign(new Error(message), { status:response.status });
+      }
+      return await response.json();
+    } finally { clearTimeout(timeout); }
   }
 
   function primeCluckAudio() {
@@ -185,17 +192,22 @@
   function render() {
     const phase = student?.poll?.phase ?? 'join';
     const choice = student?.poll?.choice;
+    const finished = student?.slide === 7;
+    const results = phase === 'results';
     el('welcome').hidden = !!student;
-    el('loading').hidden = !busy;
+    el('loading').hidden = !busy && !(saved.studentToken && !student);
+    el('loading').textContent = busy ? 'Opening room…' : 'Connecting…';
     el('missingLink').hidden = !!link && !roomClosed;
     el('join').hidden = !link || roomClosed || !!saved.studentToken || busy;
-    el('waiting').hidden = !student || phase !== 'join';
+    el('waiting').hidden = !student || finished || phase !== 'join';
     el('chickenHint').hidden = !student?.chicken;
-    el('vote').hidden = !student || phase !== 'vote';
-    el('choices').hidden = !!choice;
-    el('voteYes').disabled = el('voteNo').disabled = busy;
-    el('voteStatus').textContent = choice ? 'Vote recorded. Look up.' : '';
-    el('finished').hidden = !student || phase !== 'results';
+    el('vote').hidden = !student || finished || phase === 'join';
+    el('voteTitle').textContent = results ? 'Vote closed. Look up.' : 'Is this idempotency?';
+    el('choices').hidden = !!choice || results;
+    el('voteYes').disabled = el('voteNo').disabled = busy || voteClosed || results;
+    el('voteStatus').textContent = choice ? 'Vote recorded. Look up.'
+      : voteClosed && !results ? 'Voting closed. Look up.' : '';
+    el('finished').hidden = !finished;
   }
 
   function receive(data) {
@@ -229,6 +241,7 @@
     } catch(error) {
       roomClosed = [403,404,409].includes(error.status);
       el('error').textContent = error.status === 409 ? 'Voting has started. Look up.'
+        : error.status === 429 ? 'This room is full. Ask Bryan.'
         : 'Could not join. Check the classroom QR code and try again.';
     } finally {
       busy = false;
@@ -237,7 +250,7 @@
   }
 
   async function vote(choice) {
-    if (busy || student?.poll?.phase !== 'vote' || student.poll.choice) return;
+    if (busy || voteClosed || student?.slide === 7 || student?.poll?.phase !== 'vote' || student.poll.choice) return;
     if (student.chicken) primeCluckAudio();
     busy = true;
     voteRevision++;
@@ -245,7 +258,8 @@
     try {
       receive(await request('/vote', {choice}));
     } catch (error) {
-      el('error').textContent = error.status === 409 ? 'This vote is closed or already recorded.'
+      if (error.status === 409 && error.message === 'voting closed') voteClosed = true;
+      else el('error').textContent = error.status === 409 ? 'This vote is closed or already recorded.'
         : 'Could not confirm your vote. Try again.';
     } finally {
       busy = false;
@@ -264,6 +278,7 @@
       if (revision === voteRevision && [401,403,404,410].includes(error.status)) {
         persist({studentToken:null,clientNonce:null,lastCluck:null,lastRevealCluck:null});
         student = null;
+        voteClosed = false;
         roomClosed = error.status === 404 || error.status === 410;
         render();
       }

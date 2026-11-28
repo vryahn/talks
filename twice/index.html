@@ -132,12 +132,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .footer img { justify-self:end; width:172px; height:44px; object-fit:contain; object-position:right center; }
   .footer-nav { display:flex; align-items:center; gap:14px; }
   .projector-nav {
-    visibility:hidden; width:50px; height:42px; padding:0; border:1px solid var(--line);
+    visibility:hidden; opacity:0; pointer-events:none;
+    width:50px; height:42px; padding:0; border:1px solid var(--muted);
     border-radius:7px; color:var(--muted); background:var(--paper); font:400 34px/1 var(--sans);
     cursor:pointer;
   }
-  #stage.pointer-active .slide.active .projector-nav { visibility:visible; }
-  .projector-nav:disabled { opacity:.36; cursor:default; }
+  .slide.active .projector-nav { visibility:visible; }
+  #stage.pointer-active .slide.active .projector-nav,
+  .slide.active .projector-nav:focus-visible { opacity:1; pointer-events:auto; }
+  .projector-nav:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+  #stage.pointer-active .slide.active .projector-nav:disabled { opacity:.36; cursor:default; }
 
   /* The same coffee anchors the opening, checkout, and receipt. */
   .cover .body { grid-template-columns:55fr 45fr; gap:64px; }
@@ -318,6 +322,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .rule-floor span, .rule-limit span, .rule-ticks {
     color:var(--muted); font:500 23px/1.2 var(--mono);
   }
+  .rule-floor span, .rule-limit span { color:#5B6B81; }
   .rule-room { color:var(--accent); font-size:32px; font-weight:700; }
   .rule-room::after {
     content:""; display:block; margin-top:10px; height:18px;
@@ -378,13 +383,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   }
   .statement-title { font:650 43px/1.15 var(--serif); margin-bottom:32px; }
   .statement-row {
-    display:grid; grid-template-columns:1fr 170px 180px; align-items:center;
+    display:grid; grid-template-columns:1fr 190px 300px; align-items:center;
     gap:24px; min-height:99px; border-top:2px solid var(--line); font-weight:650;
   }
-  .statement-row span:nth-child(2) { text-align:right; font:500 32px/1.2 var(--mono); }
-  .statement-status { justify-self:end; padding:7px 15px; background:#F0F4F4; border-radius:8px; font-size:26px; }
+  .statement-row span:nth-child(2) { text-align:right; font:500 52px/1.2 var(--mono); }
+  .statement-status { justify-self:end; padding:7px 15px; background:#F0F4F4; border-radius:8px; font-size:66px; line-height:1.05; }
   .statement-status.pending { color:var(--accent); background:var(--warm); }
-  .statement-detail { border-top:2px solid var(--line); padding-top:30px; color:var(--muted); font-size:28px; }
+  .statement-detail { border-top:2px solid var(--line); padding-top:30px; color:var(--muted); font-size:36px; }
   .quiz-timer { text-align:center; }
   .quiz-timer output { display:block; font:700 132px/.95 var(--sans); color:var(--accent); font-variant-numeric:tabular-nums; }
   .quiz-timer p { margin-top:26px; font-size:30px; }
@@ -690,14 +695,15 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
     const index = Math.max(0, Math.min(slides.length - 1, next));
     const hash = '#' + (index + 1);
     if (location.hash !== hash) history.replaceState(null, '', hash);
-    if (index === current) return;
-    const forward = index > current;
-    slides.forEach((slide, i) => {
-      slide.classList.toggle('active', i === index);
-      slide.classList.toggle('building', i === index && forward);
-      slide.setAttribute('aria-hidden', String(i !== index));
-    });
-    current = index;
+    if (index !== current) {
+      const forward = index > current;
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+        slide.classList.toggle('building', i === index && forward);
+        slide.setAttribute('aria-hidden', String(i !== index));
+      });
+      current = index;
+    }
     classroomDisplay?.report();
     classroomDisplay?.poll();
   }
@@ -707,7 +713,7 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
     const endpoint = (local ? location.origin : 'https://talks-api.vryahn.com') + '/twice/rooms';
     const storageKey = 'twice.classroom';
     let credentials, pending = false, expired = false, drawnRoom;
-    let deadline = 0;
+    let deadline = Infinity, offlineTimer;
     try { credentials = JSON.parse(sessionStorage.getItem(storageKey)); } catch {}
     const activity = document.querySelector('.activity');
     const entry = activity.querySelector('.activity-join');
@@ -792,7 +798,7 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
       countdown.value = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
     }
 
-    function render(poll) {
+    function render(poll, receivedAt, rtt) {
       const phase = poll?.phase;
       joinTitle.hidden = entry.hidden = phase !== 'join';
       questionTitle.hidden = phase === 'join';
@@ -804,7 +810,8 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
         drawQR();
         renderDots(poll.participants.length);
       } else if (phase === 'vote') {
-        deadline = performance.now() + poll.closesAt - poll.serverNow;
+        const remaining = poll.closesAt - poll.serverNow - rtt; // ponytail: full RTT, never over-show when the response leg is slow
+        deadline = Math.min(deadline, receivedAt + remaining);
         tick();
       } else if (phase === 'results') {
         poll.participants.forEach(reveal);
@@ -815,6 +822,8 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
       credentials = null;
       expired = true;
       drawnRoom = null;
+      deadline = Infinity;
+      clearTimeout(offlineTimer);
       revealed.clear();
       try { sessionStorage.removeItem(storageKey); } catch {}
       renderDots(0);
@@ -827,12 +836,22 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
       render();
     }
 
+    async function request(url, options) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 3000);
+      try {
+        const response = await fetch(url, { ...options, signal:controller.signal });
+        return { status:response.status, data:response.ok ? await response.json() : null };
+      } finally { clearTimeout(timeout); }
+    }
+
     // Keyboard and click navigation tell the server, so the remote's Next continues from here.
     function report() {
       if (!credentials) return;
-      fetch(endpoint + '/' + credentials.room + '/board', {
+      const seq = performance.timeOrigin + performance.now();
+      request(endpoint + '/' + credentials.room + '/board', {
         method:'POST', headers:{ Authorization:'Bearer ' + credentials.boardToken, 'Content-Type':'application/json' },
-        body:JSON.stringify({ slide:current + 1 }),
+        body:JSON.stringify({ slide:current + 1, revision:credentials.revision ?? 0, seq }),
       }).catch(() => {});
     }
 
@@ -841,25 +860,32 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
       pending = true;
       try {
         if (!credentials) {
-          const response = await fetch(endpoint, { method:'POST' });
-          if (!response.ok) return;
-          credentials = await response.json();
+          const { data } = await request(endpoint, { method:'POST' });
+          if (!data) return;
+          credentials = data;
           expired = false;
           remember();
           report();
         }
-        const response = await fetch(endpoint + '/' + credentials.room + '/board', {
+        const sentAt = performance.now();
+        const { status, data:board } = await request(endpoint + '/' + credentials.room + '/board', {
           cache:'no-store', headers:{ Authorization:'Bearer ' + credentials.boardToken },
         });
-        if (response.status === 404 || response.status === 403) clearRoom();
-        else if (response.ok) {
-          const board = await response.json();
+        if (status === 404 || status === 403) clearRoom();
+        else if (board) {
+          const receivedAt = performance.now();
+          clearTimeout(offlineTimer);
+          offlineTimer = setTimeout(render, 8000);
           if (Number.isInteger(board.revision) && board.revision !== (credentials.revision ?? 0)) {
             credentials.revision = board.revision;
             remember();
-            show(board.slide - 1);
+            const target = board.command === 'go' ? board.slide : Math.min(slides.length,
+              Math.max(board.slide, current + (board.command === 'next' ? 2 : 1)));
+            show(target - 1);
+          } else if (board.slide !== current + 1) {
+            report();
           }
-          if (slides[current] === activity) render(board.poll);
+          if (slides[current] === activity) render(board.poll, receivedAt, receivedAt - sentAt);
         }
       } catch {
         // The authored slides stay available if the classroom cannot connect.
@@ -896,8 +922,7 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
     const key = event.key;
     if (!['ArrowRight', ' ', 'PageDown', 'Enter', 'ArrowLeft', 'PageUp', 'Backspace', 'Home', 'f', 'F'].includes(key)) return;
     if (key === 'Enter' && event.target.closest('.qr-address')) return;
-    if ((key === 'Enter' || key === ' ') && stage.classList.contains('pointer-active') &&
-        event.target.closest('.slide.active .projector-nav')) return;
+    if ((key === 'Enter' || key === ' ') && event.target.closest('.slide.active .projector-nav')) return;
     event.preventDefault();
     if (event.repeat) return;
     if (key === 'f' || key === 'F') {

@@ -204,11 +204,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     const headers = {};
     if (key) headers.Authorization = 'Bearer ' + key;
     if (payload) headers['Content-Type'] = 'application/json';
-    return fetch(endpoint + path, {
-      method:payload ? 'POST' : 'GET', headers, cache:'no-store',
-      body:payload ? JSON.stringify(payload) : undefined,
-      signal:AbortSignal.timeout(4000),
-    });
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    try {
+      const response = await fetch(endpoint + path, {
+        method:payload ? 'POST' : 'GET', headers, cache:'no-store',
+        body:payload ? JSON.stringify(payload) : undefined,
+        signal:controller.signal,
+      });
+      return { response, result:response.ok ? await response.json() : null };
+    } finally { clearTimeout(timeout); }
   }
 
   async function poll() {
@@ -216,12 +221,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     reading = true;
     const started = version;
     try {
-      const response = await request();
+      const { response, result } = await request();
       if (started !== version) return;
       if (response.status === 401) { rejectKey(); return; }
       if (!response.ok) throw new Error();
-      const result = await response.json();
-      if (started !== version) return;
       const changed = !authorized || state.room !== result.room;
       authorized = true;
       state = result;
@@ -232,16 +235,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       draw();
     } catch {
       if (started === version) note('Connection lost. Trying again…', true);
-    } finally { reading = false; }
+    } finally { if (started === version) reading = false; }
   }
 
   async function send(path, details = {}) {
     if (!authorized || !state.room || busy) return;
     busy = true;
     version++;
+    reading = false;
     draw();
     try {
-      const response = await request(path, { room:state.room, ...details });
+      const { response, result } = await request(path, { room:state.room, ...details });
       if (response.status === 401) { rejectKey(); return; }
       if (response.status === 429) { note('Wait three seconds between clucks.', true); return; }
       if (response.status === 404 || response.status === 409) {
@@ -250,13 +254,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         return;
       }
       if (!response.ok) throw new Error();
-      state = await response.json();
+      state = result;
       note({ '/cluck':'Cluck sent.', '/start-vote':'Vote started.' }[path] ?? 'Connected');
     } catch { note('Could not send. Try again.', true); }
     finally { busy = false; draw(); poll(); }
   }
 
-  next.onclick = () => send('/slide', { slide:state.slide + 1 });
+  next.onclick = () => send('/next');
   startVote.onclick = () => send('/start-vote');
   cluck.onclick = () => send('/cluck');
   poll();
