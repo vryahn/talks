@@ -1,7 +1,8 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no" class="notranslate">
 <head>
   <meta charset="utf-8">
+  <meta name="google" content="notranslate">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#0C2A36">
@@ -120,13 +121,18 @@
   </main>
   <script>
   const el = id => document.getElementById(id);
+  function setText(id, text) {
+    const element = el(id);
+    if (element.textContent !== text) element.textContent = text;
+  }
+  const setHidden = (id, hidden) => el(id).toggleAttribute('hidden', hidden);
   const link = /^#([a-f0-9]{12})\.([a-f0-9]{6})$/.exec(location.hash);
   const api = ['localhost', '127.0.0.1'].includes(location.hostname)
     ? location.origin
     : 'https://talks-api.vryahn.com';
   const storageKey = link && 'twice-student:' + link[1];
   let saved = {};
-  let student, audioContext;
+  let student, audioContext, cluckBuffer;
   let busy = false, reading = false, roomClosed = false, voteClosed = false;
   let voteRevision = 0;
   let cluckTimer;
@@ -162,31 +168,29 @@
       if (!Context) return;
       audioContext ??= new Context();
       audioContext.resume().catch(() => {});
+      // Chicken Single Alarm Call by Rudmer_Rotteveel (CC0), https://freesound.org/s/316920/
+      cluckBuffer ??= fetch('./chicken.mp3')
+        .then(response => {
+          if (!response.ok) throw new Error('Chicken audio unavailable');
+          return response.arrayBuffer();
+        })
+        .then(bytes => audioContext.decodeAudioData(bytes))
+        .catch(() => { cluckBuffer = undefined; });
     } catch {}
   }
 
-  function playCluck() {
+  async function playCluck() {
     const banner = el('cluckBanner');
-    banner.textContent = '🐔 Bawk!';
+    setText('cluckBanner', '🐔 Bawk!');
     banner.hidden = false;
     clearTimeout(cluckTimer);
     cluckTimer = setTimeout(() => { banner.hidden = true; }, 1200);
-    if (audioContext?.state !== 'running') return;
-    const time = audioContext.currentTime;
-    for (const [offset, duration, from, to] of [[0,.10,560,245],[.13,.12,495,205],[.28,.24,635,175]]) {
-      const start = time + offset;
-      const tone = audioContext.createOscillator();
-      const gain = audioContext.createGain();
-      tone.type = 'triangle';
-      tone.frequency.setValueAtTime(from, start);
-      tone.frequency.exponentialRampToValueAtTime(to, start + duration);
-      gain.gain.setValueAtTime(.001, start);
-      gain.gain.exponentialRampToValueAtTime(.91, start + .015);
-      gain.gain.exponentialRampToValueAtTime(.001, start + duration);
-      tone.connect(gain).connect(audioContext.destination);
-      tone.start(start);
-      tone.stop(start + duration);
-    }
+    const buffer = await cluckBuffer;
+    if (!buffer || audioContext.state !== 'running') return;
+    const sound = audioContext.createBufferSource();
+    sound.buffer = buffer;
+    sound.connect(audioContext.destination);
+    sound.start();
   }
 
   function render() {
@@ -194,34 +198,36 @@
     const choice = student?.poll?.choice;
     const finished = student?.slide === 7;
     const results = phase === 'results';
-    el('welcome').hidden = !!student;
-    el('loading').hidden = !busy && !(saved.studentToken && !student);
-    el('loading').textContent = busy ? 'Opening room…' : 'Connecting…';
-    el('missingLink').hidden = !!link && !roomClosed;
-    el('join').hidden = !link || roomClosed || !!saved.studentToken || busy;
-    el('waiting').hidden = !student || finished || phase !== 'join';
-    el('chickenHint').hidden = !student?.chicken;
-    el('vote').hidden = !student || finished || phase === 'join';
-    el('voteTitle').textContent = results ? 'Vote closed. Look up.' : 'Is this idempotency?';
-    el('choices').hidden = !!choice || results;
-    el('voteYes').disabled = el('voteNo').disabled = busy || voteClosed || results;
-    el('voteStatus').textContent = choice ? 'Vote recorded. Look up.'
-      : voteClosed && !results ? 'Voting closed. Look up.' : '';
-    el('finished').hidden = !finished;
+    setHidden('welcome', !!student);
+    setHidden('loading', !busy && !(saved.studentToken && !student));
+    setText('loading', busy ? 'Opening room…' : 'Connecting…');
+    setHidden('missingLink', !!link && !roomClosed);
+    setHidden('join', !link || roomClosed || !!saved.studentToken || busy);
+    setHidden('waiting', !student || finished || phase !== 'join');
+    setHidden('chickenHint', !student?.chicken);
+    setHidden('vote', !student || finished || phase === 'join');
+    setText('voteTitle', results ? 'Vote closed. Look up.' : 'Is this idempotency?');
+    setHidden('choices', !!choice || results);
+    const disabled = busy || voteClosed || results;
+    el('voteYes').toggleAttribute('disabled', disabled);
+    el('voteNo').toggleAttribute('disabled', disabled);
+    setText('voteStatus', choice ? 'Vote recorded. Look up.'
+      : voteClosed && !results ? 'Voting closed. Look up.' : '');
+    setHidden('finished', !finished);
   }
 
   function receive(data) {
     student = data;
-    let sounds = 0;
+    let firstCluck;
     if (student.chicken) {
       for (const [key, event] of [['lastCluck', data.cluck], ['lastRevealCluck', data.poll?.revealCluck]]) {
         if (!event || event === saved[key]) continue;
         persist({ [key]:event });
-        if (!sounds++) playCluck();
-        else setTimeout(playCluck, 560);
+        if (firstCluck) firstCluck.then(() => setTimeout(playCluck, 1100));
+        else firstCluck = playCluck();
       }
     }
-    el('error').textContent = '';
+    setText('error', '');
     render();
   }
 
