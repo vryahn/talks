@@ -142,7 +142,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   </div>
 </main>
 <script>
-  const titles = ['Title', 'The app froze', 'Payment 42', 'New number', 'Rules and AI', 'Coffee vote', 'Questions'];
+  const titles = ['Title', 'The app froze', 'Payment 42', 'New number', 'Rules and AI', 'Coffee vote', 'Questions', 'Teacher thanks'];
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const endpoint = (local ? location.origin : 'https://talks-api.vryahn.com') + '/twice/presenter';
   const storageKey = 'twice.presenterKey';
@@ -182,8 +182,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   function draw() {
     controls.hidden = !authorized;
     const inactive = busy || !state.room;
-    next.textContent = state.slide === 7 ? 'End' : 'Next';
-    next.disabled = inactive || state.slide === 7;
+    next.textContent = state.slide === titles.length ? 'End' : 'Next';
+    next.disabled = inactive || state.slide === titles.length;
     startVote.disabled = inactive || state.poll?.phase !== 'join';
     startVote.textContent = {vote:'Vote open',results:'Vote closed'}[state.poll?.phase] ?? 'Start vote';
     cluck.disabled = inactive;

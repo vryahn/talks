@@ -229,7 +229,7 @@
   function render() {
     const phase = student?.poll?.phase ?? 'join';
     const choice = student?.poll?.choice;
-    const finished = student?.slide === 7;
+    const finished = student?.slide >= 7;
     const results = phase === 'results';
     setHidden('welcome', !!student);
     setHidden('loading', !busy && !(saved.studentToken && !student));
@@ -290,7 +290,7 @@
   }
 
   async function vote(choice) {
-    if (busy || voteClosed || student?.slide === 7 || student?.poll?.phase !== 'vote' || student.poll.choice) return;
+    if (busy || voteClosed || student?.slide >= 7 || student?.poll?.phase !== 'vote' || student.poll.choice) return;
     if (student.chicken) primeCluckAudio();
     busy = true;
     voteRevision++;
