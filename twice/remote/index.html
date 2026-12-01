@@ -124,6 +124,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .vote-controls { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   #start-vote { background:var(--accent); border-color:var(--accent); color:#fff; }
   #cluck { border-color:var(--ink); }
+  #reset-session { margin-top:16px; color:var(--accent); }
   button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 </style>
 </head>
@@ -137,6 +138,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       <button id="start-vote" type="button">Start vote</button>
       <button id="cluck" type="button">🐔 Cluck</button>
     </div>
+    <button id="reset-session" type="button">Reset session</button>
   </div>
 </main>
 <script>
@@ -155,6 +157,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   const next = document.querySelector('#next');
   const startVote = document.querySelector('#start-vote');
   const cluck = document.querySelector('#cluck');
+  const resetSession = document.querySelector('#reset-session');
   const list = document.querySelector('#slides');
   let state = { room:null, slide:1, revision:0 };
   let authorized = false, busy = false, reading = false, version = 0;
@@ -184,6 +187,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     startVote.disabled = inactive || state.poll?.phase !== 'join';
     startVote.textContent = {vote:'Vote open',results:'Vote closed'}[state.poll?.phase] ?? 'Start vote';
     cluck.disabled = inactive;
+    resetSession.disabled = inactive;
     rows.forEach((row, i) => {
       row.disabled = inactive;
       if (i + 1 === state.slide && state.room) row.setAttribute('aria-current', 'step');
@@ -245,7 +249,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     reading = false;
     draw();
     try {
-      const { response, result } = await request(path, { room:state.room, ...details });
+      const payload = { room:state.room, ...details };
+      const { response, result } = await request(path, payload).catch(error => {
+        if (path !== '/reset') throw error;
+        return request(path, payload);
+      });
       if (response.status === 401) { rejectKey(); return; }
       if (response.status === 429) { note('Wait three seconds between clucks.', true); return; }
       if (response.status === 404 || response.status === 409) {
@@ -255,7 +263,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
       }
       if (!response.ok) throw new Error();
       state = result;
-      note({ '/cluck':'Cluck sent.', '/start-vote':'Vote started.' }[path] ?? 'Connected');
+      note({ '/cluck':'Cluck sent.', '/start-vote':'Vote started.', '/reset':'Session reset.' }[path] ?? 'Connected');
     } catch { note('Could not send. Try again.', true); }
     finally { busy = false; draw(); poll(); }
   }
@@ -263,6 +271,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   next.onclick = () => send('/next');
   startVote.onclick = () => send('/start-vote');
   cluck.onclick = () => send('/cluck');
+  resetSession.onclick = () => {
+    if (confirm('Reset the session? This clears all participants and votes.')) {
+      send('/reset', { revision:state.revision });
+    }
+  };
   poll();
   setInterval(() => { if (key || authorized) poll(); }, 750);
 </script>
