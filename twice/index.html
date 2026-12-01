@@ -385,7 +385,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     font:700 36px/1.1 var(--sans); text-align:center; overflow-wrap:anywhere;
     animation:arrive .28s ease both;
   }
-  .participant-dot.anonymous { background:#F0F4F4; }
+  .participant-dot.anonymous { border-color:transparent; background:transparent; }
+  .participant-dot.anonymous::before {
+    content:""; width:24px; height:24px; border-radius:50%; background:var(--ink);
+  }
   .participant-dots.dense { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
   .participant-dots.dense .participant-dot { min-height:52px; padding:5px 6px; font-size:22px; }
   .activity-example { align-self:center; display:grid; grid-template-columns:minmax(0,1fr) 440px; gap:86px; align-items:center; }
@@ -407,6 +410,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .quiz-timer { text-align:center; }
   .quiz-timer output { display:block; font:700 132px/.95 var(--sans); color:var(--accent); font-variant-numeric:tabular-nums; }
   .quiz-timer p { margin-top:26px; font-size:30px; }
+  .activity.is-voting .body { grid-template-rows:auto minmax(0,1fr) auto; gap:22px; }
+  .activity.is-voting .activity-example { grid-row:2; }
+  .voting-roster { grid-row:3; }
+  .voting-roster .participant-count { display:none; }
+  .activity.is-voting .participant-dots { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; }
+  .activity.is-voting .participant-dot { min-height:44px; padding:4px 8px; font-size:27px; }
+  .activity.is-voting .participant-dots.dense { grid-template-columns:repeat(8,minmax(0,1fr)); }
+  .activity.is-voting .participant-dots.dense .participant-dot { font-size:21px; }
+  .activity.is-voting .account-statement { padding-block:24px; }
+  .activity.is-voting .statement-title { margin-bottom:22px; }
+  .activity.is-voting .statement-row { min-height:76px; }
+  .activity.is-voting .statement-detail { padding-top:20px; }
   .activity-results { display:grid; grid-template-rows:1fr auto; gap:26px; }
   .result-lanes { display:grid; grid-template-columns:1fr 1fr; gap:42px; }
   .result-lane { padding:28px; border:2px solid var(--line); border-radius:18px; text-align:center; }
@@ -415,25 +430,36 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   .result-lane.yes { background:#F0F4F4; }
   .result-lane.no { background:#fff; }
   .result-dots {
-    display:grid; grid-template-columns:repeat(8,76px); grid-auto-rows:76px;
-    gap:10px; justify-content:center; place-items:center;
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-auto-rows:minmax(70px,auto);
+    gap:8px; align-items:center;
   }
   .vote-dot {
+    display:grid; place-items:center; justify-self:center;
     width:43px; height:43px; border-radius:50%; background:var(--ink);
-    display:grid; place-items:center;
   }
   .hand-vote { display:none; }
   .hand-vote-title { margin-bottom:26px; font:650 53px/1.1 var(--serif); text-align:center; }
   .hand-vote .result-lane { margin-top:20px; font:600 36px/1.2 var(--sans); }
   .hand-vote .result-lane b { display:block; margin-bottom:6px; font:650 53px/1.1 var(--serif); }
   .result-lane.no .vote-dot { background:var(--accent); }
-  .result-abstentions { display:flex; justify-content:center; align-items:center; gap:24px; color:var(--muted); font-size:30px; }
+  .result-abstentions { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:24px; color:var(--muted); font-size:30px; }
   .result-abstentions p { white-space:nowrap; }
-  .result-abstentions .result-dots { grid-template-columns:repeat(15,70px); grid-auto-rows:70px; gap:8px; }
+  .result-abstentions .result-dots { grid-template-columns:repeat(6,minmax(0,1fr)); }
   .result-abstentions .vote-dot { width:30px; height:30px; background:var(--line); }
+  .result-dots .vote-dot.named {
+    justify-self:stretch; width:auto; height:auto; min-width:0; min-height:60px; padding:5px 8px;
+    border:2px solid var(--line); border-radius:12px; background:#fff;
+    color:var(--ink); font:700 30px/1.08 var(--sans); text-align:center; overflow-wrap:anywhere;
+  }
   .vote-dot.chicken, .result-lane.no .vote-dot.chicken, .result-abstentions .vote-dot.chicken {
     width:70px; height:70px; background:var(--warm); font-size:62px; line-height:1;
   }
+  .activity-results.dense .result-dots { grid-template-columns:repeat(5,minmax(0,1fr)); grid-auto-rows:minmax(49px,auto); }
+  .activity-results.dense .result-abstentions .result-dots { grid-template-columns:repeat(9,minmax(0,1fr)); }
+  .activity-results.dense .result-lane { padding:22px; }
+  .activity-results.dense .count { margin:12px 0 14px; font-size:54px; }
+  .activity-results.dense .vote-dot.named { min-height:44px; padding:3px 5px; font-size:16px; }
+  .activity-results.dense .vote-dot.chicken { width:49px; height:49px; font-size:43px; }
 
   .closing-grid {
     display:grid; grid-template-columns:minmax(0,1fr) auto; gap:55px; align-items:center; height:calc(100% - 72px);
@@ -621,10 +647,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <p class="result-lane no"><b>No</b> UI control</p>
         </div>
         <div class="class-display quiz-timer" hidden>
-          <output aria-label="Seconds remaining">12</output>
+          <output aria-label="Seconds remaining">25</output>
           <p>Vote on your phone.</p>
         </div>
       </div>
+      <div class="class-display voting-roster" hidden></div>
       <div class="class-display activity-results" hidden>
         <div class="result-lanes">
           <div class="result-lane yes" data-choice="yes"><h2>Yes · Idempotency</h2><b class="count">0</b><div class="result-dots"></div></div>
@@ -763,6 +790,8 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
     const qr = entry.querySelector('.join-qr');
     const dots = entry.querySelector('.participant-dots');
     const participantCount = entry.querySelector('.participant-count');
+    const roster = entry.querySelector('.participant-roster');
+    const votingRoster = activity.querySelector('.voting-roster');
     const joinTitle = activity.querySelector('.join-title');
     const questionTitle = activity.querySelector('.question-title');
     const example = activity.querySelector('.activity-example');
@@ -810,9 +839,11 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
       }
       participants.forEach(({name}, index) => {
         const dot = dots.children[index];
-        const label = name || 'Anonymous';
+        const label = name || '';
         if (dot.textContent !== label) dot.textContent = label;
         dot.classList.toggle('anonymous', !name);
+        if (name) dot.removeAttribute('aria-label');
+        else if (!dot.hasAttribute('aria-label')) dot.setAttribute('aria-label', 'Anonymous participant');
       });
       dots.classList.toggle('dense', count > 15);
       const label = count + (count === 1 ? ' participant' : ' participants');
@@ -835,6 +866,9 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
         dot.textContent = '🐔';
         dot.setAttribute('role', 'img');
         dot.setAttribute('aria-label', 'Anonymous Chicken');
+      } else if (participant.name) {
+        dot.classList.add('named');
+        dot.textContent = participant.name;
       }
       group.append(dot);
       const count = lane.querySelector('.count');
@@ -861,17 +895,22 @@ var qrcode=function(){var P=function(x,w){var g=236,l=17,n=x,s=O[w],t=null,r=0,h
       questionTitle.hidden = phase === 'join';
       example.hidden = phase === 'join' || phase === 'results';
       timer.hidden = phase !== 'vote';
+      votingRoster.hidden = phase !== 'vote';
       results.hidden = phase !== 'results';
+      activity.classList.toggle('is-voting', phase === 'vote');
       if (phase === 'join') {
+        if (roster.parentElement !== entry) entry.append(roster);
         drawQR();
         renderRoster(poll.participants);
       } else if (phase === 'vote') {
-        renderRoster([]);
+        if (roster.parentElement !== votingRoster) votingRoster.append(roster);
+        renderRoster(poll.participants);
         const remaining = poll.closesAt - poll.serverNow - rtt; // ponytail: full RTT, never over-show when the response leg is slow
         deadline = Math.min(deadline, receivedAt + remaining);
         tick();
       } else if (phase === 'results') {
         renderRoster([]);
+        results.classList.toggle('dense', poll.participants.length > 15);
         poll.participants.forEach(reveal);
       }
     }

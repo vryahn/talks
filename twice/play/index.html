@@ -93,8 +93,9 @@
       <form id="join" class="actions" hidden>
         <label class="name-field" for="firstName">
           First name
-          <input id="firstName" name="firstName" type="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" required>
+          <input id="firstName" name="firstName" type="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-describedby="nameHint" required>
         </label>
+        <span class="room-note" id="nameHint">Your name and vote will appear on the classroom screen.</span>
         <button id="joinBtn" type="submit">Join with name</button>
         <button id="joinAnon" class="secondary" type="button">I plead the Fifth 🤐</button>
       </form>
